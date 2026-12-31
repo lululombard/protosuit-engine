@@ -13,8 +13,10 @@ uniform vec2 iResolution;
 // MQTT-controllable uniforms
 uniform float spinRotation;   // Spin rotation amount (default: -2.0)
 uniform float spinSpeed;      // Animation speed (default: 7.0)
+uniform float spinSpeedPhase;        // ∫ spinSpeed dt, summed by the renderer (replaces iTime * spinSpeed: a change of spinSpeed never jumps)
 uniform float spinAmount;     // Spiral distortion amount (default: 0.25)
 uniform float spinEase;       // Spin easing (default: 1.0)
+uniform float spinRotation_spinEasePhase; // ∫ spinRotation * spinEase dt, summed by the renderer (replaces iTime * spinRotation * spinEase)
 uniform float contrast;       // Color contrast (default: 3.5)
 uniform float lighting;       // Lighting intensity (default: 0.4)
 uniform float pixelFilter;    // Pixel size filter (default: 745.0)
@@ -38,7 +40,7 @@ vec4 effect(vec2 screenSize, vec2 screen_coords) {
 
     float speed = (spinRotation * spinEase * 0.2);
     if (isRotate > 0.5) {
-        speed = iTime * speed;
+        speed = spinRotation_spinEasePhase * 0.2;
     }
     speed += 302.2;
     float new_pixel_angle = atan(uv.y, uv.x) + speed - spinEase * 20.0 * (1.0 * spinAmount * uv_len + (1.0 - 1.0 * spinAmount));
@@ -46,7 +48,7 @@ vec4 effect(vec2 screenSize, vec2 screen_coords) {
     uv = (vec2((uv_len * cos(new_pixel_angle) + mid.x), (uv_len * sin(new_pixel_angle) + mid.y)) - mid);
 
     uv *= 30.0;
-    speed = iTime * spinSpeed;
+    speed = spinSpeedPhase;
     vec2 uv2 = vec2(uv.x + uv.y);
 
     for (int i = 0; i < 5; i++) {

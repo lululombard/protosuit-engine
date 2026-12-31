@@ -1,100 +1,92 @@
 #version 300 es
 precision highp float;
 
-// Monster Shader - Fractal Tunnel
-// Created by butadiene (2020-03-05)
-// https://www.shadertoy.com/view/WtKSzt
+// Monster v2 (2026-11-30) - the fractal tunnel of butadiene's "Monster" (shadertoy WtKSzt), rebuilt so it
+// runs at full resolution at 60 fps. The original raymarches a 3D fractal (66 steps per pixel), only
+// affordable at 1/3 resolution on the Pi. Here the tunnel is mapped in 2D (angle, depth = 1/radius):
+// the same 6-fold symmetric, twisting walls, carved by the same kind of fold fractal (abs / rotate,
+// per depth cell), with the same green light rings running down the tunnel. Three depth layers give
+// the spiky relief. One pass per pixel, no marching. Same uniforms as the original.
 
-// Standard uniforms
 uniform float iTime;
 uniform vec2 iResolution;
+uniform float iBoopTime;
 
-// MQTT-controllable uniforms
-uniform float speed;           // Movement speed (default: 1.0)
-uniform float rotationSpeed;   // Rotation speed (default: 1.0)
-uniform float iterations;      // Fractal iterations (default: 4.0)
-uniform vec3 tunnelColor;      // Main tunnel color (default: cyan)
-uniform vec3 glowColor;        // Glow/emission color (default: green)
-uniform float glowIntensity;   // Glow intensity (default: 3.0)
-uniform float brightness;      // Overall brightness (default: 1.0)
+uniform float speed;           // movement speed (1)
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
+uniform float rotationSpeed;   // rotation / twist speed (1)
+uniform float rotationSpeedPhase;    // ∫ rotationSpeed dt, summed by the renderer (replaces iTime * rotationSpeed: a change of rotationSpeed never jumps)
+uniform float iterations;      // fractal folds (4)
+uniform vec3 tunnelColor;      // walls (cyan)
+uniform vec3 glowColor;        // light rings (green)
+uniform float glowIntensity;   // light rings intensity (3)
+uniform float brightness;      // overall (1)
 
-// Input from vertex shader
 in vec2 v_fragCoord;
-
-// Output
 out vec4 fragColor;
 
-float TK = 1.;
-float PI = 3.1415926535;
+const float PI = 3.14159265;
+const float SECT = PI / 3.0;     // 6-fold
 
-vec2 rot(vec2 p,float r){
-	mat2 m = mat2(cos(r),sin(r),-sin(r),cos(r));
-	return m*p;
-}
+mat2 rotm(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 
-vec2 pmod(vec2 p,float n){
-	float np = 2.0*PI/n;
-	float r = atan(p.x,p.y)-0.5*np;
-	r = mod(r,np)-0.5*np;
-	return length(p)*vec2(cos(r),sin(r));
-}
-
-float cube(vec3 p,vec3 s){
-	vec3 q = abs(p);
-	vec3 m = max(s-q,0.0);
-	return length(max(q-s,0.0))-min(min(m.x,m.y),m.z);
-}
-
-float dist(vec3 p){
-	p.z -= 1.*TK*iTime*speed;
-	p.xy = rot(p.xy,1.0*p.z*rotationSpeed);
-	p.xy = pmod(p.xy,6.0);
-	float k = 0.7;
-	float zid = floor(p.z*k);
-	p = mod(p,k)-0.5*k;
-	int maxIter = int(iterations);
-	for(int i = 0;i<10;i++){
-		if(i >= maxIter) break;
-		p = abs(p)-0.3;
-
-		p.xy = rot(p.xy,1.0+zid+0.1*TK*iTime*rotationSpeed);
-		p.xz = rot(p.xz,1.0+4.7*zid+0.3*TK*iTime*rotationSpeed);
-	}
-	return min(cube(p,vec3(0.3)),length(p)-0.4);
-}
-
-
-void mainImage( out vec4 fragColor_out, in vec2 fragCoord )
-{
-    vec2 uv = fragCoord/iResolution.xy;
-	uv = 2.0*(uv-0.5);
-	uv.y *= iResolution.y/iResolution.x;
-	uv = rot(uv,TK*iTime*rotationSpeed);
-	vec3 ro = vec3(0.0,0.0,0.1);
-	vec3 rd = normalize(vec3(uv,0.0)-ro);
-	float t  =2.0;
-	float d = 0.0;
-	float ac = 0.0;
-	for(int i = 0;i<66;i++){
-		d = dist(ro+rd*t)*0.2;
-		d = max(0.0000,abs(d));
-		t += d;
-		if(d<0.001)ac += 0.1;
-	}
-	vec3 col = vec3(0.0);
-	col = tunnelColor*0.2*vec3(ac);
-	vec3 pn = ro+rd*t;
-	float kn = 0.5;
-	pn.z += -1.5*iTime*TK*speed;
-	pn.z = mod(pn.z,kn)-0.5*kn;
-	float em = clamp(0.01/pn.z,0.0,100.0);
-	col += glowIntensity*em*glowColor;
-	col = clamp(col,0.0,1.0);
-	col *= brightness;
-
-    fragColor_out = vec4(col,1.0);
+// fold fractal on the unrolled wall: returns distance to the carved shape
+float wall(vec2 q, float zid, float tr, int n) {
+    mat2 m = rotm(1.0 + zid + 0.1 * tr);
+    for (int i = 0; i < 8; i++) {
+        if (i >= n) break;
+        q = abs(q) - 0.3;
+        q = m * q;
+    }
+    vec2 b = abs(q) - 0.3;
+    float box = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0);
+    return box;                          // angular shards (the cubes of the original)
 }
 
 void main() {
-    mainImage(fragColor, v_fragCoord);
+    vec2 p = (v_fragCoord - 0.5 * iResolution.xy) / iResolution.y * 2.0;
+    float r = length(p);
+    float tr = rotationSpeedPhase;
+    float tz = speedPhase;
+    int n = int(iterations);
+    float boop = iBoopTime >= 0.0 ? exp(-iBoopTime * 2.5) : 0.0;
+
+    float a0 = atan(p.y, p.x) + tr;
+    // behind the shards: wide green light bands running down the tunnel
+    float zb = 0.5 / max(r, 1e-3) + tz;
+    float eb = abs(fract(zb * 0.9 - tz * 1.2) - 0.5);
+    vec3 col = glowColor * glowIntensity * 0.12 * clamp(0.06 / (eb + 0.03), 0.0, 2.0) * smoothstep(0.05, 0.6, r);
+    // three walls at different depths: far first, near one on top (parallax relief)
+    for (int L = 2; L >= 0; L--) {
+        float fl = float(L);
+        float rad = 0.5 + fl * 0.3;                          // tunnel radius of this layer
+        float z = rad / max(r, 1e-3) + tz * (1.0 + fl * 0.15) + fl * 2.3;
+        // twist along the depth, like the original rot(p.xy, p.z)
+        float a = a0 + z * rotationSpeed * 0.5 + fl * 0.4;
+        // 6-fold polar repeat
+        float as = mod(a, SECT) - SECT * 0.5;
+        const float k = 0.7;
+        float zid = floor(z * k);
+        // many spikes around, stretched along the radius (as walls near the camera are)
+        vec2 q = vec2(as * 3.4, (fract(z * k) - 0.5) * 1.9);
+        q = rotm(0.3 * zid + 0.05 * tr) * q;
+        // shard thickness breathes slowly, as the original goes through dense and sparse phases
+        float d = wall(q, zid, tr, n) + 0.11 + 0.06 * sin(speedPhase * 0.35 + fl);
+        float fw = fwidth(d) + 1e-4;
+        float fill = smoothstep(fw, -fw, d);
+        // glancing light: bright where the surface is close to its edge, like the original's step count
+        float rim = exp(d * 4.0);                            // d < 0 inside: 1 at the edge, darker deeper
+        float fog = smoothstep(0.0, 0.45, r);
+        // dark green bodies, bright cyan edges
+        vec3 c = glowColor * 0.3 * (1.0 - rim) + tunnelColor * 1.4 * rim * rim;
+        // green light bands sweeping over the walls (the original's em = 0.01 / z, wide and soft)
+        float zr = abs(fract(z * 0.9 - tz * 1.2) - 0.5);
+        float em = clamp(0.05 / (zr + 0.02), 0.0, 2.5);
+        c += glowColor * glowIntensity * em * 0.3 * (0.6 + rim);
+        c = min(c, vec3(1.2)) * fog * (1.0 - fl * 0.2);
+        col = mix(col, c, fill);
+    }
+    col += glowColor * boop * 0.4 * smoothstep(0.6, 0.0, r);
+    col = clamp(col, 0.0, 1.0) * brightness;
+    fragColor = vec4(col, 1.0);
 }

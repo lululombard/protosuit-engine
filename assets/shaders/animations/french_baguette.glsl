@@ -7,6 +7,7 @@ uniform vec2 iResolution;
 
 // MQTT-controllable uniforms
 uniform float rotationSpeed;    // Rotation speed (default: 1.0)
+uniform float rotationSpeedPhase;    // ∫ rotationSpeed dt, summed by the renderer (replaces iTime * rotationSpeed: a change of rotationSpeed never jumps)
 uniform float baguetteSize;     // Baguette size (default: 0.3)
 
 // Input from vertex shader
@@ -73,7 +74,7 @@ void main() {
     }
 
     // Rotate baguette
-    float angle = iTime * rotationSpeed;
+    float angle = rotationSpeedPhase;
     vec2 rotatedUV = rotate2d(angle) * centered;
 
     // Draw baguette

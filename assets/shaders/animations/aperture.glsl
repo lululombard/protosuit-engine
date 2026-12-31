@@ -10,6 +10,7 @@ uniform vec2 iResolution;
 
 // MQTT-controllable uniforms
 uniform float rotationSpeed;    // Rotation speed (positive = CW, negative = CCW, 0 = static)
+uniform float rotationSpeedPhase;    // ∫ rotationSpeed dt, summed by the renderer (replaces iTime * rotationSpeed: a change of rotationSpeed never jumps)
 uniform float focusSharpness;   // Edge sharpness (higher = sharper, default: 360.0)
 uniform vec3 apertureColor;     // Aperture color (default: orange)
 
@@ -70,7 +71,7 @@ void mainImage( out vec4 fragColor_out, in vec2 fragCoord ) {
 
    // Rotate the entire aperture around center
    // rotationSpeed: positive = CW, negative = CCW, 0 = static
-   uv = rotate2d(iTime * rotationSpeed) * uv;
+   uv = rotate2d(rotationSpeedPhase) * uv;
 
    // Apply focus with controllable sharpness
    float col = clamp(1.0 - focus(ring(uv), focusSharpness), 0.0, 1.0);

@@ -1,5 +1,10 @@
 #version 300 es
 precision highp float;
+// v2 (2026-11-29): the audio analysis (per-bar levels, bands, waveform trigger) used to be redone by
+// EVERY pixel - tens of texture reads each. It is now computed once per frame by a row of pixels in
+// the bottom-left corner of the feedback buffer (outside the round screen), and every other pixel
+// just reads it back from prevFrame (one frame later). Bars also get a proper fast-attack / slow
+// release smoothing and falling peak caps.
 
 // Audio Circle Visualization
 // Created by Miggy
@@ -13,10 +18,12 @@ uniform vec2 iResolution;
 // Row 0 (y=0.25): FFT frequency magnitudes (0.0-1.0)
 // Row 1 (y=0.75): Waveform samples (0.0-1.0, centered at 0.5)
 uniform sampler2D iChannel0;
+uniform sampler2D prevFrame;    // feedback buffer: row 0 holds the per-frame audio analysis
 
 // MQTT-controllable uniforms
 uniform float gain;           // Master output gain
 uniform float speed;          // Animation speed multiplier
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
 uniform float ringRadius;     // Inner radius of FFT bars / waveform ring
 uniform float barLength;      // FFT bar amplitude gain
 uniform float glowIntensity;  // Glow effect intensity multiplier
@@ -240,7 +247,7 @@ float hash21(vec2 p) {
 }
 
 void mainImage(out vec4 fragColor_out, in vec2 fragCoord) {
-    float t = iTime * speed;
+    float t = speedPhase;
     float minRes = min(iResolution.x, iResolution.y);
     float aa = 2.0 / minRes;
 
@@ -263,7 +270,7 @@ void mainImage(out vec4 fragColor_out, in vec2 fragCoord) {
     float angle01 = fract(angle / (2.0 * PI) + 1.0);
     float start01 = fract(START_DEG / 360.0 + 1.0);
 
-    vec4 bands = audioBands();
+    vec4 bands = texelFetch(prevFrame, ivec2(60, 0), 0);   // (bass, mid, high, raw level), analysed once per frame
     float bass = bands.x;
     float mid = bands.y;
     float high = bands.z;
@@ -278,7 +285,8 @@ void mainImage(out vec4 fragColor_out, in vec2 fragCoord) {
     float barPhase = barSample01 * BAR_COUNT;
     float barIdx = floor(barPhase);
     float uBar = pow((barIdx + 0.5) / BAR_COUNT, BAR_FREQ_BIAS);
-    float barRaw = spectralLevel(uBar);
+    vec4  barMem = texelFetch(prevFrame, ivec2(int(barIdx), 0), 0);
+    float barRaw = barMem.r;                                 // smoothed level of this bar
     float barGate = smoothstep(BAR_NOISE_GATE, BAR_NOISE_GATE + BAR_NOISE_SOFT, barRaw);
     float barAmp = clamp(barRaw * barGate * (0.85 + 0.50 * mid), 0.0, 1.0);
     barAmp *= liveGate;
@@ -294,9 +302,13 @@ void mainImage(out vec4 fragColor_out, in vec2 fragCoord) {
     // Continuous AA gate: keeps response to very small BAR_REST_LEN values.
     float barLenGate = clamp(barLen / (barLen + 0.75 * aa), 0.0, 1.0);
     float bars = barMaskAng * barMaskRad * barLenGate;
+    // falling peak cap at the top of each bar
+    float peakAmp = clamp(barMem.g * barGate * (0.85 + 0.50 * mid), 0.0, 1.0) * liveGate;
+    float capR = barInner + barLength * peakAmp + 0.006;
+    float cap = barMaskAng * (1.0 - smoothstep(0.002, 0.002 + aa, abs(r - capR))) * step(0.03, peakAmp);
 
     // Stabilized waveform ring
-    float triggerU = waveformTriggerOffset();
+    float triggerU = texelFetch(prevFrame, ivec2(61, 0), 0).r;
     float stabilize = clamp(WAVE_STABILIZE_TOGGLE, 0.0, 1.0) * clamp(WAVE_STABILIZE_MIX, 0.0, 1.0);
     float sampleLocked = fract(sample01 + triggerU);
     float sampleStable = mix(sample01, sampleLocked, stabilize);
@@ -361,6 +373,7 @@ void mainImage(out vec4 fragColor_out, in vec2 fragCoord) {
     vec3 color = vec3(0.0);
     color += mainColor * bg;
     color += mainColor * (bars * (0.90 + 0.90 * mid));
+    color += mix(mainColor, vec3(1.0), 0.5) * cap * 0.9;
     color += accentColor * (waveLine * 1.35 + waveGlow * 0.60);
     color += mainColor * (spokes * 0.85);
     color += accentColor * (coreLayer * 0.95 + ripple * 0.75);
@@ -380,5 +393,22 @@ void mainImage(out vec4 fragColor_out, in vec2 fragCoord) {
 }
 
 void main() {
+    ivec2 px = ivec2(v_fragCoord);
+    if (px.y == 0 && px.x < 64) {                      // analysis row (invisible corner)
+        vec4 prev = texelFetch(prevFrame, px, 0);
+        if (px.x < int(BAR_COUNT)) {
+            float uBar = pow((float(px.x) + 0.5) / BAR_COUNT, BAR_FREQ_BIAS);
+            float target = spectralLevel(uBar);
+            float a = target > prev.r ? mix(prev.r, target, 0.7) : mix(prev.r, target, 0.22);
+            fragColor = vec4(a, max(a, prev.g - 0.008), 0.0, 1.0);
+        } else if (px.x == 60) {
+            fragColor = mix(prev, audioBands(), 0.6);
+        } else if (px.x == 61) {
+            fragColor = vec4(waveformTriggerOffset(), 0.0, 0.0, 1.0);
+        } else {
+            fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        }
+        return;
+    }
     mainImage(fragColor, v_fragCoord);
 }

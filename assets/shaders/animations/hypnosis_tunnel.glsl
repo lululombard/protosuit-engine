@@ -1,56 +1,67 @@
 #version 300 es
 precision highp float;
 
-// Hypnosis Tunnel Shader
-// Created by s23b (2016-01-11)
-// https://www.shadertoy.com/view/4st3WX
+// Hypnosis Tunnel v2 (2026-11-30) - after s23b's shadertoy 4st3WX (a striped 1/r tunnel).
+// A hypnotic tunnel you fall into:
+//  - twisted checkerboard spiral walls (stripes along the angle, rings along the depth) instead of
+//    simple stripes, clean edges at every depth (antialiasing from the tunnel coordinates)
+//  - the end of the tunnel wanders slowly, so the tunnel bends and sways like a throat
+//  - real depth: the far end fades into the background colour, waves of light rush towards you
+//  - boop: the tunnel lunges forward and flashes
+// Same uniforms as before (speed, intensity, darkness, tunnelColor, backgroundColor), plus iBoopTime.
 
-// Standard uniforms
 uniform float iTime;
 uniform vec2 iResolution;
+uniform float iBoopTime;
 
-// MQTT-controllable uniforms
-uniform float speed;          // Animation speed (default: 1.0)
-uniform float intensity;      // Tunnel depth/intensity (default: 1.0)
-uniform float darkness;       // Edge darkness, 0=bright 2=dark (default: 0.0)
-uniform vec3 tunnelColor;     // Tunnel foreground color (default: white)
-uniform vec3 backgroundColor; // Background/black part color (default: black)
+uniform float speed;          // fall speed (1)
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
+uniform float intensity;      // depth / twist (1)
+uniform float darkness;       // darkness at the end of the tunnel (0 = bright)
+uniform vec3 tunnelColor;     // walls
+uniform vec3 backgroundColor; // other half of the checker
 
-// Input from vertex shader
 in vec2 v_fragCoord;
-
-// Output
 out vec4 fragColor;
 
-#define PI 3.14159265359
-
-void mainImage( out vec4 fragColor_out, in vec2 fragCoord )
-{
-	vec2 uv = fragCoord.xy / iResolution.xy / .5 - 1.;
-    uv.x *= iResolution.x / iResolution.y;
-
-    // make a tube
-    float f = 1. / length(uv) * intensity;
-
-    // add the angle
-    f += atan(uv.x, uv.y) / acos(0.);
-
-    // let's roll
-    f -= iTime * speed;
-
-    // make it black and white
-    // old version without AA: f = floor(fract(f) * 2.);
-    // new version with AA:
-   	f = 1. - clamp(sin(f * PI * 2.) * dot(uv, uv) * iResolution.y / 15. + .5, 0., 1.);
-
-    // add the darkness to the end of the tunnel (inverted so higher = darker)
-    f *= sin(length(uv) - .1) * (1.0 - darkness);
-
-    // mix between background color and tunnel color
-    vec3 finalColor = mix(backgroundColor, tunnelColor, f);
-    fragColor_out = vec4(finalColor, 1.0);
-}
+const float PI = 3.14159265359;
 
 void main() {
-    mainImage(fragColor, v_fragCoord);
+    vec2 p = (v_fragCoord - 0.5 * iResolution.xy) / iResolution.y * 2.0;
+    float bt = iBoopTime;
+    float lunge = bt >= 0.0 ? (1.0 - exp(-bt * 3.0)) * 1.2 : 0.0;          // extra distance travelled on a boop
+    float t = speedPhase + lunge;
+
+    // the end of the tunnel wanders: offset that grows with depth bends the tunnel
+    vec2 wander = vec2(sin(iTime * 0.37), cos(iTime * 0.29)) * 0.18;
+    float r0 = length(p);
+    vec2 q = p - wander * smoothstep(0.9, 0.0, r0);
+    float r = max(length(q), 1e-3);
+
+    float depth = intensity / r;                         // tunnel coordinate along its length
+    float ang = atan(q.y, q.x) / PI;                     // -1..1
+    // two spirals of opposite hands, turning against each other: their crossing weaves a lattice of
+    // diamonds spiralling into the tunnel (the original had one set of stripes)
+    float u = ang * 3.0 + depth * 1.1 - t * 1.0;
+    float v = ang * 3.0 - depth * 1.1 - t * 0.55;
+    float s = sin(u * PI) * sin(v * PI);
+    float aa = fwidth(s) * 1.0 + 1e-4;
+    float checker = smoothstep(-aa, aa, s);
+    // a thin bright seam between the cells
+    float seam = 1.0 - smoothstep(0.0, aa * 3.0 + 0.04, abs(s));
+
+    // fog towards the end of the tunnel (small radius = far)
+    float fog = smoothstep(0.0, 0.55, r) ;
+    fog = mix(fog, fog * fog, darkness);
+    // rushing light waves along the depth
+    float wave = pow(0.5 + 0.5 * sin(depth * 0.6 - t * 3.0), 12.0);
+
+    vec3 col = mix(backgroundColor, tunnelColor, checker);
+    col = mix(backgroundColor * 0.3, col, fog);
+    col += tunnelColor * wave * 0.35 * fog;
+    col += tunnelColor * seam * 0.25 * fog;
+    // slight bright rim at the mouth of the tunnel
+    col *= 0.85 + 0.25 * smoothstep(0.5, 1.0, r0);
+    if (bt >= 0.0) col += tunnelColor * exp(-bt * 5.0) * 0.5;
+    fragColor = vec4(col, 1.0);
 }

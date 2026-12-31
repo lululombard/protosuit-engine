@@ -11,6 +11,7 @@ uniform vec2 iResolution;
 
 // MQTT-controllable uniforms
 uniform float speed;          // Animation speed (default: 1.0)
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
 uniform float innerRadius;    // Inner hole radius (default: 0.6)
 uniform float noiseScale;     // Noise scale (default: 0.65)
 uniform float glowIntensity;  // Glow intensity (default: 1.0)
@@ -90,7 +91,7 @@ void draw( out vec4 _FragColor, in vec2 vUv )
     float r0, d0, n0;
     float r, d;
 
-    float time = iTime * speed;
+    float time = speedPhase;
 
     // ring
     n0 = snoise3( vec3(uv * noiseScale, time * 0.5) ) * 0.5 + 0.5;

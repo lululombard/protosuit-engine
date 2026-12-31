@@ -11,6 +11,7 @@ uniform vec2 iResolution;
 
 // MQTT-controllable uniforms
 uniform float speed;          // Animation speed (default: 1.0)
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
 uniform float gridIntensity;  // Grid brightness (default: 1.0)
 uniform float sunHeight;      // Sun Y position (default: 0.0)
 uniform vec3 sunColor;        // Sun color (default: orange/pink)
@@ -99,7 +100,7 @@ void mainImage( out vec4 fragColor_out, in vec2 fragCoord )
 {
     vec2 uv = (2.0 * fragCoord.xy - iResolution.xy)/iResolution.y;
     float battery = 1.0;  // Use speed uniform to control animation
-    float timeScale = iTime * speed;
+    float timeScale = speedPhase;
 
     // Grid
     float fog = smoothstep(0.1, -0.02, abs(uv.y + 0.2));

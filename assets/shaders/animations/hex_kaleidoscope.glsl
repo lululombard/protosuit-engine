@@ -11,6 +11,7 @@ uniform vec2 iResolution;
 
 // MQTT-controllable uniforms
 uniform float speed;        // Animation speed (default: 1.0)
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
 uniform float scale;        // Pattern scale (default: 1.0)
 uniform float colorShift;   // Color shift offset (default: 0.0)
 uniform float brightness;   // Overall brightness (default: 1.0)
@@ -260,7 +261,7 @@ void mainImage( out vec4 fragColor_out, in vec2 fragCoord )
 
     // animation
     Animation anim;
-    animate(iTime * speed, uv, anim);
+    animate(speedPhase, uv, anim);
 
     // view
     uv *= anim.screenScale / scale;

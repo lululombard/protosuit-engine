@@ -11,6 +11,7 @@ uniform vec2 iResolution;
 
 // MQTT-controllable uniforms
 uniform float speed;            // Animation speed (default: 1.0)
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
 uniform float radius;           // Base radius (default: 0.5)
 uniform float width;            // Circle width/sharpness (default: 0.8)
 uniform float power;            // Intensity/brightness (default: 0.1)
@@ -26,7 +27,7 @@ out vec4 fragColor;
 vec3 drawCircle(vec2 pos, float rad, float wid, float pwr, vec4 color)
 {
     float dist1 = length(pos);
-    dist1 = fract((dist1 * 5.0) - fract(iTime * speed));
+    dist1 = fract((dist1 * 5.0) - fract(speedPhase));
     float dist2 = dist1 - rad;
     float intensity = pow(rad / abs(dist2), wid);
     vec3 col = color.rgb * intensity * pwr * max((0.8- abs(dist2)), 0.0);

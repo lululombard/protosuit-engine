@@ -12,6 +12,7 @@ uniform vec2 iResolution;
 
 // MQTT-controllable uniforms
 uniform float speed;        // Animation speed multiplier (can be negative to reverse)
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
 uniform float mirrorX;      // Mirror horizontally: 1.0 = normal, -1.0 = mirrored
 uniform vec3 color1;        // Primary color (default: white)
 uniform vec3 color2;        // Secondary color (default: gray)
@@ -115,7 +116,7 @@ void main() {
     vec3 col = color1;
 
     // Apply speed multiplier to time (speed can be negative to reverse)
-    float animTime = iTime * speed;
+    float animTime = speedPhase;
 
     // Render stars with varied ripple directions for visual interest
     applyColor(col, personaStar(p, vec2(-0.628, 0.903), 232.285, 0.401, color1, color2, -1.0, pw, animTime));

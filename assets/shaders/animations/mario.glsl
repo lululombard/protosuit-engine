@@ -17,6 +17,7 @@ uniform int iFrame;
 
 // MQTT-controllable uniforms
 uniform float speed;
+uniform float speedPhase;            // ∫ speed dt, summed by the renderer (replaces iTime * speed: a change of speed never jumps)
 uniform float brightness;
 uniform float crtEffect;
 
@@ -1417,7 +1418,7 @@ void mainImage( out vec4 fragColor_out, in vec2 fragCoord )
     float resMultY  = floor( iResolution.y / 192.0 );
     float resRcp	= 1.0 / max( min( resMultX, resMultY ), 1.0 );
 
-    float time			= iTime * speed;
+    float time			= speedPhase;
     float screenWidth	= floor( iResolution.x * resRcp );
     float screenHeight	= floor( iResolution.y * resRcp );
     float pixelX 		= floor( fragCoord.x * resRcp );
