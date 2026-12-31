@@ -8,6 +8,7 @@
 #include "mqtt_bridge.h"
 #include "teensy_comm.h"
 #include "led_strips.h"
+#include "spectacle.h"
 
 static unsigned long lastSensorUpdate = 0;
 static unsigned long lastSensorPublish = 0;
@@ -41,6 +42,9 @@ static void publishSensorData() {
 }
 
 static void updateDisplayData() {
+    // Rave: its own screen, refreshed from loop()
+    if (mqttBridgeRaveActif()) return;
+
     // Notification overlay takes over the display (auto-expires after NOTIFICATION_DURATION)
     if (mqttBridgeHasNotification()) {
         displayShowNotification(
@@ -103,6 +107,8 @@ void setup() {
 void loop() {
     unsigned long now = millis();
 
+    mqttBridgeUpdateExternalColorSmoothing();
+
     // Update sensors and RPM every second
     if (now - lastSensorUpdate >= 1000) {
         fanUpdateRpm();
@@ -149,12 +155,26 @@ void loop() {
         mqttBridgePublishSchema();
         mqttBridgePublishEspHueStatus();
         mqttBridgeRequestTeensySync();
+        spectacleMessage("etat", "");   // annonce le mode spectacle (et la version du catalogue) au Pi
     }
 
     // Process serial communications
     mqttBridgeProcess();
     teensyCommProcess();
 
-    // Update LED strip animations
-    ledStripsUpdate();
+    // Rave screen: checked every pass, sent only when it changes (the downbeat must show on time).
+    // Looks RAVE_AVANCE_MS ahead: the screen takes ~25 ms to send over I2C.
+    static bool raveAvant = false;
+    bool rave = mqttBridgeRaveActif();
+    if (rave) {
+        float t = 0; int pm = 4;
+        bool h = spectacleMesure(now + RAVE_AVANCE_MS, &t, &pm);
+        displayRave(mqttBridgeRaveTexte(), h, t, pm);
+    } else if (raveAvant) {
+        updateDisplayData();          // back to the normal screen at once
+    }
+    raveAvant = rave;
+
+    // Mode spectacle : statut au Pi (les LEDs sont dessinées par leur propre tâche, sur le cœur 0)
+    spectacleTache();
 }

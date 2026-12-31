@@ -2,6 +2,7 @@
 #include "config.h"
 #include "fan_curve.h"
 #include "led_strips.h"
+#include "spectacle.h"
 #include <ArduinoJson.h>
 
 static String inputBuffer;
@@ -14,6 +15,59 @@ static TeensyMenu teensyMenu;
 // ESP hue overrides (-1 = follow teensy, 0-254 = override)
 static int16_t espHueF = -1;
 static int16_t espHueB = -1;
+
+// External color mode: drives hueF/hueB from the Teensy's APDS9960 ambient
+// color reading (relayed via teensybridge/espbridge) plus an analogous hue,
+// reusing the same hue-override wave-blend rendering as manual hue.
+static bool followExternalColor = false;
+static uint8_t lastExternalHue = 0;
+static bool haveExternalColor = false;
+
+// RGB (0-255) -> hue (0-255). Saturation/value are ignored: the color
+// arrives already pre-saturated (vivid) from teensybridge.
+static uint8_t rgbToHue8(uint8_t r, uint8_t g, uint8_t b) {
+    uint8_t maxV = max(r, max(g, b));
+    uint8_t minV = min(r, min(g, b));
+    uint8_t delta = maxV - minV;
+    if (delta == 0) return 0;
+
+    float hue;
+    if (maxV == r) {
+        hue = fmodf((float)(g - b) / delta, 6.0f);
+        if (hue < 0) hue += 6.0f;
+    } else if (maxV == g) {
+        hue = (float)(b - r) / delta + 2.0f;
+    } else {
+        hue = (float)(r - g) / delta + 4.0f;
+    }
+    return (uint8_t)(hue * (255.0f / 6.0f));
+}
+
+static const uint8_t ANALOGOUS_OFFSET = 21;  // ~30 degrees on the 0-255 hue wheel
+
+// The LED strips' own crossfade (led_strips.cpp beginTransition/blendFromSnapshot)
+// blends per-pixel RGB values directly, not hue/saturation/value - crossfading
+// between two very different (fully saturated) hues in RGB space desaturates
+// through the middle, visible as flashes of white/gray. The renderer and Teensy
+// both dodge this by easing the *hue angle* itself (staying fully saturated
+// throughout) rather than relying on an RGB-space blend; do the same here so
+// all three follow the sensed color the same way. See
+// mqttBridgeUpdateExternalColorSmoothing() below for the per-loop() tick.
+static float smoothExternalHue = -1.0f;  // 0-255, -1 = not yet initialized
+static unsigned long lastHueSmoothMs = 0;
+static const float HUE_SMOOTH_TIME_CONSTANT = 0.3f;  // seconds, matches renderer.py
+
+static float lerpHue255(float current, float target, float t) {
+    float delta = fmodf(target - current + 384.0f, 256.0f) - 128.0f;  // shortest signed delta
+    float next = fmodf(current + delta * t, 256.0f);
+    return next < 0.0f ? next + 256.0f : next;
+}
+
+static void applyExternalHue() {
+    uint8_t hue = smoothExternalHue >= 0.0f ? (uint8_t)roundf(smoothExternalHue) : lastExternalHue;
+    espHueF = hue;
+    espHueB = (uint8_t)(hue + ANALOGOUS_OFFSET);  // analogous, not complementary
+}
 
 // Pi system metrics (from systembridge)
 static float piTemp = 0;
@@ -29,6 +83,17 @@ static String currentPreset;   // future
 static String currentVideo;
 static String currentExec;
 static String currentAudio;
+
+// Rave screen
+static char raveTexte[160] = "";
+static unsigned long raveRecu = 0;
+static const unsigned long RAVE_TIMEOUT_MS = 3000;
+
+bool mqttBridgeRaveActif() {
+    return raveTexte[0] != '\0' && millis() - raveRecu < RAVE_TIMEOUT_MS;
+}
+
+const char* mqttBridgeRaveTexte() { return raveTexte; }
 
 // Notification state
 static bool notificationActive = false;
@@ -71,7 +136,8 @@ static TeensyCommandCallback onTeensyCommand = nullptr;
 
 // Value label arrays for params with named options
 static const char* const faceLabels[] = {
-    "DEFAULT","ANGRY","DOUBT","FROWN","LOOKUP","SAD","AUDIO1","AUDIO2","AUDIO3"
+    "DEFAULT","ANGRY","DOUBT","FROWN","STANK","SAD","AUDIO1","AUDIO2","CROSS","AUDIO3",
+    "HEART","SMUG","XEYES"
 };
 static const int faceLabelsCount = sizeof(faceLabels) / sizeof(faceLabels[0]);
 
@@ -83,7 +149,7 @@ static const int colorLabelsCount = sizeof(colorLabels) / sizeof(colorLabels[0])
 
 static const char* const effectLabels[] = {
     "NONE","PHASEY","PHASEX","PHASER","GLITCHX",
-    "MAGNET","FISHEYE","HBLUR","VBLUR","RBLUR"
+    "SHOCKWAVE","PUMP","HBLUR","VBLUR","RBLUR","SCAN","DISSOLVE"   // 2026-12-07: 5, 6 were MAGNET, FISHEYE
 };
 static const char* const toggleLabels[] = {"OFF","ON"};
 
@@ -97,7 +163,7 @@ struct ParamMapping {
 };
 
 static const ParamMapping paramMap[] = {
-    {"face",           "FACE",   &TeensyMenu::face,           8,  faceLabels},
+    {"face",           "FACE",   &TeensyMenu::face,           12, faceLabels},
     {"bright",         "BRIGHT", &TeensyMenu::bright,         254, nullptr},
     {"accentBright",   "ABRIGHT",&TeensyMenu::accentBright,   254, nullptr},
     {"microphone",     "MIC",    &TeensyMenu::microphone,     1,  toggleLabels},
@@ -108,7 +174,7 @@ static const ParamMapping paramMap[] = {
     {"color",          "COLOR",  &TeensyMenu::color,          12, colorLabels},
     {"hueF",           "HUEF",   &TeensyMenu::hueF,           254, nullptr},
     {"hueB",           "HUEB",   &TeensyMenu::hueB,           254, nullptr},
-    {"effect",         "EFFECT", &TeensyMenu::effect,          9,  effectLabels},
+    {"effect",         "EFFECT", &TeensyMenu::effect,          11, effectLabels},
 };
 static const int paramMapSize = sizeof(paramMap) / sizeof(paramMap[0]);
 
@@ -128,6 +194,12 @@ static const ParamMapping* findByProto(const String& name) {
     return nullptr;
 }
 
+// Forward declaration: republishes a param's menu/status/<param> topic so the
+// web UI's cache stays in sync. Defined further down, but also needed by the
+// menu/set handler above it (that handler can't rely on the Teensy echoing a
+// confirmation back — the Teensy->ESP32 UART is physically broken).
+static void publishParamStatus(const ParamMapping* m, uint8_t value);
+
 // Update LED strips with effective hue (respecting ESP overrides)
 static void updateLedStrips() {
     bool hasOverride = (espHueF >= 0 && espHueF <= 254) || (espHueB >= 0 && espHueB <= 254);
@@ -136,6 +208,26 @@ static void updateLedStrips() {
     // Force BASE color mode when override is active so hue values take effect
     uint8_t color = hasOverride ? 0 : teensyMenu.color;
     ledStripsSetColor(color, hueF, hueB, teensyMenu.bright);
+}
+
+// Push the current external-color hue override to the Teensy's own face too.
+// The Teensy's HUEF/HUEB menu values are the same raw 0-254 byte scale we use
+// here (it converts to degrees internally, same as our own hue math) - send
+// lastExternalHue straight through, no rescaling. Requires forcing the
+// Teensy's COLOR param to BASE (0) first, otherwise HUEF/HUEB have no
+// visible effect while a named color (RED, RAINBOW, ...) is selected.
+//
+// Deliberately uses the RAW lastExternalHue, not the ESP32-local
+// smoothExternalHue: the Teensy already eases its own hueF/hueB internally
+// (ProtogenProjectTemplate.cpp LerpHueDegrees). Feeding it an
+// already-smoothed value would cascade two lags in series, compounding into
+// a much slower combined response than either alone - single-stage
+// smoothing on the Teensy's side is enough, same as the renderer.
+static void applyExternalHueToTeensy() {
+    if (!onTeensyCommand) return;
+    uint8_t hueB = (uint8_t)(lastExternalHue + ANALOGOUS_OFFSET);
+    onTeensyCommand(String("SET HUEF ") + lastExternalHue);
+    onTeensyCommand(String("SET HUEB ") + hueB);
 }
 
 static void publishEspHueStatus() {
@@ -147,7 +239,40 @@ static void publishEspHueStatus() {
     mqttBridgePublish("protogen/visor/esp/status/hue", buffer);
 }
 
+// Called every loop() iteration - keeps smoothExternalHue easing toward
+// lastExternalHue regardless of mode, so it's already converged (not
+// starting from a stale position) whenever Follow External Color turns on.
+void mqttBridgeUpdateExternalColorSmoothing() {
+    if (!haveExternalColor) return;
+
+    unsigned long now = millis();
+    if (smoothExternalHue < 0.0f) {
+        smoothExternalHue = (float)lastExternalHue;
+        lastHueSmoothMs = now;
+        return;
+    }
+
+    float dt = (now - lastHueSmoothMs) / 1000.0f;
+    lastHueSmoothMs = now;
+    if (dt <= 0.0f) return;
+
+    float t = 1.0f - expf(-dt / HUE_SMOOTH_TIME_CONSTANT);
+    uint8_t before = (uint8_t)roundf(smoothExternalHue);
+    smoothExternalHue = lerpHue255(smoothExternalHue, (float)lastExternalHue, t);
+    uint8_t after = (uint8_t)roundf(smoothExternalHue);
+
+    if (followExternalColor && after != before) {
+        applyExternalHue();
+        ledStripsSetHueDirect((uint8_t)espHueF, (uint8_t)espHueB);
+        publishEspHueStatus();
+    }
+}
+
 void mqttBridgeInit() {
+    // 2026-12-03 : le tampon de réception par défaut de l'ESP32 ne fait que 256 octets (l'option
+    // ARDUINO_SERIAL_RX_BUFFER_SIZE de platformio.ini ne s'applique pas à l'ESP32) : une rafale de lignes du Pi
+    // le faisait déborder pendant que la boucle mettait l'écran à jour (lignes coupées, « CRC FAIL »).
+    Serial.setRxBufferSize(16384);
     Serial.begin(PI_BAUD);
     inputBuffer.reserve(512);
     notificationTitle[0] = '\0';
@@ -216,6 +341,47 @@ static void processMessage(const String& topic, const String& payload) {
             if (changed) {
                 updateLedStrips();
                 publishEspHueStatus();
+            }
+        }
+    }
+    else if (topic == "protogen/visor/esp/set/external_color_mode") {
+        bool enabled = (payload == "1" || payload == "true");
+        if (enabled != followExternalColor) {
+            followExternalColor = enabled;
+            if (followExternalColor && haveExternalColor) {
+                applyExternalHue();
+                if (onTeensyCommand) onTeensyCommand("SET COLOR 0");  // force BASE
+                applyExternalHueToTeensy();
+            } else if (!followExternalColor) {
+                espHueF = -1;
+                espHueB = -1;
+                // Best-effort restore - Teensy->ESP32 telemetry is broken, so
+                // this is whatever color the ESP32 last knew about, which may
+                // be stale if it changed locally on the Teensy meanwhile.
+                if (onTeensyCommand) onTeensyCommand(String("SET COLOR ") + teensyMenu.color);
+            }
+            updateLedStrips();
+            publishEspHueStatus();
+        }
+        mqttBridgePublish("protogen/visor/esp/status/external_color_mode", followExternalColor ? "1" : "0");
+    }
+    else if (topic == "protogen/visor/teensy/status/color") {
+        JsonDocument doc;
+        if (deserializeJson(doc, payload) == DeserializationError::Ok) {
+            uint8_t r = (uint8_t)(doc["r"].as<float>() * 255.0f);
+            uint8_t g = (uint8_t)(doc["g"].as<float>() * 255.0f);
+            uint8_t b = (uint8_t)(doc["b"].as<float>() * 255.0f);
+            uint8_t newHue = rgbToHue8(r, g, b);
+            bool hueChanged = !haveExternalColor || newHue != lastExternalHue;
+            lastExternalHue = newHue;
+            haveExternalColor = true;
+
+            // Teensy gets the raw hue immediately (it eases it internally).
+            // Local LED strips instead ease via smoothExternalHue
+            // (mqttBridgeUpdateExternalColorSmoothing(), every loop()) to
+            // avoid their own RGB-space crossfade desaturating on big jumps.
+            if (followExternalColor && hueChanged) {
+                applyExternalHueToTeensy();
             }
         }
     }
@@ -332,6 +498,11 @@ static void processMessage(const String& topic, const String& payload) {
                         onTeensyCommand(cmd);
                     }
 
+                    // Publish optimistically - the Teensy->ESP32 UART is physically
+                    // broken, so we can't wait for it to echo the value back before
+                    // the web UI (and preset saves, which read from that cache) see it.
+                    publishParamStatus(m, (uint8_t)value);
+
                     // Update LED strips when relevant params change
                     String p = String(param);
                     if (p == "color" || p == "hueF" || p == "hueB" || p == "bright") {
@@ -349,6 +520,114 @@ static void processMessage(const String& topic, const String& payload) {
     }
     else if (topic == "protogen/visor/teensy/menu/save") {
         if (onTeensyCommand) onTeensyCommand("SAVE");
+    }
+    else if (topic == "protogen/visor/teensy/status/booped") {
+        // Relayed by TeensyBridge over MQTT since the direct Teensy->ESP32
+        // UART is physically broken. Don't echo back to
+        // protogen/visor/teensy/status/booped - that topic is owned by
+        // TeensyBridge and re-publishing it would loop back via espbridge.
+        ledStripsSetBooped(payload.toInt() != 0);
+    }
+#if 0   // LED music mode - ON HOLD (see LED_MUSIC_MODE in led_strips.cpp)
+    else if (topic == "protogen/visor/esp/set/music") {
+        // "0" = off, or "1,<lo>,<hi>,<kick>,<snare>,<32 hex chars = 16 spectrum bands>[,<hue>]" (0..255 each,
+        // hue -1 or absent = palette hue)
+        if (payload.length() < 2 || payload[0] == '0') {
+            ledStripsSetMusic(false, 0, 0, false, false, nullptr);
+        } else {
+            int c1 = payload.indexOf(',');
+            int c2 = payload.indexOf(',', c1 + 1);
+            int c3 = payload.indexOf(',', c2 + 1);
+            int c4 = payload.indexOf(',', c3 + 1);
+            int c5 = payload.indexOf(',', c4 + 1);
+            if (c1 > 0 && c2 > c1 && c3 > c2 && c4 > c3 && c5 > c4 && (int)payload.length() >= c5 + 33) {
+                uint8_t spec[16];
+                for (int b = 0; b < 16; b++) {
+                    char hx[3] = {payload[c5 + 1 + b * 2], payload[c5 + 2 + b * 2], 0};
+                    spec[b] = (uint8_t)strtoul(hx, nullptr, 16);
+                }
+                ledStripsSetMusic(true,
+                    (uint8_t)payload.substring(c1 + 1, c2).toInt(),
+                    (uint8_t)payload.substring(c2 + 1, c3).toInt(),
+                    payload.substring(c3 + 1, c4).toInt() != 0,
+                    payload.substring(c4 + 1, c5).toInt() != 0,
+                    spec);
+                int c6 = payload.indexOf(',', c5 + 1);
+                ledStripsSetMusicHue(c6 > 0 ? payload.substring(c6 + 1).toInt() : -1);
+            }
+        }
+    }
+#endif
+    else if (topic == "protogen/visor/esp/set/scene") {
+        // "0" = off, or "1,<RRGGBB a>,<RRGGBB b>,<glitch>,<host>,<event>"
+        if (payload.length() < 2 || payload[0] == '0') {
+            ledStripsSetScene(false, CRGB::Black, CRGB::Black, 0, 0, 0);
+        } else if (payload.length() >= 17) {
+            uint32_t ca = strtoul(payload.substring(2, 8).c_str(), nullptr, 16);
+            uint32_t cb = strtoul(payload.substring(9, 15).c_str(), nullptr, 16);
+            int c3 = payload.indexOf(',', 16);
+            int c4 = payload.indexOf(',', c3 + 1);
+            if (c3 > 0 && c4 > c3) {
+                // optional: 5 zone brightnesses after the event (arch, left ear, right ear, left fin, right fin)
+                uint8_t zones[5];
+                bool hasZones = true;
+                int pos = payload.indexOf(',', c4 + 1);
+                int evEnd = pos > 0 ? pos : (int)payload.length();
+                for (int z = 0; z < 5; z++) {
+                    if (pos < 0) { hasZones = false; break; }
+                    int nx = payload.indexOf(',', pos + 1);
+                    zones[z] = (uint8_t)payload.substring(pos + 1, nx > 0 ? nx : payload.length()).toInt();
+                    pos = nx;
+                    if (z < 4 && pos < 0) { hasZones = false; break; }
+                }
+                ledStripsSetScene(true, CRGB(ca >> 16, (ca >> 8) & 255, ca & 255), CRGB(cb >> 16, (cb >> 8) & 255, cb & 255),
+                                  (uint8_t)payload.substring(16, c3).toInt(),
+                                  (uint8_t)payload.substring(c3 + 1, c4).toInt(),
+                                  (uint8_t)payload.substring(c4 + 1, evEnd).toInt(),
+                                  hasZones ? zones : nullptr);
+            }
+        }
+    }
+    else if (topic == "protogen/visor/esp/set/palette") {
+        // "off" or "<anim>,<10 x rrggbb>" : arch start,end / left ear / right ear / left fin / right fin
+        if (payload.startsWith("off") || payload.length() < 2) {
+            ledStripsSetPalette(false, 0, nullptr);
+        } else if ((int)payload.length() >= 2 + 10 * 7 - 1) {
+            CRGB z[10];
+            int pos = payload.indexOf(',') + 1;
+            for (int k = 0; k < 10; k++) {
+                uint32_t v = strtoul(payload.substring(pos, pos + 6).c_str(), nullptr, 16);
+                z[k] = CRGB(v >> 16, (v >> 8) & 255, v & 255);
+                pos += 7;
+            }
+            ledStripsSetPalette(true, (uint8_t)payload.toInt(), z);
+        }
+    }
+    else if (topic == "protogen/visor/teensy/palette") {
+        // "off" or "rrggbb,rrggbb" (front, back): RGB colours for the face, relayed to the Teensy
+        if (onTeensyCommand) {
+            if (payload.startsWith("off")) {
+                onTeensyCommand("RGB OFF");
+            } else if (payload.length() >= 13) {
+                onTeensyCommand(String("RGB F ") + payload.substring(0, 6));
+                onTeensyCommand(String("RGB B ") + payload.substring(7, 13));
+                // optional third colour: the middle of the gradient, chosen by the Pi round the hue circle
+                if (payload.length() >= 20) onTeensyCommand(String("RGB M ") + payload.substring(14, 20));
+            }
+        }
+    }
+    else if (topic == "protogen/visor/esp/set/rave") {
+        if (payload == "off") {
+            raveTexte[0] = '\0';
+        } else {
+            strncpy(raveTexte, payload.c_str(), sizeof(raveTexte) - 1);
+            raveTexte[sizeof(raveTexte) - 1] = '\0';
+            raveRecu = millis();
+        }
+    }
+    else if (topic.startsWith("protogen/visor/esp/spectacle/")) {
+        // mode spectacle (2026-12-03) : marques datées + heure du morceau, voir spectacle.cpp
+        spectacleMessage(topic.substring(29), payload);
     }
     else if (topic == "protogen/visor/esp/restart") {
         if (onTeensyCommand) onTeensyCommand("RESTART");

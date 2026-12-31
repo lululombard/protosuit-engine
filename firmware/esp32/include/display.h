@@ -30,3 +30,8 @@ struct DisplayData {
 void displayInit();
 void displayUpdate(const DisplayData& data);
 void displayShowNotification(const char* title, const char* message);
+
+// Rave screen (2026-12-19). texte: the régie's line "mode|bpm|cadence|joue|selection|jeu|A|S|sortie|alerte"
+// (protogen/visor/esp/set/rave); temps/parMesure: where the bar is, from the spectacle clock (horloge false: none).
+// Redraws only when what it shows changes; returns true when it sent the screen.
+bool displayRave(const char* texte, bool horloge, float temps, int parMesure);

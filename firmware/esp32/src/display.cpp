@@ -202,3 +202,117 @@ void displayShowNotification(const char* title, const char* message) {
 
     display.sendBuffer();
 }
+
+// ======== Rave screen (2026-12-19) ========
+// The panel is two-colour: rows 0-15 yellow, 16-63 blue (a 1 px gap between). Row 1 fills the yellow band.
+// Row 1: tempo (big), mode and cadence; the whole band inverts during the first half of each bar's beat 1.
+// Row 2: one box per beat of the bar, the current one filled (beat 1 framed twice).
+// Row 3: what plays (with "n/2" while R2 holds a try). Row 4: selection, set, flags (S strobe, K key time,
+// A ambient light).
+// Row 5: leaving countdown (PS held), else an alert (blinking), else empty.
+
+static const float RAVE_FLASH_TEMPS = 0.5f;   // downbeat flash length, in beats
+
+static void champRave(const char* texte, int n, char* out, int max) {
+    const char* p = texte;
+    for (int i = 0; i < n && p; i++) {
+        p = strchr(p, '|');
+        if (p) p++;
+    }
+    int k = 0;
+    if (p) {
+        while (p[k] && p[k] != '|' && k < max - 1) { out[k] = p[k]; k++; }
+    }
+    out[k] = '\0';
+}
+
+bool displayRave(const char* texte, bool horloge, float temps, int parMesure) {
+    static char dernierTexte[160] = "";
+    static int dernierTemps = -2;
+    static bool dernierFlash = false, dernierClign = false;
+
+    int tempsN = horloge ? (int)temps : -1;
+    bool flash = horloge && temps < RAVE_FLASH_TEMPS;
+    char alerte[48], sortie[8];
+    champRave(texte, 9, alerte, sizeof(alerte));
+    champRave(texte, 8, sortie, sizeof(sortie));
+    bool clign = alerte[0] && (millis() / 500) % 2 == 0;
+    if (tempsN == dernierTemps && flash == dernierFlash && clign == dernierClign && strcmp(texte, dernierTexte) == 0) {
+        return false;
+    }
+    dernierTemps = tempsN; dernierFlash = flash; dernierClign = clign;
+    strncpy(dernierTexte, texte, sizeof(dernierTexte) - 1);
+    dernierTexte[sizeof(dernierTexte) - 1] = '\0';
+
+    char mode[8], bpm[8], cadence[12], joue[40], sel[32], jeu[4], amb[4], strobe[4], buf[40];
+    champRave(texte, 0, mode, sizeof(mode));
+    champRave(texte, 1, bpm, sizeof(bpm));
+    champRave(texte, 2, cadence, sizeof(cadence));
+    champRave(texte, 3, joue, sizeof(joue));
+    champRave(texte, 4, sel, sizeof(sel));
+    champRave(texte, 5, jeu, sizeof(jeu));
+    champRave(texte, 6, amb, sizeof(amb));
+    champRave(texte, 7, strobe, sizeof(strobe));
+
+    display.clearBuffer();
+
+    // Row 1
+    if (flash) { display.drawBox(0, 0, 128, 16); display.setDrawColor(0); }
+    display.setFont(u8g2_font_logisoso16_tr);      // digits 16 px high: rows 0-15
+    display.drawStr(2, 16, bpm[0] ? bpm : "--");
+    display.setFont(u8g2_font_5x7_tf);
+    bool tempo = strcmp(mode, "tempo") == 0;
+    const char* m = tempo ? "TEMPO" : "JEU";
+    display.drawStr(126 - strlen(m) * 5, 7, m);
+    display.drawStr(126 - strlen(cadence) * 5, 15, cadence);
+    display.setFont(u8g2_font_6x10_tf);
+    display.setDrawColor(1);
+
+    // Row 2: the beats
+    if (parMesure < 1) parMesure = 4;
+    if (parMesure > 8) parMesure = 8;
+    int gap = 3, w = (128 - (parMesure - 1) * gap) / parMesure;
+    for (int i = 0; i < parMesure; i++) {
+        int x = i * (w + gap);
+        if (i == tempsN) display.drawBox(x, 19, w, 10);
+        else {
+            display.drawFrame(x, 19, w, 10);
+            if (i == 0) display.drawFrame(x + 1, 20, w - 2, 8);
+        }
+    }
+
+    // Row 3: playing
+    snprintf(buf, sizeof(buf), "> %s", joue);
+    buf[21] = '\0';
+    display.drawStr(0, 41, buf);
+
+    // Row 4: selection, flags, set
+    char droite[12];
+    snprintf(droite, sizeof(droite), "%s%s %s", strobe, amb, jeu);   // flags as sent: S strobe, K key time, A ambient
+    int place = (128 - (int)strlen(droite) * 6 - 4) / 6;
+    snprintf(buf, sizeof(buf), "* %s", sel);
+    if (place > 0 && place < (int)sizeof(buf)) buf[place] = '\0';
+    display.drawStr(0, 52, buf);
+    display.drawStr(128 - strlen(droite) * 6, 52, droite);
+
+    // Row 5: leaving / alert
+    int s = atoi(sortie);
+    if (s > 0) {
+        display.drawBox(0, 54, 128, 10);
+        display.setDrawColor(0);
+        snprintf(buf, sizeof(buf), "SORTIE %d...", s);
+        display.drawStr(2, 63, buf);
+        display.setDrawColor(1);
+    } else if (alerte[0]) {
+        alerte[21] = '\0';
+        if (clign) {
+            display.drawBox(0, 54, 128, 10);
+            display.setDrawColor(0);
+        }
+        display.drawStr(2, 63, alerte);
+        display.setDrawColor(1);
+    }
+
+    display.sendBuffer();
+    return true;
+}

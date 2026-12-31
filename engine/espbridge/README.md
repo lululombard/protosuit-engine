@@ -22,6 +22,7 @@ Serial bridge between MQTT and ESP32. Forwards filtered MQTT messages to the ESP
   - `protogen/fins/launcher/status/{video,audio,exec}` (stripped to playing/running only, no available lists)
   - `protogen/global/notifications`
   - `protogen/visor/teensy/menu/{set,get,save}`
+  - `protogen/visor/teensy/status/booped` (relayed from TeensyBridge, since the direct Teensy->ESP32 UART is broken)
 
 ### Publishes (from ESP32)
 - `protogen/visor/esp/status/sensors` -temperature, humidity, fan RPM (retained)

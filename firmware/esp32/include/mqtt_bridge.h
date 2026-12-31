@@ -1,4 +1,7 @@
 #pragma once
+// rave screen text (protogen/visor/esp/set/rave): active while lines keep coming (the régie sends one a second)
+bool mqttBridgeRaveActif();
+const char* mqttBridgeRaveTexte();
 
 #include <Arduino.h>
 
@@ -63,3 +66,4 @@ void mqttBridgeHandleTeensyResponse(const String& msg);
 void mqttBridgeRequestTeensySync();
 void mqttBridgePublishSchema();
 void mqttBridgePublishEspHueStatus();
+void mqttBridgeUpdateExternalColorSmoothing();

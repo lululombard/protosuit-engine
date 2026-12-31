@@ -19,7 +19,7 @@
 #define LED_LEFT_EAR_PIN   18
 
 // LED strip counts
-#define LED_UPPER_ARCH_COUNT 300
+#define LED_UPPER_ARCH_COUNT 123   // mesuré à la mire le 2026-12-05 (pas 300)
 #define LED_RIGHT_EAR_COUNT  40
 #define LED_RIGHT_FIN_COUNT  60
 #define LED_LEFT_FIN_COUNT   60
@@ -54,6 +54,7 @@
 
 // Display thresholds
 #define PI_TEMP_WARN_THRESHOLD 75
+#define RAVE_AVANCE_MS 20   // rave OLED: drawn for this much later (I2C send time)
 
 // Serial baud rates
 #define PI_BAUD 921600

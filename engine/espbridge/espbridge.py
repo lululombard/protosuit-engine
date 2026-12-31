@@ -70,6 +70,11 @@ class ESPBridge:
     )
 
     # Topics ESP32 actually handles - only forward these
+    # shown at once: these go first (2026-11-30)
+    URGENT_TOPICS = ("protogen/visor/teensy/palette", "protogen/visor/esp/set/palette", "protogen/visor/esp/set/hue")
+    URGENT_PARAMS = ("face", "color", "effect", "bright")
+    DEDUPE_S = 8.0
+
     ESP32_TOPICS = [
         "protogen/visor/esp/set/fan",
         "protogen/visor/esp/set/fanmode",
@@ -88,7 +93,16 @@ class ESPBridge:
         "protogen/visor/teensy/menu/get",
         "protogen/visor/teensy/menu/save",
         "protogen/visor/esp/restart",
+        "protogen/visor/teensy/status/booped",
+        "protogen/visor/teensy/status/color",
+        "protogen/visor/esp/set/external_color_mode",
+        "protogen/visor/esp/set/scene",
+        "protogen/visor/esp/set/rave",
+        "protogen/visor/esp/set/palette",
+        "protogen/visor/teensy/palette",
+        "protogen/visor/esp/spectacle/",
     ]
+    SPECTACLE = "protogen/visor/esp/spectacle/"
 
     def __init__(self, serial_port: str = "/dev/ttyUSB0", baud_rate: int = 921600):
         self.serial_port = serial_port
@@ -99,6 +113,22 @@ class ESPBridge:
 
         # Message queues
         self.mqtt_to_serial_queue: Queue = Queue()
+        # Streams (scene packets, ~30/s): only the latest one waits; commands always go first.
+        # (the writer pauses 50 ms after each message: a 30/s stream in the queue would pile up forever)
+        self.stream_latest: dict = {}
+        self.stream_lock = threading.Lock()
+        # (2026-11-30) what shows at once (head / strips colours, face, effect) goes before the other
+        # commands, and the info for the arm screen (fins status) comes last, latest only per topic
+        self.urgent_queue: Queue = Queue()
+        self.info_latest: dict = {}
+        # (2026-12-03) spectacle mode: its own lane. The clock ("heure") goes first, latest only; the marks go in
+        # order, none dropped, without the 50 ms pause (that pause is for the ESP32 -> Teensy link, not used here)
+        self.spectacle_heure: Optional[tuple] = None
+        self.spectacle_queue: Queue = Queue()
+        # a command identical to one sent less than DEDUPE_S ago is dropped (a preset re-sends every
+        # setting of the head; the palette manager re-sends every 10 s, so a rebooted ESP32 / Teensy
+        # still gets everything back)
+        self.sent_cache: dict = {}
 
         # State tracking
         self.esp_connected = False
@@ -314,6 +344,22 @@ class ESPBridge:
                 except json.JSONDecodeError:
                     pass
 
+            if topic.startswith(self.SPECTACLE):
+                if self.esp_connected:
+                    if topic.endswith("/heure"):
+                        with self.stream_lock:
+                            self.spectacle_heure = (topic, payload)
+                    else:
+                        self.spectacle_queue.put((topic, payload))
+                return
+
+            # latest only: the strip scene stream, and the rave OLED text (sent on change and every second)
+            if topic in ("protogen/visor/esp/set/scene", "protogen/visor/esp/set/rave"):
+                if self.esp_connected:
+                    with self.stream_lock:
+                        self.stream_latest[topic] = payload
+                return
+
             # Store retained messages after filtering - will forward when ESP32 connects
             if msg.retain:
                 self.retained_messages[topic] = payload
@@ -321,7 +367,27 @@ class ESPBridge:
 
             # Only queue non-retained messages if ESP32 is already connected
             if self.esp_connected:
-                self.mqtt_to_serial_queue.put((topic, payload))
+                if topic.startswith("protogen/fins/"):
+                    with self.stream_lock:
+                        self.info_latest[topic] = payload
+                    return
+                key, urgent, rejoue = topic, topic in self.URGENT_TOPICS, False
+                if topic == "protogen/visor/teensy/menu/set":
+                    try:
+                        param = json.loads(payload).get("param")
+                        key = topic + "/" + str(param)
+                        urgent = param in self.URGENT_PARAMS
+                        # (2026-12-06) an effect is a trigger now: the Teensy plays it on every SET EFFECT, so the
+                        # same effect sent again must go through (rave: the same pump on each beat)
+                        rejoue = param == "effect"
+                    except (ValueError, AttributeError):
+                        pass
+                now = time.time()
+                last = self.sent_cache.get(key)
+                if not rejoue and last and last[0] == payload and now - last[1] < self.DEDUPE_S:
+                    return
+                self.sent_cache[key] = (payload, now)
+                (self.urgent_queue if urgent else self.mqtt_to_serial_queue).put((topic, payload))
 
         except Exception as e:
             print(f"[ESPBridge] Error processing MQTT message: {e}")
@@ -336,11 +402,52 @@ class ESPBridge:
             self.mqtt_to_serial_queue.put((topic, payload))
 
     def _serial_write_loop(self):
-        """Thread for writing to serial"""
+        """Thread for writing to serial.
+        Scene packets (stream) go out on time, every STREAM_GAP, even right after a command: the 50 ms pause
+        after a command is for the ESP32 -> Teensy link, which stream packets do not use (2026-12-03: before,
+        a pulse could arrive 0-130 ms late, by a varying amount, and the beat looked out of sync).
+        Commands keep 50 ms between them. Status info (renderer performance...) waits while a scene plays."""
+        STREAM_GAP = 0.04
+        next_cmd = 0.0
         while self.running:
             try:
-                # Get message from queue with timeout
-                topic, payload = self.mqtt_to_serial_queue.get(timeout=0.5)
+                now = time.time()
+                is_stream = False
+                topic = None
+                with self.stream_lock:
+                    if self.spectacle_heure is not None:
+                        topic, payload = self.spectacle_heure
+                        self.spectacle_heure = None
+                        is_stream = True
+                if topic is None and not (now >= next_cmd and not self.urgent_queue.empty()):
+                    try:
+                        topic, payload = self.spectacle_queue.get_nowait()
+                        is_stream = True
+                    except Empty:
+                        pass
+                with self.stream_lock:
+                    if topic is None and self.stream_latest and now - getattr(self, "_last_stream_t", 0.0) >= STREAM_GAP:
+                        topic, payload = self.stream_latest.popitem()
+                        is_stream = True
+                if topic is None and now >= next_cmd:
+                    try:
+                        topic, payload = self.urgent_queue.get_nowait()
+                    except Empty:
+                        try:
+                            topic, payload = self.mqtt_to_serial_queue.get_nowait()
+                        except Empty:
+                            scene_on = now - getattr(self, "_last_stream_t", 0.0) < 2.0
+                            with self.stream_lock:
+                                if self.info_latest and not scene_on:
+                                    topic, payload = self.info_latest.popitem()
+                if topic is None:
+                    time.sleep(0.003)
+                    continue
+                if is_stream:
+                    if not topic.startswith(self.SPECTACLE):
+                        self._last_stream_t = now
+                else:
+                    next_cmd = now + 0.05
 
                 if self.serial and self.serial.is_open:
                     # Format: >topic\tpayload*XX\n
@@ -349,8 +456,6 @@ class ESPBridge:
                     message = f"{self.MSG_FROM_PI}{body}{self.MSG_CRC_DELIM}{crc:02X}\n"
                     self.serial.write(message.encode("utf-8"))
                     self.serial.flush()  # Wait for write to complete
-                    # Delay to let ESP32 process before next message
-                    time.sleep(0.05)
 
             except Empty:
                 continue
@@ -420,6 +525,7 @@ class ESPBridge:
             self.last_esp_message = time.time()
             if not self.esp_connected:
                 self.esp_connected = True
+                self.sent_cache.clear()      # (re)connected: everything may have been forgotten
                 self._publish_esp_status(True)
                 # Forward retained messages now that ESP32 is confirmed alive
                 if not self.retained_forwarded:

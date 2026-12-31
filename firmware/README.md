@@ -108,7 +108,7 @@ The ESP32 acts as a proxy between MQTT and Teensy, managing a menu with 12 param
 | color | Select | 0-11 | 0 | BASE, YELLOW, ORANGE, WHITE, GREEN, PURPLE, RED, BLUE, RAINBOW, RAINBOWNOISE, HORIZONTALRAINBOW, BLACK |
 | hueF | Range | 0-254 | 0 | Numeric |
 | hueB | Range | 0-254 | 0 | Numeric |
-| effect | Select | 0-9 | 0 | NONE, PHASEY, PHASEX, PHASER, GLITCHX, MAGNET, FISHEYE, HBLUR, VBLUR, RBLUR |
+| effect | Select | 0-11 | 0 | NONE, PHASEY, PHASEX, PHASER, GLITCHX, SHOCKWAVE, PUMP, HBLUR, VBLUR, RBLUR, SCAN, DISSOLVE (played on a face change, or on their own when chosen) |
 
 Commands to Teensy (text over UART): `GET ALL`, `SET PARAM VALUE`, `SAVE`
 Responses: `PARAM=VALUE`, `OK SAVED`, `ERR <message>`
@@ -145,7 +145,7 @@ Schema published as retained MQTT on connect. Web UI auto-generates controls fro
 - Drives [WS35 LED matrix panels](https://coelacant1.gumroad.com/l/ws35) (design by Coela Can't!)
 - Face animations with multiple expressions
 - Audio visualization (FFT-based)
-- Post-processing effects (phase, glitch, fisheye, blur, etc.)
+- Post-processing effects (phase, glitch, shockwave, pump, blur, scan, dissolve)
 - Communicates with ESP32 via UART serial (text commands)
 
 **Build & Upload:**
