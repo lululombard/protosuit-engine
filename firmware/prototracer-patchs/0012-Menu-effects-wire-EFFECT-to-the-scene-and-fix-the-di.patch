@@ -1,0 +1,471 @@
+From 1fc69de075bc361953451547c285faa855bbdb68 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 29 Nov 2026 20:01:37 +0100
+Subject: [PATCH 12/19] Menu effects: wire EFFECT to the scene and fix the
+ disabled effects
+
+The template never passed Menu::GetEffect() to the scene, so no effect
+ever ran. Magnet, Fisheye and the three blurs were disabled upstream:
+they altered the image even at strength 0 (Magnet ignored the ratio,
+Fisheye shifted by one LED, the blurs always blurred, swapped G/B and
+brightened). Rewritten so strength 0 is a no-op, blurs average properly,
+Magnet/Fisheye work in mm with LED-step offsets.
+---
+ .../Templates/ProtogenProjectTemplate.cpp     |  9 +++
+ .../InputDevices/Menu/Menu.cpp                | 14 ++---
+ lib/ProtoTracer/Scene/Screenspace/Fisheye.cpp | 61 ++++++++-----------
+ .../Scene/Screenspace/HorizontalBlur.cpp      | 53 ++++++----------
+ lib/ProtoTracer/Scene/Screenspace/Magnet.cpp  | 57 ++++++++---------
+ .../Scene/Screenspace/RadialBlur.cpp          | 57 ++++++-----------
+ .../Scene/Screenspace/VerticalBlur.cpp        | 53 ++++++----------
+ 7 files changed, 127 insertions(+), 177 deletions(-)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 854d046..1f539ba 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -197,6 +197,15 @@ void ProtogenProject::UpdateFace(float ratio) {
+ 
+     Menu::Update(ratio);
+ 
++    // Menu EFFECT -> screen-space effect on the panels. Its strength ramps 0 -> 1 -> 0 over ~1 s after each face change
++    // (Menu::effectChange); every effect leaves the image untouched at strength 0.
++    if (Menu::GetEffectS() != 0) {
++        scene.SetEffect(Menu::GetEffect());
++        scene.EnableEffect();
++    } else {
++        scene.DisableEffect();
++    }
++
+     xOffset = fGenMatXMove.Update();
+     yOffset = fGenMatYMove.Update();
+     
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+index b7e0fbf..924a949 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+@@ -47,11 +47,11 @@ float Menu::effectStrength = 0.0f;
+ uint8_t Menu::previousMenu = 0;
+ 
+ Passthrough Menu::passthrough = Passthrough();
+-Fisheye Menu::fisheye = Fisheye();
++Fisheye Menu::fisheye = Fisheye(0.7f);   // magnification at full transition
+ GlitchX Menu::glitchX = GlitchX(30);
+ HorizontalBlur Menu::blurH = HorizontalBlur(16);
+ VerticalBlur Menu::blurV = VerticalBlur(16);
+-Magnet Menu::magnet = Magnet();
++Magnet Menu::magnet = Magnet(4.0f);      // max pull: 4 LED steps
+ RadialBlur Menu::blurR = RadialBlur(16);
+ PhaseOffsetX Menu::phaseX = PhaseOffsetX(20);
+ PhaseOffsetY Menu::phaseY = PhaseOffsetY(20);
+@@ -182,19 +182,19 @@ Effect* Menu::GetEffect() {
+             return &glitchX;
+             break;
+         case 5:
+-            return &passthrough;//&magnet;
++            return &magnet;
+             break;
+         case 6:
+-            return &passthrough;//&fisheye;
++            return &fisheye;
+             break;
+         case 7:
+-            return &passthrough;//&blurH;
++            return &blurH;
+             break;
+         case 8:
+-            return &passthrough;//&blurV;
++            return &blurV;
+             break;
+         case 9:
+-            return &passthrough;//&blurR
++            return &blurR;
+         default:
+             return &passthrough;
+             break;
+diff --git a/lib/ProtoTracer/Scene/Screenspace/Fisheye.cpp b/lib/ProtoTracer/Scene/Screenspace/Fisheye.cpp
+index 455689a..137e96f 100644
+--- a/lib/ProtoTracer/Scene/Screenspace/Fisheye.cpp
++++ b/lib/ProtoTracer/Scene/Screenspace/Fisheye.cpp
+@@ -1,5 +1,7 @@
+ #include "Fisheye.h"
+ 
++// Lens bulge around a slowly wandering centre: inside the lens, pixels sample closer to its centre.
++// amplitude = magnification at full ratio (0.5 = up to 1.5x in the middle); ratio 0 = untouched image.
+ Fisheye::Fisheye(float amplitude) : amplitude(amplitude) {}
+ 
+ void Fisheye::SetPosition(Vector2D offset) {
+@@ -11,44 +13,33 @@ void Fisheye::SetAmplitude(float amplitude) {
+ }
+ 
+ void Fisheye::ApplyEffect(IPixelGroup* pixelGroup) {
++    float cx = fGenX.Update() * 0.25f;
++    float cy = fGenY.Update() * 0.15f;
++    float k = amplitude * ratio;
++    if (k < 0.02f) return;
++
+     RGBColor* pixelColors = pixelGroup->GetColors();
+     RGBColor* colorBuffer = pixelGroup->GetColorBuffer();
+-    Vector2D mid = pixelGroup->GetCenterCoordinate();
+-    float halfWidth = 48.0f; // fGenSize.Update();
+-    uint16_t tIndex = 0;
+-
+-    amplitude = fGenWarp.Update() * ratio;
+-
+-    offset.X = fGenX.Update() * ratio;
+-    offset.Y = fGenY.Update() * ratio;
+-
+-    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+-        Vector2D pos = pixelGroup->GetCoordinate(i) + offset;
+-        Vector2D dif = pos - mid;
+-        float distance = fabsf(pos.CalculateEuclideanDistance(mid));
+-
+-        float r = distance / halfWidth;
+-        float theta = atan2(dif.Y, dif.X);
+-        float newDistance = powf(r, amplitude);
+-
+-        int offsetX = (int)(newDistance * cosf(theta));
+-        int offsetY = (int)(newDistance * sinf(theta));
+-
+-        // Use this function to find the index of the pixel at the offset x y pixel
+-        if (pixelGroup->GetOffsetXYIndex(i, &tIndex, offsetX, offsetY)) {
+-            colorBuffer[i].R = pixelColors[tIndex].R; // copy the current pixel color into the buffer
+-            colorBuffer[i].G = pixelColors[tIndex].G;
+-            colorBuffer[i].B = pixelColors[tIndex].B;
+-        } else {
+-            colorBuffer[i].R = 0; // copy the current pixel color into the buffer
+-            colorBuffer[i].G = 0;
+-            colorBuffer[i].B = 0;
++    uint16_t count = pixelGroup->GetPixelCount();
++    Vector2D centre = pixelGroup->GetCenterCoordinate() + Vector2D(cx, cy) + offset;
++    const float lens = 70.0f;      // mm: lens radius
++    const float pitch = 5.0f;      // mm per LED step (WS35)
++
++    for (uint16_t i = 0; i < count; i++) {
++        Vector2D dif = pixelGroup->GetCoordinate(i) - centre;
++        float d = sqrtf(dif.X * dif.X + dif.Y * dif.Y);
++        uint16_t t = i;
++
++        if (d < lens && d > 0.5f) {
++            float r = d / lens;
++            float shrink = k * (1.0f - r);                       // 0 at the edge of the lens, k in the middle
++            int ox = (int)roundf(-dif.X * shrink / pitch);       // sample toward the centre: magnified
++            int oy = (int)roundf(-dif.Y * shrink / pitch);
++            if (!pixelGroup->GetOffsetXYIndex(i, &t, ox, oy)) t = i;
+         }
+-    }
+ 
+-    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+-        pixelColors[i].R = colorBuffer[i].R;
+-        pixelColors[i].G = colorBuffer[i].G;
+-        pixelColors[i].B = colorBuffer[i].B;
++        colorBuffer[i] = pixelColors[t];
+     }
++
++    for (uint16_t i = 0; i < count; i++) pixelColors[i] = colorBuffer[i];
+ }
+diff --git a/lib/ProtoTracer/Scene/Screenspace/HorizontalBlur.cpp b/lib/ProtoTracer/Scene/Screenspace/HorizontalBlur.cpp
+index de3abc3..9bacac1 100644
+--- a/lib/ProtoTracer/Scene/Screenspace/HorizontalBlur.cpp
++++ b/lib/ProtoTracer/Scene/Screenspace/HorizontalBlur.cpp
+@@ -1,49 +1,34 @@
+ #include "HorizontalBlur.h"
+ 
++// Box blur along the pixel rows. ratio 0 = untouched image (the menu effect only ramps up during a face change).
+ HorizontalBlur::HorizontalBlur(uint8_t pixels) : pixels(pixels) {}
+ 
+ void HorizontalBlur::ApplyEffect(IPixelGroup* pixelGroup) {
++    uint16_t blurRange = uint16_t(ratio * float(pixels / 2) + 0.5f);
++    if (blurRange == 0) return;
++
+     RGBColor* pixelColors = pixelGroup->GetColors();
+     RGBColor* colorBuffer = pixelGroup->GetColorBuffer();
++    uint16_t count = pixelGroup->GetPixelCount();
+ 
+-    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+-        uint16_t indexLeft = i;
+-        uint16_t indexRight = i;
+-        uint16_t tIndexLeft = 0;
+-        uint16_t tIndexRight = 0;
+-        bool validL = false;
+-        bool validR = false;
+-
+-        uint16_t blurRange = uint16_t(Mathematics::Map(ratio, 0.0f, 1.0f, 1.0f, float(pixels / 2)));
+-
+-        uint16_t R, G, B;
+-
+-        R = (uint16_t)pixelColors[i].R;
+-        G = (uint16_t)pixelColors[i].G;
+-        B = (uint16_t)pixelColors[i].B;
++    for (uint16_t i = 0; i < count; i++) {
++        uint32_t R = pixelColors[i].R, G = pixelColors[i].G, B = pixelColors[i].B, n = 1;
++        uint16_t left = i, right = i, t = 0;
++        bool validL = true, validR = true;
+ 
+-        for (uint8_t j = 1; j < blurRange + 1; j++) {
+-            validL = pixelGroup->GetLeftIndex(indexLeft, &tIndexLeft);
+-            validR = pixelGroup->GetRightIndex(indexRight, &tIndexRight);
+-
+-            indexLeft = tIndexLeft;
+-            indexRight = tIndexRight;
+-
+-            if (validL && validR) {
+-                R = R + (uint16_t)pixelColors[indexLeft].R + (uint16_t)pixelColors[indexRight].R;
+-                G = G + (uint16_t)pixelColors[indexLeft].G + (uint16_t)pixelColors[indexRight].G;
+-                B = B + (uint16_t)pixelColors[indexLeft].B + (uint16_t)pixelColors[indexRight].B;
++        for (uint16_t j = 0; j < blurRange; j++) {
++            if (validL && (validL = pixelGroup->GetLeftIndex(left, &t))) {
++                left = t; R += pixelColors[left].R; G += pixelColors[left].G; B += pixelColors[left].B; n++;
++            }
++            if (validR && (validR = pixelGroup->GetRightIndex(right, &t))) {
++                right = t; R += pixelColors[right].R; G += pixelColors[right].G; B += pixelColors[right].B; n++;
+             }
+         }
+ 
+-        colorBuffer[i].R = Mathematics::Constrain(R / (blurRange * 2), 0, 255);
+-        colorBuffer[i].B = Mathematics::Constrain(G / (blurRange * 2), 0, 255);
+-        colorBuffer[i].G = Mathematics::Constrain(B / (blurRange * 2), 0, 255);
++        colorBuffer[i].R = R / n;
++        colorBuffer[i].G = G / n;
++        colorBuffer[i].B = B / n;
+     }
+ 
+-    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+-        pixelColors[i].R = colorBuffer[i].R;
+-        pixelColors[i].G = colorBuffer[i].G;
+-        pixelColors[i].B = colorBuffer[i].B;
+-    }
++    for (uint16_t i = 0; i < count; i++) pixelColors[i] = colorBuffer[i];
+ }
+diff --git a/lib/ProtoTracer/Scene/Screenspace/Magnet.cpp b/lib/ProtoTracer/Scene/Screenspace/Magnet.cpp
+index 409ffa1..4ea7acb 100644
+--- a/lib/ProtoTracer/Scene/Screenspace/Magnet.cpp
++++ b/lib/ProtoTracer/Scene/Screenspace/Magnet.cpp
+@@ -1,5 +1,7 @@
+ #include "Magnet.h"
+ 
++// Pinch toward a wandering point: pixels near it pull the image in, falling off with distance.
++// amplitude = maximum pull in LED steps at full ratio; ratio 0 = untouched image.
+ Magnet::Magnet(float amplitude) : amplitude(amplitude) {}
+ 
+ void Magnet::SetPosition(Vector2D offset) {
+@@ -11,37 +13,36 @@ void Magnet::SetAmplitude(float amplitude) {
+ }
+ 
+ void Magnet::ApplyEffect(IPixelGroup* pixelGroup) {
++    // keep the generators running so the point keeps moving between transitions
++    float px = fGenX.Update() * 0.3f;
++    float py = fGenY.Update() * 0.2f;
++    float strength = amplitude * ratio;
++    if (strength < 0.05f) return;
++
+     RGBColor* pixelColors = pixelGroup->GetColors();
+     RGBColor* colorBuffer = pixelGroup->GetColorBuffer();
+-    Vector2D mid = pixelGroup->GetCenterCoordinate();
+-    uint16_t tIndex = 0;
+-
+-    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+-        Vector2D pos = pixelGroup->GetCoordinate(i) + offset;
+-        Vector2D dif = pos - mid + Vector2D(0.0f, 50.0f);
+-        float distance = fabsf(pos.CalculateEuclideanDistance(mid));
+-
+-        float theta = atan2f(dif.Y, dif.X);
+-        float newDistance = (1.0f / distance) * 0.5f * amplitude * 4.0f; // * 10000.0f;//fGenSize.Update();
+-
+-        int offsetX = (int)(newDistance * cosf(theta));
+-        int offsetY = (int)(newDistance * sinf(theta));
+-
+-        // Use this function to find the index of the pixel at the offset x y pixel
+-        if (pixelGroup->GetOffsetXYIndex(i, &tIndex, offsetX, offsetY)) {
+-            colorBuffer[i].R = pixelColors[tIndex].R; // copy the current pixel color into the buffer
+-            colorBuffer[i].G = pixelColors[tIndex].G;
+-            colorBuffer[i].B = pixelColors[tIndex].B;
+-        } else {
+-            colorBuffer[i].R = 0; // copy the current pixel color into the buffer
+-            colorBuffer[i].G = 0;
+-            colorBuffer[i].B = 0;
++    uint16_t count = pixelGroup->GetPixelCount();
++    Vector2D point = pixelGroup->GetCenterCoordinate() + Vector2D(px, py) + offset;
++    const float radius2 = 45.0f * 45.0f;   // mm^2: reach of the pull
++
++    for (uint16_t i = 0; i < count; i++) {
++        Vector2D dif = pixelGroup->GetCoordinate(i) - point;
++        float d2 = dif.X * dif.X + dif.Y * dif.Y;
++        float d = sqrtf(d2);
++        uint16_t t = i;
++
++        if (d > 0.5f) {
++            float pull = strength * radius2 / (d2 + radius2);   // LED steps, max at the point
++            int ox = (int)roundf(pull * dif.X / d);             // sample farther out: the image is drawn in
++            int oy = (int)roundf(pull * dif.Y / d);
++            if (!pixelGroup->GetOffsetXYIndex(i, &t, ox, oy)) {
++                colorBuffer[i] = RGBColor(0, 0, 0);
++                continue;
++            }
+         }
+-    }
+ 
+-    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+-        pixelColors[i].R = colorBuffer[i].R;
+-        pixelColors[i].G = colorBuffer[i].G;
+-        pixelColors[i].B = colorBuffer[i].B;
++        colorBuffer[i] = pixelColors[t];
+     }
++
++    for (uint16_t i = 0; i < count; i++) pixelColors[i] = colorBuffer[i];
+ }
+diff --git a/lib/ProtoTracer/Scene/Screenspace/RadialBlur.cpp b/lib/ProtoTracer/Scene/Screenspace/RadialBlur.cpp
+index 777cc3f..100bb6f 100644
+--- a/lib/ProtoTracer/Scene/Screenspace/RadialBlur.cpp
++++ b/lib/ProtoTracer/Scene/Screenspace/RadialBlur.cpp
+@@ -1,56 +1,35 @@
+ #include "RadialBlur.h"
+ #include "../../Utils/Math/Mathematics.h"
+ 
++// Directional (motion) blur whose direction turns over time. ratio 0 = untouched image.
+ RadialBlur::RadialBlur(uint8_t pixels) : pixels(pixels) {}
+ 
+ void RadialBlur::ApplyEffect(IPixelGroup* pixelGroup) {
+-    uint16_t pixelCount = pixelGroup->GetPixelCount();
+-    RGBColor* pixelColors = pixelGroup->GetColors();
+-    RGBColor* colorBuffer = pixelGroup->GetColorBuffer();
+-
+     float rotation = fGenRotation.Update();
++    uint16_t blurRange = uint16_t(ratio * float(pixels / 2) + 0.5f);
++    if (blurRange == 0) return;
+ 
+-    for (uint16_t i = 0; i < pixelCount; i++) {
+-        uint16_t indexV = i, indexD = i;
+-        uint16_t tIndexV = 0, tIndexD = 0;
+-        bool validV = true, validD = true;
+-
+-        uint16_t blurRange = uint16_t(Mathematics::Map(ratio, 0.0f, 1.0f, 1.0f, float(pixels)));
+-
+-        uint16_t R, G, B;
+-
+-        R = (uint16_t)pixelColors[i].R;
+-        G = (uint16_t)pixelColors[i].G;
+-        B = (uint16_t)pixelColors[i].B;
+-
+-        for (uint8_t j = 1; j < blurRange + 1; j++) {
+-            validV = pixelGroup->GetRadialIndex(i, &tIndexV, j, rotation);
+-            validD = pixelGroup->GetRadialIndex(i, &tIndexD, j, rotation + 180.0f);
++    RGBColor* pixelColors = pixelGroup->GetColors();
++    RGBColor* colorBuffer = pixelGroup->GetColorBuffer();
++    uint16_t count = pixelGroup->GetPixelCount();
+ 
+-            indexV = tIndexV;
+-            indexD = tIndexD;
++    for (uint16_t i = 0; i < count; i++) {
++        uint32_t R = pixelColors[i].R, G = pixelColors[i].G, B = pixelColors[i].B, n = 1;
++        uint16_t t = 0;
+ 
+-            if (validV) {
+-                R = R + (uint16_t)pixelColors[indexV].R;
+-                G = G + (uint16_t)pixelColors[indexV].G;
+-                B = B + (uint16_t)pixelColors[indexV].B;
++        for (uint16_t j = 1; j <= blurRange; j++) {
++            if (pixelGroup->GetRadialIndex(i, &t, j, rotation)) {
++                R += pixelColors[t].R; G += pixelColors[t].G; B += pixelColors[t].B; n++;
+             }
+-
+-            if (validD) {
+-                R = R + (uint16_t)pixelColors[indexD].R;
+-                G = G + (uint16_t)pixelColors[indexD].G;
+-                B = B + (uint16_t)pixelColors[indexD].B;
++            if (pixelGroup->GetRadialIndex(i, &t, j, rotation + 180.0f)) {
++                R += pixelColors[t].R; G += pixelColors[t].G; B += pixelColors[t].B; n++;
+             }
+         }
+ 
+-        colorBuffer[i].R = Mathematics::Constrain(R / (blurRange * 2), 0, 255);
+-        colorBuffer[i].B = Mathematics::Constrain(G / (blurRange * 2), 0, 255);
+-        colorBuffer[i].G = Mathematics::Constrain(B / (blurRange * 2), 0, 255);
++        colorBuffer[i].R = R / n;
++        colorBuffer[i].G = G / n;
++        colorBuffer[i].B = B / n;
+     }
+ 
+-    for (uint16_t i = 0; i < pixelCount; i++) {
+-        pixelColors[i].R = colorBuffer[i].R;
+-        pixelColors[i].G = colorBuffer[i].G;
+-        pixelColors[i].B = colorBuffer[i].B;
+-    }
++    for (uint16_t i = 0; i < count; i++) pixelColors[i] = colorBuffer[i];
+ }
+diff --git a/lib/ProtoTracer/Scene/Screenspace/VerticalBlur.cpp b/lib/ProtoTracer/Scene/Screenspace/VerticalBlur.cpp
+index e859c36..c07fc81 100644
+--- a/lib/ProtoTracer/Scene/Screenspace/VerticalBlur.cpp
++++ b/lib/ProtoTracer/Scene/Screenspace/VerticalBlur.cpp
+@@ -1,49 +1,34 @@
+ #include "VerticalBlur.h"
+ 
++// Box blur along the pixel columns. ratio 0 = untouched image (the menu effect only ramps up during a face change).
+ VerticalBlur::VerticalBlur(uint8_t pixels) : pixels(pixels) {}
+ 
+ void VerticalBlur::ApplyEffect(IPixelGroup* pixelGroup) {
++    uint16_t blurRange = uint16_t(ratio * float(pixels / 2) + 0.5f);
++    if (blurRange == 0) return;
++
+     RGBColor* pixelColors = pixelGroup->GetColors();
+     RGBColor* colorBuffer = pixelGroup->GetColorBuffer();
++    uint16_t count = pixelGroup->GetPixelCount();
+ 
+-    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+-        uint16_t indexUp = i;
+-        uint16_t indexDown = i;
+-        uint16_t tIndexUp = 0;
+-        uint16_t tIndexDown = 0;
+-        bool validL = false;
+-        bool validR = false;
+-
+-        uint16_t blurRange = uint16_t(Mathematics::Map(ratio, 0.0f, 1.0f, 1.0f, float(pixels / 2)));
+-
+-        uint16_t R, G, B;
+-
+-        R = (uint16_t)pixelColors[i].R;
+-        G = (uint16_t)pixelColors[i].G;
+-        B = (uint16_t)pixelColors[i].B;
++    for (uint16_t i = 0; i < count; i++) {
++        uint32_t R = pixelColors[i].R, G = pixelColors[i].G, B = pixelColors[i].B, n = 1;
++        uint16_t left = i, right = i, t = 0;
++        bool validL = true, validR = true;
+ 
+-        for (uint8_t j = 1; j < blurRange + 1; j++) {
+-            validL = pixelGroup->GetUpIndex(indexUp, &tIndexUp);
+-            validR = pixelGroup->GetDownIndex(indexDown, &tIndexDown);
+-
+-            indexUp = tIndexUp;
+-            indexDown = tIndexDown;
+-
+-            if (validL && validR) {
+-                R = R + (uint16_t)pixelColors[indexUp].R + (uint16_t)pixelColors[indexDown].R;
+-                G = G + (uint16_t)pixelColors[indexUp].G + (uint16_t)pixelColors[indexDown].G;
+-                B = B + (uint16_t)pixelColors[indexUp].B + (uint16_t)pixelColors[indexDown].B;
++        for (uint16_t j = 0; j < blurRange; j++) {
++            if (validL && (validL = pixelGroup->GetUpIndex(left, &t))) {
++                left = t; R += pixelColors[left].R; G += pixelColors[left].G; B += pixelColors[left].B; n++;
++            }
++            if (validR && (validR = pixelGroup->GetDownIndex(right, &t))) {
++                right = t; R += pixelColors[right].R; G += pixelColors[right].G; B += pixelColors[right].B; n++;
+             }
+         }
+ 
+-        colorBuffer[i].R = Mathematics::Constrain(R / (blurRange * 2), 0, 255);
+-        colorBuffer[i].B = Mathematics::Constrain(G / (blurRange * 2), 0, 255);
+-        colorBuffer[i].G = Mathematics::Constrain(B / (blurRange * 2), 0, 255);
++        colorBuffer[i].R = R / n;
++        colorBuffer[i].G = G / n;
++        colorBuffer[i].B = B / n;
+     }
+ 
+-    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+-        pixelColors[i].R = colorBuffer[i].R;
+-        pixelColors[i].G = colorBuffer[i].G;
+-        pixelColors[i].B = colorBuffer[i].B;
+-    }
++    for (uint16_t i = 0; i < count; i++) pixelColors[i] = colorBuffer[i];
+ }
+-- 
+2.47.3
+

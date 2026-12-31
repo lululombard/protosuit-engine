@@ -1,0 +1,25 @@
+From 9eb11203bbc7f54beadf15450c0ba09c3f7cb467 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 6 Dec 2026 13:05:26 +0100
+Subject: [PATCH] Menu colour BLACK is fully opaque: at 0.8 a fifth of the base
+ colour still showed
+---
+ lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 7ffc646..263cfa0 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -82,7 +82,7 @@ void ProtogenProject::SetMaterialColor(){
+         case 9: materialAnimator.AddMaterialFrame(rainbowNoise, 0.8f); break;
+         case 10: materialAnimator.AddMaterialFrame(flowNoise, 0.8f); break;
+         case 11: materialAnimator.AddMaterialFrame(hRainbow, 0.8f); break;
+-        case 12: materialAnimator.AddMaterialFrame(blackMaterial, 0.8f); break;
++        case 12: materialAnimator.AddMaterialFrame(blackMaterial, 1.0f); break;   // fully black (2026-12-07): at 0.8 a fifth of the base colour still showed
+         default: break;
+     }
+ }
+-- 
+2.47.3
+

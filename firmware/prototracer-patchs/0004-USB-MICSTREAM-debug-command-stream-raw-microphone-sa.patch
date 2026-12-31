@@ -1,0 +1,125 @@
+From 68ed7c5feb20d9ea4b0c5c274cb61f8ab4e02c23 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 29 Nov 2026 00:15:13 +0100
+Subject: [PATCH 04/19] USB MICSTREAM debug command: stream raw microphone
+ samples over USB serial
+
+---
+ .../Templates/ProtogenProjectTemplate.cpp     | 65 +++++++++++++++++++
+ .../Microphone/MicrophoneFourier_MAX9814.cpp  | 12 +++-
+ 2 files changed, 76 insertions(+), 1 deletion(-)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 4a12121..7c1904b 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -95,9 +95,74 @@ static float LerpHueDegrees(float current, float target, float t) {
+     return next < 0.0f ? next + 360.0f : next;
+ }
+ 
++// ---- USB microphone debug stream ------------------------------------------------------------
++// Send "MICSTREAM <seconds>" over USB serial: the Teensy answers "MICSTART <rate>", then lines
++// "M:<hex>" (3 hex digits per raw 12-bit ADC sample, 64 samples per line) and finally "MICEND".
++extern volatile uint16_t micRing[4096];
++extern volatile uint32_t micRingHead;
++extern volatile bool micRingContinuous;
++
++static void HandleUsbMicStream() {
++    static char cmd[32];
++    static uint8_t len = 0;
++    static uint32_t until = 0, tail = 0;
++    static const char hx[] = "0123456789ABCDEF";
++
++    while (Serial.available()) {
++        char c = Serial.read();
++        if (c == '\n' || c == '\r') {
++            cmd[len] = 0;
++            if (strncasecmp(cmd, "MICSTREAM", 9) == 0) {
++                int sec = atoi(cmd + 9);
++                if (sec <= 0) sec = 10;
++                if (sec > 60) sec = 60;
++                until = millis() + (uint32_t)sec * 1000UL;
++                tail = micRingHead;
++                micRingContinuous = true;
++                Serial.print("MICSTART ");
++                Serial.println(MicrophoneFourier::GetSampleRate());
++            }
++            len = 0;
++        } else if (len < sizeof(cmd) - 1) {
++            cmd[len++] = c;
++        }
++    }
++
++    if (!micRingContinuous) return;
++
++    uint32_t head = micRingHead;
++    if (head - tail > 4096) {
++        Serial.println("MICDROP");
++        tail = head - 4096;
++    }
++
++    bool finished = (int32_t)(millis() - until) >= 0;
++    while (head - tail >= 64 || (finished && head != tail)) {
++        char line[2 + 64 * 3 + 1];
++        uint16_t n = 0;
++        line[n++] = 'M';
++        line[n++] = ':';
++        for (int k = 0; k < 64 && tail != head; k++, tail++) {
++            uint16_t v = micRing[tail & 4095];
++            line[n++] = hx[(v >> 8) & 15];
++            line[n++] = hx[(v >> 4) & 15];
++            line[n++] = hx[v & 15];
++        }
++        line[n] = 0;
++        Serial.println(line);
++    }
++
++    if (finished) {
++        micRingContinuous = false;
++        Serial.println("MICEND");
++    }
++}
++
+ void ProtogenProject::UpdateFace(float ratio) {
+     while(!frameLimiter.IsReady()) delay(1);
+ 
++    HandleUsbMicStream();
++
+     Menu::Update(ratio);
+ 
+     xOffset = fGenMatXMove.Update();
+diff --git a/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/MicrophoneFourier_MAX9814.cpp b/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/MicrophoneFourier_MAX9814.cpp
+index 30d9410..56f1e88 100644
+--- a/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/MicrophoneFourier_MAX9814.cpp
++++ b/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/MicrophoneFourier_MAX9814.cpp
+@@ -11,16 +11,26 @@ float MicrophoneFourier::refreshRate = 60.0f;
+ bool MicrophoneFourier::samplesReady = false;
+ 
+ 
++// Raw ADC ring buffer, read by the USB "MICSTREAM" debug command (see ProtogenProjectTemplate.cpp).
++volatile uint16_t micRing[4096];
++volatile uint32_t micRingHead = 0;
++volatile bool micRingContinuous = false;   // keep sampling between FFT bursts while streaming
++
+ void MicrophoneFourier::SamplerCallback() {
+     int inputSample = analogRead(pin);
+ 
++    micRing[micRingHead & 4095] = (uint16_t)inputSample;
++    micRingHead++;
++
++    if (samples >= FFTSize * 2) return;    // FFT buffer full (only reached while streaming continuously)
++
+     inputSamp[samples++] = (float)inputSample;
+     inputSamp[samples++] = 0.0f;
+ 
+     inputStorage[samplesStorage++] = inputSample;
+ 
+     if (samples >= FFTSize * 2) {
+-        sampleTimer.end();
++        if (!micRingContinuous) sampleTimer.end();
+         samplesReady = true;
+     }
+ }
+-- 
+2.47.3
+

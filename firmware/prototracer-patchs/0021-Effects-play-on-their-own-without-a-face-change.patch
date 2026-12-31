@@ -1,0 +1,156 @@
+From 9d3bbd1df1f246945223732e3a7a99e21f31c9be Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 6 Dec 2026 01:12:33 +0100
+Subject: [PATCH 21/21] Effects play on their own, without a face change
+
+An effect is triggered by a face change (as before), by a new effect value, or by any serial SET EFFECT
+(even the same value again: raves, accents on each beat). The playing effect is fixed when triggered and
+runs its 0.75 s ramp even if the menu goes back to 0 meanwhile (choreographies reset the effect right after
+an accent). Before, effect-only accents (all the choreography fisheye bumps) never showed.
+---
+ .../Templates/ProtogenProjectTemplate.cpp     |  8 ++---
+ .../InputDevices/Menu/Menu.cpp                | 33 +++++++++++++++++--
+ .../ExternalDevices/InputDevices/Menu/Menu.h  | 11 +++++++
+ .../SerialMenuController.cpp                  |  3 ++
+ .../SerialMenuController.h                    |  1 +
+ 5 files changed, 50 insertions(+), 6 deletions(-)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index b369a39..7ffc646 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -200,10 +200,10 @@ void ProtogenProject::UpdateFace(float ratio) {
+ 
+     Menu::Update(ratio);
+ 
+-    // Menu EFFECT -> screen-space effect on the panels. Its strength ramps 0 -> 1 -> 0 over ~1 s after each face change
+-    // (Menu::effectChange); every effect leaves the image untouched at strength 0.
+-    if (Menu::GetEffectS() != 0) {
+-        scene.SetEffect(Menu::GetEffect());
++    // Menu EFFECT -> screen-space effect on the panels. Its strength ramps 0 -> 1 -> 0 over 0.75 s once triggered
++    // (face change, or the effect chosen on its own: Menu::GetPlayingEffect); untouched image at strength 0.
++    if (Menu::GetPlayingEffect()) {
++        scene.SetEffect(Menu::GetPlayingEffect());
+         scene.EnableEffect();
+     } else {
+         scene.DisableEffect();
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+index 68c9075..56f3b86 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+@@ -52,6 +52,9 @@ String Menu::line2 = " a b c d e f   12^45       12^45       ON off     123456|8
+ EffectChangeTrack<1> Menu::effectChange;
+ float Menu::effectStrength = 0.0f;
+ uint8_t Menu::previousMenu = 0;
++uint8_t Menu::previousEffect = 0;
++Effect* Menu::playingEffect = nullptr;
++uint32_t Menu::effectStartMs = 0;
+ 
+ Passthrough Menu::passthrough = Passthrough();
+ Fisheye Menu::fisheye = Fisheye(0.7f);   // magnification at full transition
+@@ -257,14 +260,40 @@ void Menu::Update(float ratio) {
+ 
+     Menu::GenerateText();
+ 
++    // 2026-12-06: an effect plays on a face change, and also on its own when it is chosen (menu value changes, or
++    // any serial SET EFFECT, even the same value again): accents without a face change, raves. Effect 0 plays nothing
++    // and does not cut the one that is playing.
++    bool trigger = false;
+     if (GetFaceState() != previousMenu) {
+-        effectChange.RestartTime();
+         previousMenu = GetFaceState();
++        trigger = true;
++    }
++    if (GetEffectS() != previousEffect) {
++        previousEffect = GetEffectS();
++        trigger = true;
++    }
++#ifdef SERIALMENU
++    if (SerialMenuController::effectRequested) {
++        SerialMenuController::effectRequested = false;
++        trigger = true;
++    }
++#endif
++    if (trigger && GetEffectS() != 0) {
++        playingEffect = GetEffect();
++        effectStartMs = millis();
++        effectChange.RestartTime();
+     }
+ 
+     effectChange.Update();
+ 
+-    GetEffect()->SetRatio(effectStrength);
++    if (playingEffect) {
++        playingEffect->SetRatio(effectStrength);
++        if (millis() - effectStartMs > 1000) playingEffect = nullptr;   // ramp over (0.75 s)
++    }
++}
++
++Effect* Menu::GetPlayingEffect() {
++    return playingEffect;
+ }
+ 
+ void Menu::SetWiggleRatio(float wiggleRatio) {
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h
+index c24681e..f5814ac 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h
+@@ -169,6 +169,9 @@ private:
+     static EffectChangeTrack<1> effectChange;
+     static float effectStrength; ///< The current strength ratio for the applied effect.
+     static uint8_t previousMenu; ///< Tracks a previous face state to detect changes.
++    static uint8_t previousEffect; ///< Effect value seen last frame: a new value plays it.
++    static Effect* playingEffect;  ///< The effect being played, fixed when it was triggered.
++    static uint32_t effectStartMs; ///< When it was triggered.
+ 
+     /**
+      * @brief Various post-processing effects instantiated.
+@@ -234,6 +237,14 @@ public:
+      */
+     static Effect* GetEffect();
+ 
++    /**
++     * @brief The effect being played (2026-12-06): triggered by a face change, a new effect value or a serial
++     * SET EFFECT, and kept until its ramp ends even if the menu value changes meanwhile (choreographies set the
++     * effect back to 0 right after an accent).
++     * @return The playing effect, or nullptr when nothing plays.
++     */
++    static Effect* GetPlayingEffect();
++
+     /**
+      * @brief Gets the currently selected menu index from the MenuHandler (if in hardware mode).
+      * @return The active MenuState index (e.g., Bright, Microphone, etc.).
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
+index f93af96..5fe9345 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
+@@ -26,6 +26,8 @@ static const char* const paramNames[] = {
+     "SPEC", "SIZE", "COLOR", "HUEF", "HUEB", "EFFECT", "FAN"
+ };
+ 
++volatile bool SerialMenuController::effectRequested = false;
++
+ void SerialMenuController::Initialize(uint32_t baud) {
+     Serial4.begin(baud);
+ }
+@@ -98,6 +100,7 @@ void SerialMenuController::ProcessCommand(const char* cmd) {
+         uint16_t value = (uint16_t)atoi(valueStr);
+         MenuHandler<kMenuCount>::SetMenuValue(param, value);
+         SendValue(param);
++        if (strcasecmp(paramStr, "EFFECT") == 0) effectRequested = true;   // 2026-12-06: plays it, no face change needed
+ 
+     }
+     else if (strcasecmp(token, "GET") == 0) {
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.h b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.h
+index a844b9a..45ef1a1 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.h
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.h
+@@ -34,4 +34,5 @@ private:
+ public:
+     static void Initialize(uint32_t baud = 921600);
+     static void Update();
++    static volatile bool effectRequested;  ///< set by every SET EFFECT (even the same value): play the effect again
+ };
+-- 
+2.47.3
+

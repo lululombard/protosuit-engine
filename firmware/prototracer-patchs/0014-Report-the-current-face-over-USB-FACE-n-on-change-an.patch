@@ -1,0 +1,39 @@
+From 7532363fd9a0edacdc7b956caa8b147fae8ec8ca Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Mon, 30 Nov 2026 10:38:15 +0100
+Subject: [PATCH 14/19] Report the current face over USB (FACE=n on change and
+ every 5 s)
+
+The Teensy->ESP32 UART is broken, so face changes made with the button
+never reached MQTT. The Pi teensybridge relays FACE=n to
+protogen/visor/teensy/menu/status/face.
+---
+ .../Examples/Templates/ProtogenProjectTemplate.cpp   | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 1f539ba..3f66c8f 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -223,6 +223,18 @@ void ProtogenProject::UpdateFace(float ratio) {
+         Serial.println(isBooped ? 1 : 0);
+     }
+ 
++    // Current face (menu) over USB, on every change and every 5 s, so the Pi knows the real expression
++    // even when it was changed with the button (the Teensy->ESP32 UART is broken).
++    static int lastFaceSent = -1;
++    static unsigned long lastFaceSend = 0;
++    int faceNow = Menu::GetFaceState();
++    if (faceNow != lastFaceSent || millis() - lastFaceSend >= 5000) {
++        lastFaceSent = faceNow;
++        lastFaceSend = millis();
++        Serial.print("FACE=");
++        Serial.println(faceNow);
++    }
++
+     static unsigned long lastColorSend = 0;
+     if (millis() - lastColorSend >= 100) {
+         lastColorSend = millis();
+-- 
+2.47.3
+

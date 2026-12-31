@@ -1,0 +1,27 @@
+From 201b5e68a704abff6c3b890c01e92779de9cf2ea Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Mon, 30 Nov 2026 15:52:30 +0100
+Subject: [PATCH 15/19] No rainbow surprised face on boop for CROSS (the
+ Absolute Solver scene plays the boop)
+---
+ lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+index 4d905bb..4c129ef 100644
+--- a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
++++ b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+@@ -145,7 +145,9 @@ public:
+         crossActive = false;
+         facetFollow = Menu::GetFaceColor() != 0; // BASE colour -> B4 palette, any picked colour -> follow it
+ 
+-        if (IsBooped() && mode != 6){
++        // CROSS (8) is the Absolute Solver face: its boop is played by the scene (Pi scene director +
++        // LED strips), the rainbow "surprised" face would cover it
++        if (IsBooped() && mode != 6 && mode != 8){
+             Surprised();
+         }
+         else{
+-- 
+2.47.3
+

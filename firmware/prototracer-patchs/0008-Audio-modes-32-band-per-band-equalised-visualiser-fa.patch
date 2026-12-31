@@ -1,0 +1,190 @@
+From c5bbe55bb171d3d25015b8e2a239f3f1a40d2de2 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 29 Nov 2026 01:43:57 +0100
+Subject: [PATCH 08/19] Audio modes: 32-band per-band equalised visualiser, fan
+ profile at normal speed, ring data at its original scale
+
+---
+ .../Templates/ProtogenProjectTemplate.cpp     |  2 +-
+ .../Utils/MicrophoneFourierBase.cpp           | 58 +++++++++++++------
+ .../Microphone/Utils/MicrophoneFourierBase.h  | 25 +++++---
+ 3 files changed, 59 insertions(+), 26 deletions(-)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 628e4c9..854d046 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -605,7 +605,7 @@ void ProtogenProject::SpectrumAnalyzerFace(){
+ }
+ 
+ void ProtogenProject::AudioReactiveGradientFace(){
+-    aRG.Update(MicrophoneFourier::GetVisualizer());
++    aRG.Update(MicrophoneFourier::GetVisualizerRing());
+ 
+     eEA.AddParameterFrame(offsetFaceInd, 1.0f);
+     eEA.AddParameterFrame(offsetFaceIndARG, 1.0f);
+diff --git a/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/Utils/MicrophoneFourierBase.cpp b/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/Utils/MicrophoneFourierBase.cpp
+index 99224cc..02ee9d6 100644
+--- a/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/Utils/MicrophoneFourierBase.cpp
++++ b/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/Utils/MicrophoneFourierBase.cpp
+@@ -20,30 +20,38 @@ FFTFilter MicrophoneFourierBase::fftFilters[];
+ 
+ FFT<MicrophoneFourierBase::FFTSize> MicrophoneFourierBase::fft;
+ 
+-const uint8_t MicrophoneFourierBase::visEdges[MicrophoneFourierBase::VisBands + 1] = {2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 26, 33, 42, 54, 70, 90, 128};
+-// Fan at 100 % (4650 rpm), silent room, ProtoMiggy 2026-11-29: mean band power x1.5^2 (same FFT as Update()).
+-const float MicrophoneFourierBase::visNoise[MicrophoneFourierBase::VisBands] = {3.134782e+06f, 3.934144e+06f, 4.744505e+06f, 4.201690e+06f, 1.160619e+07f, 2.302826e+07f, 4.165005e+07f, 2.858666e+07f, 9.943940e+07f, 3.714725e+07f, 1.652141e+07f, 5.440530e+06f, 1.707506e+07f, 9.183239e+06f, 1.938261e+06f, 2.398443e+06f};
++const uint8_t MicrophoneFourierBase::visEdges[MicrophoneFourierBase::VisBands + 1] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 24, 27, 31, 35, 40, 45, 52, 59, 67, 76, 87, 99, 112, 128};
++// Fan at normal speed (60 %, 2760 rpm), silent room, ProtoMiggy 2026-11-29: mean band power x1.5 (same FFT as Update()).
++const float MicrophoneFourierBase::visNoise[MicrophoneFourierBase::VisBands] = {5.435433e+05f, 5.178172e+05f, 1.178528e+06f, 1.147841e+06f, 1.262105e+06f, 1.278584e+06f, 1.695424e+06f, 1.563993e+06f, 3.634612e+06f, 7.445475e+05f, 7.736180e+05f, 5.447609e+05f, 3.579160e+05f, 2.743874e+05f, 2.076470e+05f, 4.109084e+05f, 1.766314e+05f, 3.128651e+05f, 6.696001e+05f, 1.660684e+06f, 1.437762e+06f, 1.251251e+06f, 2.809528e+05f, 4.561541e+05f, 4.070296e+05f, 2.220808e+05f, 2.034912e+05f, 1.796912e+05f, 1.814730e+05f, 1.989869e+05f, 3.310041e+05f, 6.228448e+05f};
++float MicrophoneFourierBase::visSmooth[];
++float MicrophoneFourierBase::visBase[];
++float MicrophoneFourierBase::visSpread[];
+ float MicrophoneFourierBase::visBand[];
+ float MicrophoneFourierBase::visOut[];
++float MicrophoneFourierBase::visRing[];
+ float MicrophoneFourierBase::visScope[];
+ float MicrophoneFourierBase::visRef = 0.0f;
+ float MicrophoneFourierBase::visGate = 0.0f;
+ float MicrophoneFourierBase::visGateDB = -1.0f;
++bool MicrophoneFourierBase::visPrimed = false;
+ uint32_t MicrophoneFourierBase::visLastMs = 0;
+ 
+ void MicrophoneFourierBase::UpdateVisualizer() {
+-    const float rangeDB = 30.0f;     // display window below the reference level
+-    const float attackS = 0.5f;      // reference rises when the music gets louder
+-    const float releaseS = 3.0f;     // ... and falls slowly: lulls stay visible as lulls
+-    const float decayS = 0.2f;       // per-band fall time (rise is instant)
+-    const float gateSoftDB = 6.0f;   // fade-in above the fan floor
+-    const float outScale = 0.33f;    // legacy materials expect ~0..0.33 (they multiply by 3-4)
+-
+-    if (visGateDB < 0.0f) {          // first call: silence threshold = loudest fan band + 6 dB
++    const float smoothUpS = 0.031f;   // band power smoothing: fast rise ...
++    const float smoothDownS = 0.087f; // ... slightly slower fall (removes frame-to-frame jitter)
++    const float baseS = 6.0f;         // per-band average and spread
++    const float refS = 3.0f;          // global level (gate / scope scale)
++    const float decayS = 0.1f;        // displayed fall time (rise is instant)
++    const float gateSoftDB = 6.0f;    // fade-in above the fan floor
++    const float outScale = 0.33f;     // spectrum analyser multiplies by 3
++    const float ringScale = 0.1f;     // ring thickness = value * 150 mm
++
++    if (visGateDB < 0.0f) {           // first call: silence threshold = loudest fan band + 6 dB
+         float maxNoise = 1.0f;
+         for (uint8_t b = 0; b < VisBands; b++) if (visNoise[b] > maxNoise) maxNoise = visNoise[b];
+         visGateDB = 10.0f * log10f(maxNoise) + 6.0f;
+         visRef = visGateDB;
++        for (uint8_t b = 0; b < VisBands; b++) visSpread[b] = 3.0f;
+         for (uint16_t i = 0; i < FFTSize; i++) visScope[i] = 0.5f;
+     }
+ 
+@@ -52,6 +60,10 @@ void MicrophoneFourierBase::UpdateVisualizer() {
+     visLastMs = now;
+     dt = constrain(dt, 0.005f, 0.25f);
+ 
++    float aUp = 1.0f - expf(-dt / smoothUpS), aDown = 1.0f - expf(-dt / smoothDownS);
++    float aBase = 1.0f - expf(-dt / baseS), aRef = 1.0f - expf(-dt / refS);
++    float decay = expf(-dt / decayS);
++
+     float db[VisBands];
+     float loud = -1000.0f;
+     for (uint8_t b = 0; b < VisBands; b++) {
+@@ -59,22 +71,30 @@ void MicrophoneFourierBase::UpdateVisualizer() {
+         for (uint8_t k = visEdges[b]; k < visEdges[b + 1]; k++) p += outputMagn[k] * outputMagn[k];
+         p -= visNoise[b];
+         if (p < 1e-6f) p = 1e-6f;
+-        db[b] = 10.0f * log10f(p);
++        if (!visPrimed) visSmooth[b] = p;
++        visSmooth[b] += (p - visSmooth[b]) * (p > visSmooth[b] ? aUp : aDown);
++        db[b] = 10.0f * log10f(visSmooth[b] > 1e-6f ? visSmooth[b] : 1e-6f);
++        if (!visPrimed) visBase[b] = db[b];
+         if (db[b] > loud) loud = db[b];
+     }
++    visPrimed = true;
+ 
+-    float a = loud > visRef ? 1.0f - expf(-dt / attackS) : 1.0f - expf(-dt / releaseS);
+-    visRef += (loud - visRef) * a;
++    visRef += (loud - visRef) * aRef;
+     if (visRef < visGateDB) visRef = visGateDB;
+     visGate = constrain((visRef - visGateDB) / gateSoftDB, 0.0f, 1.0f);
+ 
+-    float decay = expf(-dt / decayS);
+     for (uint8_t b = 0; b < VisBands; b++) {
+-        float v = constrain((db[b] - (visRef - rangeDB)) / rangeDB, 0.0f, 1.0f) * visGate;
++        visBase[b] += (db[b] - visBase[b]) * aBase;
++        visSpread[b] += (fabsf(db[b] - visBase[b]) - visSpread[b]) * aBase;
++        float v = constrain(0.08f + (db[b] - visBase[b]) / (2.5f * visSpread[b] + 2.0f), 0.0f, 1.0f) * visGate;
+         float held = visBand[b] * decay;
+         visBand[b] = v > held ? v : held;
+     }
+-    for (uint16_t i = 0; i < OutputBins; i++) visOut[i] = visBand[i * VisBands / OutputBins] * outScale;
++    for (uint16_t i = 0; i < OutputBins; i++) {
++        float v = visBand[i * VisBands / OutputBins];
++        visOut[i] = v * outScale;
++        visRing[i] = v * ringScale;
++    }
+ 
+     // Waveform: remove the ADC offset, scale to the loudest band's amplitude, fade out in silence.
+     float mean = 0.0f;
+@@ -91,6 +111,10 @@ float* MicrophoneFourierBase::GetVisualizer() {
+     return visOut;
+ }
+ 
++float* MicrophoneFourierBase::GetVisualizerRing() {
++    return visRing;
++}
++
+ float* MicrophoneFourierBase::GetVisualizerScope() {
+     return visScope;
+ }
+diff --git a/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/Utils/MicrophoneFourierBase.h b/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/Utils/MicrophoneFourierBase.h
+index cd74356..edbc943 100644
+--- a/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/Utils/MicrophoneFourierBase.h
++++ b/lib/ProtoTracer/ExternalDevices/Sensors/Microphone/Utils/MicrophoneFourierBase.h
+@@ -50,17 +50,23 @@ protected:
+     static FFT<FFTSize> fft; ///< FFT processor instance.
+ 
+     // ---- Visualiser processing for the audio modes (the viseme path above is left untouched) ----
+-    // Fan noise profile subtracted per band, 16 log-spaced bands (62 Hz - 4 kHz), one slow global
+-    // gain (attack 0.5 s / release 3 s, 30 dB window), silence gate, instant rise / 0.2 s decay per band.
+-    static const uint8_t VisBands = 16;                ///< Number of displayed bands.
++    // Fan noise profile subtracted per band, 32 log-spaced bands (62 Hz - 4 kHz, ~1 per LED column),
++    // each band shown relative to its own 6 s average and usual spread (so bass, voice and highs all get
++    // a voice), silence gate on a slow global level, instant rise / 0.1 s decay per band.
++    static const uint8_t VisBands = 32;                ///< Number of displayed bands.
+     static const uint8_t visEdges[VisBands + 1];      ///< FFT bin edges of the bands (31.25 Hz per bin).
+-    static const float visNoise[VisBands];            ///< Measured fan noise power per band (x1.5^2 margin).
++    static const float visNoise[VisBands];            ///< Measured fan noise power per band (x1.5 margin).
++    static float visSmooth[VisBands];                  ///< Smoothed band power.
++    static float visBase[VisBands];                    ///< Slow (6 s) average level per band, dB.
++    static float visSpread[VisBands];                  ///< Slow (6 s) average deviation per band, dB.
+     static float visBand[VisBands];                    ///< Displayed level per band, 0..1.
+-    static float visOut[OutputBins];                   ///< Bands expanded to 128 slots for the materials.
++    static float visOut[OutputBins];                   ///< Bands expanded to 128 slots for the spectrum analyser.
++    static float visRing[OutputBins];                  ///< Same, scaled for the ring (AudioReactiveGradient).
+     static float visScope[FFTSize];                    ///< Gated, level-normalised waveform, 0..1 (0.5 = silence).
+-    static float visRef;                               ///< Slow global reference level (dB).
++    static float visRef;                               ///< Slow global level (dB), for the gate and the scope.
+     static float visGate;                              ///< 0 = silence, 1 = sound above the fan.
+-    static float visGateDB;                            ///< Reference level below which it is considered silence.
++    static float visGateDB;                            ///< Level below which it is considered silence.
++    static bool visPrimed;                             ///< Per-band averages initialised.
+     static uint32_t visLastMs;                         ///< Time of the previous update.
+ 
+     static void UpdateVisualizer();
+@@ -117,9 +123,12 @@ public:
+      */
+     static float GetCurrentMagnitude();
+ 
+-    /// Band levels for the spectrum / gradient visualisers (128 slots, 0..0.33 like the legacy filtered data).
++    /// Band levels for the spectrum analyser (128 slots, 0..0.33 like the legacy filtered data).
+     static float* GetVisualizer();
+ 
++    /// Band levels for the ring visualiser (128 slots, 0..0.1: it multiplies by 150 mm).
++    static float* GetVisualizerRing();
++
+     /// Waveform for the oscilloscope, 0..1 with 0.5 = silence (use a fixed 0..1 range).
+     static float* GetVisualizerScope();
+ 
+-- 
+2.47.3
+

@@ -1,0 +1,78 @@
+From 0245c7ef87fc8fa2f1fbe202a640deb4ba1ac0a9 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 6 Dec 2026 16:43:49 +0100
+Subject: [PATCH] PUMP is a punch of light: the face brightens and swells with
+ a halo, no zoom
+
+The zoom jumped whole LEDs on the 5 mm grid and looked goofy on the helmet. Now the lit LEDs go to full
+brightness keeping their hue and a halo of one LED (strong) and two (faint) lights around the features;
+near-instant attack, quadratic decay over 0.3 s: made for a kick.
+---
+ .../InputDevices/Menu/Menu.cpp                |  2 +-
+ .../Scene/Screenspace/RaveEffects.cpp         | 34 +++++++++++++++----
+ 2 files changed, 29 insertions(+), 7 deletions(-)
+
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+index fc66f88..dae5332 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+@@ -75,7 +75,7 @@ float Menu::effectDuration = 0.75f;
+ static float EffectDuration(uint8_t e) {
+     switch (e) {
+         case 5: return 0.6f;     // SHOCKWAVE: the ring needs time to cross the face
+-        case 6: return 0.35f;    // PUMP
++        case 6: return 0.3f;     // PUMP: a punch of light, gone in 0.3 s
+         default: return 0.75f;
+     }
+ }
+diff --git a/lib/ProtoTracer/Scene/Screenspace/RaveEffects.cpp b/lib/ProtoTracer/Scene/Screenspace/RaveEffects.cpp
+index 182d227..84081ec 100755
+--- a/lib/ProtoTracer/Scene/Screenspace/RaveEffects.cpp
++++ b/lib/ProtoTracer/Scene/Screenspace/RaveEffects.cpp
+@@ -42,15 +42,37 @@ inline uint32_t Hash(uint32_t x) {
+ 
+ // ------------------------------------------------------------------ PUMP
+ void Pump::ApplyEffect(IPixelGroup* g) {
+-    if (ratio < 0.02f) return;
+-    float shrink = 1.0f - 1.0f / (1.0f + 0.35f * ratio);    // up to 35 % bigger
++    // 2026-12-06: a punch of light instead of a zoom (the zoom jumped whole LEDs on the 5 mm grid and looked goofy).
++    // The lit LEDs go up to full brightness keeping their hue, a one-LED halo lights around the features, then all
++    // falls back: near-instant attack, quick quadratic decay, made for a kick.
++    if (ratio <= 0.0f || progress >= 1.0f) return;
++    float p = progress;
++    float env = p < 0.06f ? p / 0.06f : (1.0f - (p - 0.06f) / 0.94f) * (1.0f - (p - 0.06f) / 0.94f);
++    if (env < 0.02f) return;
+     RGBColor* c = g->GetColors();
+     RGBColor* buf = g->GetColorBuffer();
+-    Vector2D centre = g->GetCenterCoordinate();
++    // first ring (the 4 neighbours) strong, second ring (distance 2) faint: the features swell with light
++    static const int8_t N[12][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1},
++                                    {2, 0}, {-2, 0}, {0, 2}, {0, -2}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+     for (uint16_t i = 0; i < g->GetPixelCount(); i++) {
+-        Vector2D d = g->GetCoordinate(i) - centre;
+-        uint16_t t;
+-        buf[i] = Sample(g, i, -d.X * shrink, -d.Y * shrink, &t) ? c[t] : RGBColor(0, 0, 0);
++        RGBColor x = c[i];
++        uint8_t m = x.R > x.G ? (x.R > x.B ? x.R : x.B) : (x.G > x.B ? x.G : x.B);
++        if (m >= 40) {                                   // a lit LED: towards full brightness, same hue
++            float s = 1.0f + env * (255.0f / m - 1.0f) * 0.9f;
++            buf[i] = RGBColor((uint8_t)fminf(255.0f, x.R * s), (uint8_t)fminf(255.0f, x.G * s), (uint8_t)fminf(255.0f, x.B * s));
++            continue;
++        }
++        RGBColor h = x;                                  // an unlit LED next to a feature: the halo
++        float w = 0.0f;
++        for (int k = 0; k < 12 && w == 0.0f; k++) {
++            uint16_t t;
++            if (!g->GetOffsetXYIndex(i, &t, N[k][0], N[k][1])) continue;
++            RGBColor y = c[t];
++            if (y.R + y.G + y.B < 120) continue;
++            h = y;
++            w = (k < 4 ? 0.75f : 0.3f) * env;
++        }
++        buf[i] = RGBColor(Add8(x.R, h.R * w), Add8(x.G, h.G * w), Add8(x.B, h.B * w));
+     }
+     CopyBack(g);
+ }
+-- 
+2.47.3
+

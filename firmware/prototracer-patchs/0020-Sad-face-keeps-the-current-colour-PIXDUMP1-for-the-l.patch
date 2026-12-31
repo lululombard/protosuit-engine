@@ -1,0 +1,104 @@
+From 496f9331fa0033b7d93a55535b1b94136578b6dc Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 6 Dec 2026 01:08:45 +0100
+Subject: [PATCH 20/21] Sad face keeps the current colour, PIXDUMP1 for the
+ left panel, PhaseOffsetY through the buffer (2026-12-03)
+
+Already flashed on 2026-12-03; committed now.
+---
+ .../Examples/Protogen/ProtogenWS35Project.h   |  2 +-
+ .../Templates/ProtogenProjectTemplate.cpp     |  4 +++-
+ .../Scene/Screenspace/PhaseOffsetY.cpp        | 21 +++++++++++++------
+ 3 files changed, 19 insertions(+), 8 deletions(-)
+
+diff --git a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+index de5b0b4..6633150 100644
+--- a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
++++ b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+@@ -56,7 +56,7 @@ private:
+     void Sad(){
+         AddParameterFrame(ChatFace::Sadness, 1.0f);
+         AddParameterFrame(ChatFace::Frown, 1.0f);
+-        AddMaterialFrame(Color::CBLUE);
++        // no forced blue any more (2026-12-03): the sad face keeps the current colour / palette
+         facetFollow = true;
+     }
+ 
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 593dd41..b369a39 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -104,6 +104,7 @@ extern volatile uint32_t micRingHead;
+ extern volatile bool micRingContinuous;
+ 
+ static volatile bool pixDumpRequested = false;   // set by the USB "PIXDUMP" command
++static volatile uint8_t pixDumpCamera = 0;       // "PIXDUMP1": camera 1 (left panel)
+ 
+ static void HandleUsbMicStream() {
+     static char cmd[32];
+@@ -125,6 +126,7 @@ static void HandleUsbMicStream() {
+                 Serial.print("MICSTART ");
+                 Serial.println(MicrophoneFourier::GetSampleRate());
+             } else if (strncasecmp(cmd, "PIXDUMP", 7) == 0) {
++                pixDumpCamera = (cmd[7] == '1') ? 1 : 0;
+                 pixDumpRequested = true;
+             }
+             len = 0;
+@@ -173,7 +175,7 @@ void ProtogenProject::UpdateFace(float ratio) {
+     if (pixDumpRequested) {
+         pixDumpRequested = false;
+         static const char hx[] = "0123456789ABCDEF";
+-        IPixelGroup* pg = cameras->GetCameras()[0]->GetPixelGroup();
++        IPixelGroup* pg = cameras->GetCameras()[pixDumpCamera < cameras->GetCameraCount() ? pixDumpCamera : 0]->GetPixelGroup();
+         uint16_t n = pg->GetPixelCount();
+         Serial.print("PIXSTART ");
+         Serial.println(n);
+diff --git a/lib/ProtoTracer/Scene/Screenspace/PhaseOffsetY.cpp b/lib/ProtoTracer/Scene/Screenspace/PhaseOffsetY.cpp
+index c240bdf..a5f4a57 100644
+--- a/lib/ProtoTracer/Scene/Screenspace/PhaseOffsetY.cpp
++++ b/lib/ProtoTracer/Scene/Screenspace/PhaseOffsetY.cpp
+@@ -6,7 +6,10 @@ PhaseOffsetY::PhaseOffsetY(uint8_t pixels) : pixels(pixels) {}
+ void PhaseOffsetY::ApplyEffect(IPixelGroup* pixelGroup) {
+     if (ratio <= 0.001f) return;
+ 
++    // read the untouched image, write into the buffer, then copy back (2026-12-03): written in place, the left
++    // panel (pixels walked top to bottom) copied the black of its top row downwards and went fully dark
+     RGBColor* pixelColors = pixelGroup->GetColors();
++    RGBColor* colorBuffer = pixelGroup->GetColorBuffer();
+ 
+     for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
+         float range = (pixels - 1) * ratio + 1;
+@@ -27,18 +30,24 @@ void PhaseOffsetY::ApplyEffect(IPixelGroup* pixelGroup) {
+         bool validB = pixelGroup->GetOffsetYIndex(i, &indexB, blurRangeB);
+ 
+         if (validR)
+-            pixelColors[i].R = pixelColors[indexR].R;
++            colorBuffer[i].R = pixelColors[indexR].R;
+         else
+-            pixelColors[i].R = 0;
++            colorBuffer[i].R = 0;
+ 
+         if (validG)
+-            pixelColors[i].G = pixelColors[indexG].G;
++            colorBuffer[i].G = pixelColors[indexG].G;
+         else
+-            pixelColors[i].G = 0;
++            colorBuffer[i].G = 0;
+ 
+         if (validB)
+-            pixelColors[i].B = pixelColors[indexB].B;
++            colorBuffer[i].B = pixelColors[indexB].B;
+         else
+-            pixelColors[i].B = 0;
++            colorBuffer[i].B = 0;
++    }
++
++    for (uint16_t i = 0; i < pixelGroup->GetPixelCount(); i++) {
++        pixelColors[i].R = colorBuffer[i].R;
++        pixelColors[i].G = colorBuffer[i].G;
++        pixelColors[i].B = colorBuffer[i].B;
+     }
+ }
+-- 
+2.47.3
+

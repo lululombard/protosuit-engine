@@ -1,0 +1,167 @@
+From aeb77e9ee2acf6c156d64efbf53010c5901793eb Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 29 Nov 2026 00:07:57 +0100
+Subject: [PATCH 03/19] B4 face: fixed B4 palette on BASE colour; recentre
+ AUDIO2/AUDIO3 visualisers on the WS35 camera
+
+---
+ .../Examples/Protogen/ProtogenWS35Project.h   |  8 +++
+ .../Templates/ProtogenProjectTemplate.cpp     |  7 +++
+ .../Materials/Utils/FacetShadeMaterial.h      | 58 ++++++++++++++-----
+ 3 files changed, 60 insertions(+), 13 deletions(-)
+
+diff --git a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+index 95f3e9c..f621c88 100644
+--- a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
++++ b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+@@ -14,6 +14,7 @@ private:
+     B4Face pM;
+     FacetShadeMaterial facetMaterial; // per-facet tones on top of the menu / expression colour
+     bool crossActive = false; // Shrinks the nose while Cross() is the active face
++    bool facetFollow = false; // true: facets derive from the menu/expression colour; false: fixed B4 palette
+ 
+     void LinkControlParameters() override {
+         AddParameter(B4Face::Anger, pM.GetMorphWeightReference(B4Face::Anger), 15);
+@@ -43,18 +44,21 @@ private:
+     void Angry(){
+         AddParameterFrame(B4Face::Anger, 1.0f);
+         AddMaterialFrame(Color::CRED);
++        facetFollow = true;
+     }
+ 
+     void Sad(){
+         AddParameterFrame(B4Face::Sadness, 1.0f);
+         AddParameterFrame(B4Face::Frown, 1.0f);
+         AddMaterialFrame(Color::CBLUE);
++        facetFollow = true;
+     }
+ 
+     void Surprised(){
+         AddParameterFrame(B4Face::Surprised, 1.0f);
+         AddParameterFrame(B4Face::HideBlush, 0.0f);
+         AddMaterialFrame(Color::CRAINBOW);
++        facetFollow = true;
+     }
+ 
+     void Doubt(){
+@@ -116,6 +120,7 @@ public:
+ 
+         EnableBlinking();
+         crossActive = false;
++        facetFollow = Menu::GetFaceColor() != 0; // BASE colour -> B4 palette, any picked colour -> follow it
+ 
+         if (IsBooped() && mode != 6){
+             Surprised();
+@@ -143,6 +148,9 @@ public:
+ 
+         UpdateFace(ratio);
+ 
++        facetMaterial.SetFollowBase(facetFollow);
++        facetMaterial.Update();
++
+         pM.SetMorphWeight(B4Face::BiggerNose, crossActive ? 0.0f : 1.0f);
+         pM.SetMorphWeight(B4Face::MoveEye, 1.0f);
+ 
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 8e580ca..4a12121 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -198,6 +198,13 @@ void ProtogenProject::UpdateFace(float ratio) {
+     
+     aRG.SetPosition(Vector2D(xMaxCamera / 2.0f + xOffset * 4.0f, cameraSize.Y / 2.0f + yOffset * 4.0f));
+ 
++    // Centre the spectrum analyser (AUDIO3) and oscilloscope (AUDIO2) on the face camera too:
++    // they were left at (0,0) with a fixed 220x72 size, so on the WS35 panels only a corner of them showed.
++    sA.SetPosition(Vector2D(xMaxCamera / 2.0f, cameraSize.Y / 2.0f + 5.0f));
++    sA.SetSize(Vector2D(xMaxCamera, cameraSize.Y + 10.0f));
++    oSC.SetPosition(Vector2D(xMaxCamera / 2.0f, cameraSize.Y / 2.0f - 7.5f));
++    oSC.SetSize(Vector2D(xMaxCamera, cameraSize.Y * 1.7f));
++
+     objA.SetCameraMax(Vector2D(xMaxCamera, cameraSize.Y - cameraSize.Y * offsetFace).Multiply(scale));
+ }
+ 
+diff --git a/lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h b/lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h
+index 26791c4..4ee6402 100644
+--- a/lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h
++++ b/lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h
+@@ -4,32 +4,64 @@
+ 
+ /**
+  * @class FacetShadeMaterial
+- * @brief Wraps another material (e.g. the protogen face/menu material) and shades it per triangle.
++ * @brief Per-triangle facet colours for the B4 face, on top of the protogen face material.
+  *
+- * Each triangle carries a colour code in its UV (u = code / 10, same value on all three corners),
+- * so the shading follows morphs. The wrapped material still drives the hue (menu colour, red when
+- * angry, blue when sad, rainbow when surprised...); the code only derives facet tones from it:
+- *   0 light (base colour), 1 mid facet, 2 dark facet, 3 white highlight, 4 mouth inside, 5 blush.
++ * Each triangle carries a colour code in its UV (u = code / 10, same on all three corners), so colours
++ * follow the morphs: 0 light, 1 mid facet, 2 dark facet, 3 white highlight, 4 mouth inside, 5 blush.
++ *
++ * Two palettes, cross-faded with SetFollowBase()/Update():
++ *  - fixed B4 palette (mint / blue / navy), used with the BASE menu colour;
++ *  - derived palette: tones computed from the wrapped material (menu colour, red when angry,
++ *    blue when sad, rainbow when surprised...).
+  */
+ class FacetShadeMaterial : public Material {
+ private:
+     Material* base;
++    float follow = 0.0f;        // 0 = fixed palette, 1 = derived from base
++    float followTarget = 0.0f;
++
++    static RGBColor Fixed(int code) {
++        switch (code) {
++            case 1:  return RGBColor(40, 170, 255);    // mid facet: blue
++            case 2:  return RGBColor(20, 70, 160);     // dark facet: navy
++            case 3:  return RGBColor(255, 255, 255);   // highlight / fang
++            case 4:  return RGBColor(10, 25, 70);      // inside of the mouth
++            case 5:  return RGBColor(255, 110, 170);   // blush
++            default: return RGBColor(90, 255, 170);    // light facet: mint
++        }
++    }
++
++    static RGBColor Derived(RGBColor c, int code) {
++        switch (code) {
++            case 1:  return c.HueShift(50.0f).Scale(220);
++            case 2:  return c.HueShift(70.0f).Scale(100);
++            case 3:  return RGBColor(255, 255, 255);
++            case 4:  return c.Scale(70);
++            case 5:  return RGBColor(255, 110, 170);
++            default: return c;
++        }
++    }
+ 
+ public:
+     FacetShadeMaterial(Material* base = nullptr) : base(base) {}
+ 
+     void SetBase(Material* base) { this->base = base; }
+ 
++    /// true: facets follow the wrapped material's colour; false: fixed B4 palette.
++    void SetFollowBase(bool followBase) { followTarget = followBase ? 1.0f : 0.0f; }
++
++    /// Call once per frame: eases between the two palettes.
++    void Update() { follow += (followTarget - follow) * 0.15f; }
++
+     RGBColor GetRGB(const Vector3D& position, const Vector3D& normal, const Vector3D& uvw) override {
++        int code = (int)(uvw.X * 10.0f + 0.5f);
++        RGBColor fixed = Fixed(code);
++        if (follow < 0.01f) return fixed;
++
+         RGBColor c = base ? base->GetRGB(position, normal, uvw) : RGBColor(255, 255, 255);
++        RGBColor derived = Derived(c, code);
++        if (follow > 0.99f) return derived;
+ 
+-        switch ((int)(uvw.X * 10.0f + 0.5f)) {
+-            case 1:  return c.HueShift(50.0f).Scale(220);   // mid facet
+-            case 2:  return c.HueShift(70.0f).Scale(100);   // dark facet
+-            case 3:  return RGBColor(255, 255, 255);        // highlight / fang
+-            case 4:  return c.Scale(70);                    // inside of the mouth
+-            case 5:  return RGBColor(255, 110, 170);        // blush
+-            default: return c;                              // light facet
+-        }
++        return RGBColor::InterpolateColors(fixed, derived, follow);
+     }
+ };
+-- 
+2.47.3
+

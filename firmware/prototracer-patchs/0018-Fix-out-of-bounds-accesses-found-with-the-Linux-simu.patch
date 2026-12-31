@@ -1,0 +1,70 @@
+From 5718f70624b058e38914e6a8e42ce8d34855e2f4 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Mon, 30 Nov 2026 17:36:36 +0100
+Subject: [PATCH 18/19] Fix out-of-bounds accesses found with the Linux
+ simulator (ASan/UBSan)
+
+- MaterialAnimator: Update()/AddMaterialFrame() read one element past the arrays every frame
+  (i <= currentMaterials), AddMaterial() accepted a 17th material into 16-element arrays.
+- SpectrumAnalyzer::GetRGB: the out-of-area tests used && (never true), so the bin index could
+  leave the data arrays (reads up to ~1 KB past them).
+---
+ .../Scene/Materials/Animated/SpectrumAnalyzer.cpp          | 7 ++++---
+ lib/ProtoTracer/Scene/Materials/Utils/MaterialAnimator.tpp | 6 +++---
+ 2 files changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/lib/ProtoTracer/Scene/Materials/Animated/SpectrumAnalyzer.cpp b/lib/ProtoTracer/Scene/Materials/Animated/SpectrumAnalyzer.cpp
+index 21fdc3f..6dbaaf3 100644
+--- a/lib/ProtoTracer/Scene/Materials/Animated/SpectrumAnalyzer.cpp
++++ b/lib/ProtoTracer/Scene/Materials/Animated/SpectrumAnalyzer.cpp
+@@ -72,12 +72,13 @@ void SpectrumAnalyzer::Update(float* readData) {
+ RGBColor SpectrumAnalyzer::GetRGB(const Vector3D& position, const Vector3D& normal, const Vector3D& uvw) {
+     Vector2D rPos = Mathematics::IsClose(angle, 0.0f, 0.1f) ? Vector2D(position.X, position.Y) - offset : Vector2D(position.X, position.Y).Rotate(angle, offset) - offset;
+ 
+-    if (-size.X > rPos.X && size.X < rPos.X) return RGBColor();
+-    if (-size.Y > rPos.Y && size.Y < rPos.Y) return RGBColor();
++    // outside the analyzer (was "&&", never true: the bin index below then went out of the data arrays)
++    if (rPos.X < -size.X || rPos.X > size.X) return RGBColor();
++    if (rPos.Y < -size.Y || rPos.Y > size.Y) return RGBColor();
+ 
+     uint8_t x = uint8_t(Mathematics::Map(rPos.X, -size.X, size.X, float(bins), 0.0f));
+ 
+-    if (bins > x && 0 > x) return RGBColor();
++    if (x >= bins - 1) x = bins - 2;   // x and x + 1 are read below
+ 
+     float xDistance = size.X / float(bins) * x - size.X;
+     float xDistance2 = size.X / float(bins) * (x + 1) - size.X;
+diff --git a/lib/ProtoTracer/Scene/Materials/Utils/MaterialAnimator.tpp b/lib/ProtoTracer/Scene/Materials/Utils/MaterialAnimator.tpp
+index 657fcfe..a9b3e9f 100644
+--- a/lib/ProtoTracer/Scene/Materials/Utils/MaterialAnimator.tpp
++++ b/lib/ProtoTracer/Scene/Materials/Utils/MaterialAnimator.tpp
+@@ -18,7 +18,7 @@ void MaterialAnimator<materialCount>::SetBaseMaterial(Material::Method method, M
+ 
+ template<size_t materialCount>
+ void MaterialAnimator<materialCount>::AddMaterial(Material::Method method, Material* material, uint16_t frames, float minOpacity, float maxOpacity) {
+-    if (currentMaterials <= materialCount && baseMaterialSet) {
++    if (currentMaterials < materialCount && baseMaterialSet) {   // was <= : a 17th material was written past the arrays
+         bool addValue = true;
+         for (uint16_t i = 1; i < currentMaterials; i++) {
+             if (dictionary[i] == material) {
+@@ -38,7 +38,7 @@ void MaterialAnimator<materialCount>::AddMaterial(Material::Method method, Mater
+ 
+ template<size_t materialCount>
+ void MaterialAnimator<materialCount>::AddMaterialFrame(Material& material, float opacity) {
+-    for (uint8_t i = 0; i <= currentMaterials; i++) {
++    for (uint8_t i = 0; i < currentMaterials; i++) {          // was <= : read one past the last material
+         if (dictionary[i] == &material) {
+             eEA.AddParameterFrame(i, opacity);
+             break;
+@@ -62,7 +62,7 @@ template<size_t materialCount>
+ void MaterialAnimator<materialCount>::Update() {
+     eEA.Update(); // update material opacities
+ 
+-    for (uint8_t i = 1; i <= currentMaterials; i++) { // link opacities
++    for (uint8_t i = 1; i < currentMaterials; i++) { // link opacities (was <= : read materialRatios[16] every frame)
+         combineMaterial.SetOpacity(i, materialRatios[i]);
+     }
+ }
+-- 
+2.47.3
+

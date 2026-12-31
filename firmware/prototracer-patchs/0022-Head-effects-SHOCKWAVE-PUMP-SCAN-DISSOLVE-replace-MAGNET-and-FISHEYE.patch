@@ -1,0 +1,363 @@
+From 96c5e222624af4fb0125be233cb70d91b271e5e3 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 6 Dec 2026 12:48:23 +0100
+Subject: [PATCH] Head effects: SHOCKWAVE, PUMP, SCAN, DISSOLVE replace MAGNET
+ and FISHEYE
+
+- 5 SHOCKWAVE (0.6 s): a thin ring of light leaves the centre, the image ripples around it
+- 6 PUMP (0.35 s): the whole face zooms in and back (existing "fisheye" accents now pump)
+- 10 SCAN: a bar sweeps top to bottom, the face is redrawn behind it
+- 11 DISSOLVE: random LEDs go out and come back
+- per-effect duration; Effect::progress (0 -> 1) for what travels
+- menu max 12
+---
+ .../InputDevices/Menu/Menu.cpp                |  40 ++++--
+ .../ExternalDevices/InputDevices/Menu/Menu.h  |  10 +-
+ lib/ProtoTracer/Scene/Screenspace/Effect.cpp  |   4 +
+ lib/ProtoTracer/Scene/Screenspace/Effect.h    |   3 +
+ .../Scene/Screenspace/RaveEffects.cpp         | 121 ++++++++++++++++++
+ .../Scene/Screenspace/RaveEffects.h           |  31 +++++
+ 6 files changed, 194 insertions(+), 15 deletions(-)
+ create mode 100755 lib/ProtoTracer/Scene/Screenspace/RaveEffects.cpp
+ create mode 100755 lib/ProtoTracer/Scene/Screenspace/RaveEffects.h
+
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+index 56f3b86..fc66f88 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+@@ -57,16 +57,28 @@ Effect* Menu::playingEffect = nullptr;
+ uint32_t Menu::effectStartMs = 0;
+ 
+ Passthrough Menu::passthrough = Passthrough();
+-Fisheye Menu::fisheye = Fisheye(0.7f);   // magnification at full transition
+ GlitchX Menu::glitchX = GlitchX(30);
+ HorizontalBlur Menu::blurH = HorizontalBlur(16);
+ VerticalBlur Menu::blurV = VerticalBlur(16);
+-Magnet Menu::magnet = Magnet(4.0f);      // max pull: 4 LED steps
+ RadialBlur Menu::blurR = RadialBlur(16);
+ PhaseOffsetX Menu::phaseX = PhaseOffsetX(20);
+ PhaseOffsetY Menu::phaseY = PhaseOffsetY(20);
+ PhaseOffsetR Menu::phaseR = PhaseOffsetR(20);
+ ShiftR Menu::shiftR = ShiftR(20);
++Shockwave Menu::shockwave;
++Pump Menu::pump;
++Scan Menu::scan;
++Dissolve Menu::dissolve;
++float Menu::effectDuration = 0.75f;
++
++// how long each effect lasts (s): the kick ones are short enough for ~140 BPM (a beat is 0.43 s)
++static float EffectDuration(uint8_t e) {
++    switch (e) {
++        case 5: return 0.6f;     // SHOCKWAVE: the ring needs time to cross the face
++        case 6: return 0.35f;    // PUMP
++        default: return 0.75f;
++    }
++}
+ Overflow Menu::overflow = Overflow(20);
+ 
+ void Menu::SetMaxEntries() {
+@@ -86,7 +98,7 @@ void Menu::SetMaxEntries() {
+     MenuHandler<menuCount>::SetMenuMax(Color, 13);
+     MenuHandler<menuCount>::SetMenuMax(HueF, 360);
+     MenuHandler<menuCount>::SetMenuMax(HueB, 360);
+-    MenuHandler<menuCount>::SetMenuMax(EffectS, 10);
++    MenuHandler<menuCount>::SetMenuMax(EffectS, 12);
+     MenuHandler<menuCount>::SetMenuMax(FanSpeed, 10);
+ }
+ 
+@@ -194,11 +206,9 @@ Effect* Menu::GetEffect() {
+             return &glitchX;
+             break;
+         case 5:
+-            return &magnet;
+-            break;
++            return &shockwave;
+         case 6:
+-            return &fisheye;
+-            break;
++            return &pump;
+         case 7:
+             return &blurH;
+             break;
+@@ -207,6 +217,8 @@ Effect* Menu::GetEffect() {
+             break;
+         case 9:
+             return &blurR;
++        case 10: return &scan;
++        case 11: return &dissolve;
+         default:
+             return &passthrough;
+             break;
+@@ -281,14 +293,20 @@ void Menu::Update(float ratio) {
+     if (trigger && GetEffectS() != 0) {
+         playingEffect = GetEffect();
+         effectStartMs = millis();
+-        effectChange.RestartTime();
++        effectDuration = EffectDuration(GetEffectS());
+     }
+ 
+-    effectChange.Update();
+-
++    // 2026-12-07: the envelope of the old EffectChangeTrack (0 -> 1 at 0.12 s, held to 0.35 s, 0 at 0.75 s),
++    // scaled to the playing effect's own duration; `progress` runs 0 -> 1 over that duration
+     if (playingEffect) {
++        float d = effectDuration;
++        float t = (millis() - effectStartMs) / 1000.0f;
++        float a = 0.16f * d, h = 0.47f * d;
++        effectStrength = t < a ? t / a : (t < h ? 1.0f : 1.0f - (t - h) / (d - h));
++        if (effectStrength < 0.0f) effectStrength = 0.0f;
+         playingEffect->SetRatio(effectStrength);
+-        if (millis() - effectStartMs > 1000) playingEffect = nullptr;   // ramp over (0.75 s)
++        playingEffect->SetProgress(t / d);
++        if (t > d + 0.1f) playingEffect = nullptr;
+     }
+ }
+ 
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h
+index f5814ac..8f126b9 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.h
+@@ -17,16 +17,15 @@
+ #include "../../../Animation/AnimationTracks/EffectChangeTrack.h"
+ #include "../../../Scene/Screenspace/Passthrough.h"
+ #include "../../../Scene/Screenspace/GlitchX.h"
+-#include "../../../Scene/Screenspace/Fisheye.h"
+ #include "../../../Scene/Screenspace/HorizontalBlur.h"
+ #include "../../../Scene/Screenspace/PhaseOffsetX.h"
+ #include "../../../Scene/Screenspace/PhaseOffsetY.h"
+ #include "../../../Scene/Screenspace/PhaseOffsetR.h"
+-#include "../../../Scene/Screenspace/Magnet.h"
+ #include "../../../Scene/Screenspace/Overflow.h"
+ #include "../../../Scene/Screenspace/RadialBlur.h"
+ #include "../../../Scene/Screenspace/ShiftR.h"
+ #include "../../../Scene/Screenspace/VerticalBlur.h"
++#include "../../../Scene/Screenspace/RaveEffects.h"
+ 
+ #include "../../../Examples/UserConfiguration.h"
+ 
+@@ -177,16 +176,19 @@ private:
+      * @brief Various post-processing effects instantiated.
+      */
+     static Passthrough passthrough;
+-    static Fisheye fisheye;
+     static GlitchX glitchX;
+     static HorizontalBlur blurH;
+     static VerticalBlur blurV;
+-    static Magnet magnet;
+     static RadialBlur blurR;
+     static PhaseOffsetX phaseX;
+     static PhaseOffsetY phaseY;
+     static PhaseOffsetR phaseR;
+     static ShiftR shiftR;
++    static Shockwave shockwave;   // 5 (2026-12-07, in place of MAGNET)
++    static Pump pump;             // 6 (in place of FISHEYE)
++    static Scan scan;             // 10
++    static Dissolve dissolve;     // 11
++    static float effectDuration;  ///< s: how long the playing effect lasts (its own, see EffectDuration())
+     static Overflow overflow;
+ 
+     /**
+diff --git a/lib/ProtoTracer/Scene/Screenspace/Effect.cpp b/lib/ProtoTracer/Scene/Screenspace/Effect.cpp
+index 9bd1046..e79326c 100644
+--- a/lib/ProtoTracer/Scene/Screenspace/Effect.cpp
++++ b/lib/ProtoTracer/Scene/Screenspace/Effect.cpp
+@@ -2,6 +2,10 @@
+ 
+ Effect::Effect(){}
+ 
++void Effect::SetProgress(float progress){
++    this->progress = Mathematics::Constrain(progress, 0.0f, 1.0f);
++}
++
+ void Effect::SetRatio(float ratio){
+     this->ratio = Mathematics::Constrain(ratio, 0.0f, 1.0f);
+ }
+\ No newline at end of file
+diff --git a/lib/ProtoTracer/Scene/Screenspace/Effect.h b/lib/ProtoTracer/Scene/Screenspace/Effect.h
+index bc41823..74a617e 100644
+--- a/lib/ProtoTracer/Scene/Screenspace/Effect.h
++++ b/lib/ProtoTracer/Scene/Screenspace/Effect.h
+@@ -26,6 +26,7 @@
+ class Effect {
+ protected:
+     float ratio = 0.0f; ///< A scaling ratio used for dynamic effect adjustments.
++    float progress = 0.0f; ///< 0 -> 1 over the effect's duration (2026-12-07: for what travels: rings, bars)
+ 
+ public:
+     /**
+@@ -42,6 +43,8 @@ public:
+      */
+     void SetRatio(float ratio);
+ 
++    void SetProgress(float progress);
++
+     /**
+      * @brief Pure virtual method for applying the effect to a pixel group.
+      *
+diff --git a/lib/ProtoTracer/Scene/Screenspace/RaveEffects.cpp b/lib/ProtoTracer/Scene/Screenspace/RaveEffects.cpp
+new file mode 100755
+index 0000000..182d227
+--- /dev/null
++++ b/lib/ProtoTracer/Scene/Screenspace/RaveEffects.cpp
+@@ -0,0 +1,121 @@
++#include "RaveEffects.h"
++
++namespace {
++const float kPitch = 5.0f;   // mm per LED step (WS35)
++
++// sample the LED (ox, oy) steps away from i; false when that falls off the panel
++inline bool Sample(IPixelGroup* g, uint16_t i, float dx, float dy, uint16_t* t) {
++    int ox = (int)roundf(dx / kPitch);
++    int oy = (int)roundf(dy / kPitch);
++    if (ox == 0 && oy == 0) { *t = i; return true; }
++    return g->GetOffsetXYIndex(i, t, ox, oy);
++}
++
++// average colour of the lit LEDs (the colour of the face), used for the light the effects add
++RGBColor FaceColor(IPixelGroup* g) {
++    RGBColor* c = g->GetColors();
++    uint32_t r = 0, gg = 0, b = 0, n = 0;
++    for (uint16_t i = 0; i < g->GetPixelCount(); i++) {
++        if (c[i].R + c[i].G + c[i].B < 60) continue;
++        r += c[i].R; gg += c[i].G; b += c[i].B; n++;
++    }
++    if (!n) return RGBColor(255, 255, 255);
++    return RGBColor(r / n, gg / n, b / n);
++}
++
++inline uint8_t Add8(uint8_t a, float b) {
++    float v = a + b;
++    return v > 255.0f ? 255 : (uint8_t)v;
++}
++
++inline void CopyBack(IPixelGroup* g) {
++    RGBColor* c = g->GetColors();
++    RGBColor* buf = g->GetColorBuffer();
++    for (uint16_t i = 0; i < g->GetPixelCount(); i++) c[i] = buf[i];
++}
++
++inline uint32_t Hash(uint32_t x) {
++    x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16;
++    return x;
++}
++}
++
++// ------------------------------------------------------------------ PUMP
++void Pump::ApplyEffect(IPixelGroup* g) {
++    if (ratio < 0.02f) return;
++    float shrink = 1.0f - 1.0f / (1.0f + 0.35f * ratio);    // up to 35 % bigger
++    RGBColor* c = g->GetColors();
++    RGBColor* buf = g->GetColorBuffer();
++    Vector2D centre = g->GetCenterCoordinate();
++    for (uint16_t i = 0; i < g->GetPixelCount(); i++) {
++        Vector2D d = g->GetCoordinate(i) - centre;
++        uint16_t t;
++        buf[i] = Sample(g, i, -d.X * shrink, -d.Y * shrink, &t) ? c[t] : RGBColor(0, 0, 0);
++    }
++    CopyBack(g);
++}
++
++// ------------------------------------------------------------------ SHOCKWAVE
++void Shockwave::ApplyEffect(IPixelGroup* g) {
++    if (ratio < 0.02f) return;
++    RGBColor* c = g->GetColors();
++    RGBColor* buf = g->GetColorBuffer();
++    Vector2D centre = g->GetCenterCoordinate();
++    RGBColor face = FaceColor(g);
++    float R = 8.0f + progress * 130.0f;    // mm: the ring crosses the whole panel
++    const float w = 4.5f;                  // ring half-width, mm: about one LED (a thin ring, few LEDs lit)
++    float fade = 1.0f - progress * 0.6f;   // the ring weakens as it grows
++    for (uint16_t i = 0; i < g->GetPixelCount(); i++) {
++        Vector2D d = g->GetCoordinate(i) - centre;
++        float r = sqrtf(d.X * d.X + d.Y * d.Y);
++        float u = (r - R) / w;
++        float ring = expf(-u * u);
++        uint16_t t = i;
++        if (r > 0.5f && ring > 0.02f) {
++            float push = 2.2f * kPitch * ratio * u * ring;          // the image bulges around the ring
++            if (!Sample(g, i, d.X / r * push, d.Y / r * push, &t)) t = i;
++        }
++        RGBColor s = c[t];
++        float light = 0.6f * ring * ratio * fade;
++        buf[i] = RGBColor(Add8(s.R, face.R * light), Add8(s.G, face.G * light), Add8(s.B, face.B * light));
++    }
++    CopyBack(g);
++}
++
++// ------------------------------------------------------------------ SCAN
++void Scan::ApplyEffect(IPixelGroup* g) {
++    if (ratio < 0.02f) return;
++    RGBColor* c = g->GetColors();
++    RGBColor* buf = g->GetColorBuffer();
++    Vector2D centre = g->GetCenterCoordinate();
++    Vector2D size = g->GetSize();
++    RGBColor face = FaceColor(g);
++    float top = centre.Y + size.Y * 0.5f + 8.0f;
++    float bar = top - progress * (size.Y + 16.0f);       // bar height, mm
++    for (uint16_t i = 0; i < g->GetPixelCount(); i++) {
++        float y = g->GetCoordinate(i).Y;
++        float u = y - bar;                                  // > 0: already scanned
++        uint16_t t = i;
++        if (u > 0.0f && u < 15.0f) {                        // just behind the bar the lines still wobble
++            int k = (int)(y / kPitch);
++            if (!Sample(g, i, (k & 1 ? 1.0f : -1.0f) * kPitch * ratio, 0.0f, &t)) t = i;
++        }
++        RGBColor s = c[t];
++        float keep = u > 0.0f ? 1.0f : 1.0f - 0.85f * ratio;   // ahead of the bar: almost dark
++        float line = expf(-(u * u) / 12.0f) * ratio;
++        buf[i] = RGBColor(Add8(s.R * keep, face.R * line), Add8(s.G * keep, face.G * line), Add8(s.B * keep, face.B * line));
++    }
++    CopyBack(g);
++}
++
++// ------------------------------------------------------------------ DISSOLVE
++void Dissolve::ApplyEffect(IPixelGroup* g) {
++    if (progress < lastProgress) seed = Hash(seed + 0x9e3779b9U);   // a new trigger: a new pattern
++    lastProgress = progress;
++    if (ratio < 0.02f) return;
++    RGBColor* c = g->GetColors();
++    for (uint16_t i = 0; i < g->GetPixelCount(); i++) {
++        float h = (Hash(i * 2654435761U ^ seed) & 0xffff) / 65535.0f;
++        if (h < ratio * 0.9f) c[i] = RGBColor(0, 0, 0);
++    }
++}
+diff --git a/lib/ProtoTracer/Scene/Screenspace/RaveEffects.h b/lib/ProtoTracer/Scene/Screenspace/RaveEffects.h
+new file mode 100755
+index 0000000..af861d0
+--- /dev/null
++++ b/lib/ProtoTracer/Scene/Screenspace/RaveEffects.h
+@@ -0,0 +1,31 @@
++#pragma once
++
++// New head effects (2026-12-07), made to read well on the WS35 panels (5 mm pitch) and to land on a kick when played
++// on their own: PUMP, SHOCKWAVE, SCAN, DISSOLVE (HUESPIN and MOSAIC were tried and dropped). All leave the image untouched at ratio 0.
++// `ratio` is the strength envelope (0 -> 1 -> 0); `progress` (Effect::SetProgress) runs 0 -> 1 over the effect's
++// duration, for what has to travel (the shockwave ring, the scan bar).
++
++#include "Effect.h"
++
++class Pump : public Effect {
++public:
++    void ApplyEffect(IPixelGroup* pixelGroup) override;   // the whole face zooms in (uniformly) and back
++};
++
++class Shockwave : public Effect {
++public:
++    void ApplyEffect(IPixelGroup* pixelGroup) override;   // a ring of light leaves the centre, the image ripples
++};
++
++class Scan : public Effect {
++public:
++    void ApplyEffect(IPixelGroup* pixelGroup) override;   // a bar sweeps top to bottom, the image is redrawn behind
++};
++
++class Dissolve : public Effect {
++private:
++    uint32_t seed = 1;
++    float lastProgress = 1.0f;
++public:
++    void ApplyEffect(IPixelGroup* pixelGroup) override;   // random LEDs go out, then come back
++};
+-- 
+2.47.3
+

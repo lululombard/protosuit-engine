@@ -1,0 +1,201 @@
+From 623ef302e013a18040ec38fe110e82fed7dd8041 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Mon, 30 Nov 2026 18:06:06 +0100
+Subject: [PATCH 19/19] Head colours round the hue circle, menu static-init
+ fix, no LTO for WS35
+
+- Face gradient: 8 stops front -> middle -> back -> middle -> front; the middle is chosen round the
+  hue circle (from the hues, or sent by the Pi as RGB M for an RGB palette): no washed-out middle.
+- Menu::SetSize/SetPosition touched the global textEngine from the project constructor, possibly
+  before it was constructed (static init order across files): values are now stored until Initialize().
+- WS35 env built without LTO: with it the head stopped booting after harmless changes.
+---
+ .../Templates/ProtogenProjectTemplate.cpp     | 23 +++++++++++++++++--
+ .../Templates/ProtogenProjectTemplate.h       |  7 ++++--
+ .../InputDevices/Menu/Menu.cpp                | 13 +++++++++--
+ .../SerialSynchronization/ExternalPalette.cpp |  2 ++
+ .../SerialSynchronization/ExternalPalette.h   |  5 +++-
+ .../SerialMenuController.cpp                  |  8 +++++--
+ platformio.ini                                |  5 +++-
+ 7 files changed, 53 insertions(+), 10 deletions(-)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 8b68e28..593dd41 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -307,8 +307,27 @@ void ProtogenProject::UpdateFace(float ratio) {
+         palF[0] = -1.0f;
+     }
+ 
+-    gradientSpectrum[0] = hueFront;
+-    gradientSpectrum[1] = hueBack;
++    // middle of the gradient, round the hue circle: from the hues (existing LerpHueDegrees), or the one the Pi
++    // computed for an RGB palette (RGB M). Then front -> middle -> back -> middle -> front, plain RGB mixes
++    // between those points (no washed-out grey in the middle of opposite colours).
++    RGBColor midColor = RGBColor(255, 0, 0).HueShift(LerpHueDegrees(smoothHueF, smoothHueB, 0.5f));
++    static float palM[3] = {-1.0f, 0.0f, 0.0f};
++    if (ExternalPalette::active) {
++        if (ExternalPalette::hasMid) {
++            if (palM[0] < 0.0f) for (int k = 0; k < 3; k++) palM[k] = ExternalPalette::mid[k];
++            for (int k = 0; k < 3; k++) palM[k] += (ExternalPalette::mid[k] - palM[k]) * 0.12f;
++            midColor = RGBColor((uint8_t)palM[0], (uint8_t)palM[1], (uint8_t)palM[2]);
++        } else {
++            midColor = RGBColor::InterpolateColors(hueFront, hueBack, 0.5f);
++        }
++    } else {
++        palM[0] = -1.0f;
++    }
++    for (int k = 0; k < 8; k++) {
++        float t = (k <= 4) ? k / 4.0f : (8 - k) / 4.0f;      // 0 front .. 1 back .. 0 front
++        gradientSpectrum[k] = (t <= 0.5f) ? RGBColor::InterpolateColors(hueFront, midColor, t * 2.0f)
++                                          : RGBColor::InterpolateColors(midColor, hueBack, (t - 0.5f) * 2.0f);
++    }
+     gradientMat.UpdateGradient(gradientSpectrum);
+ 
+     flowNoise.SetGradient(hueFront, 0);
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.h b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.h
+index 392b952..a97a674 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.h
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.h
+@@ -118,8 +118,11 @@ private:
+     /**
+      * @brief Gradient used for color transitions.
+      */
+-    RGBColor gradientSpectrum[2] = {RGBColor(255, 0, 0), RGBColor(255, 0, 0)};
+-    GradientMaterial<2> gradientMat = GradientMaterial<2>(gradientSpectrum, 350.0f, false);
++    // front -> back -> front, 8 stops computed round the hue circle (a 2-colour RGB blend went through
++    // a washed-out middle: orange -> cyan via a grey-green)
++    RGBColor gradientSpectrum[8] = {RGBColor(255, 0, 0), RGBColor(255, 0, 0), RGBColor(255, 0, 0), RGBColor(255, 0, 0),
++                                    RGBColor(255, 0, 0), RGBColor(255, 0, 0), RGBColor(255, 0, 0), RGBColor(255, 0, 0)};
++    GradientMaterial<8> gradientMat = GradientMaterial<8>(gradientSpectrum, 350.0f, false);
+ 
+     /**
+      * @brief Material animators for face and background layering.
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+index 924a949..68c9075 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/Menu/Menu.cpp
+@@ -16,6 +16,13 @@ const uint8_t Menu::menuLength;
+ const uint8_t Menu::menuRows;
+ const uint8_t Menu::menuCountEng;
+ TextEngine<Menu::menuRows, Menu::menuLength * Menu::menuCountEng> Menu::textEngine;
++
++// textEngine is a global of this file: when the project object (another global, in another file) calls
++// SetSize()/SetPosition() from its constructor, textEngine may not be constructed yet (static
++// initialisation order between files is unspecified) - undefined behaviour that worked or crashed at boot
++// depending on how the program was linked. Until Initialize() runs, only the values are stored.
++// (zero-initialised at load, before any constructor: safe to read at any time)
++static bool textEngineReady = false;
+ uint8_t Menu::faceCount;
+ uint8_t Menu::currentMenu = 0;
+ float Menu::wiggleRatio = 1.0f;
+@@ -105,6 +112,7 @@ void Menu::Initialize(uint8_t faceCount, uint8_t pin, uint16_t holdingTime, Vect
+     dampedSpringX.SetConstants(1.0f, 0.5f);
+     dampedSpringShow.SetConstants(1.0f, 0.5f);
+ 
++    textEngineReady = true;
+     SetSize(size);
+ 
+     textEngine.SetMaterial(&material);
+@@ -137,6 +145,7 @@ void Menu::Initialize(uint8_t faceCount, Vector2D size) {
+     dampedSpringX.SetConstants(1.0f, 0.5f);
+     dampedSpringShow.SetConstants(1.0f, 0.5f);
+ 
++    textEngineReady = true;
+     SetSize(size);
+ 
+     textEngine.SetMaterial(&material);
+@@ -273,7 +282,7 @@ void Menu::SetSize(Vector2D size) {
+ 
+     Menu::size = size;
+ 
+-    textEngine.SetSize(size);
++    if (textEngineReady) textEngine.SetSize(size);
+ }
+ 
+ Vector2D Menu::GetPosition() {
+@@ -282,7 +291,7 @@ Vector2D Menu::GetPosition() {
+ 
+ void Menu::SetPosition(Vector2D position) {
+     Menu::position = position + positionOffset;
+-    textEngine.SetPositionOffset(Menu::position);
++    if (textEngineReady) textEngine.SetPositionOffset(Menu::position);
+ }
+ 
+ void Menu::SetPositionOffset(Vector2D positionOffset) {
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.cpp
+index 4e8df78..62017b0 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.cpp
+@@ -4,4 +4,6 @@ namespace ExternalPalette {
+     bool active = false;
+     uint8_t front[3] = {255, 255, 255};
+     uint8_t back[3] = {255, 255, 255};
++    uint8_t mid[3] = {255, 255, 255};
++    bool hasMid = false;
+ }
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h
+index 95129b8..68ff412 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h
+@@ -3,11 +3,14 @@
+ #include <stdint.h>
+ 
+ // RGB palette for the face, sent by the Pi (palette / scene manager) through the ESP32 (2026-11-30):
+-//   "RGB F rrggbb", "RGB B rrggbb" (front / back colour), "RGB OFF".
++//   "RGB F rrggbb", "RGB B rrggbb" (front / back colour), "RGB M rrggbb" (middle of the gradient, chosen
++//   by the Pi round the hue circle; without it the middle is a plain RGB mix), "RGB OFF".
+ // While active, the BASE colour follows it (front -> back gradient, facet shading kept);
+ // without it, BASE shows the fixed suit palette. Not saved: the Pi sends it again on each preset.
+ namespace ExternalPalette {
+     extern bool active;
+     extern uint8_t front[3];
+     extern uint8_t back[3];
++    extern uint8_t mid[3];
++    extern bool hasMid;
+ }
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
+index caf765c..f93af96 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
+@@ -133,15 +133,19 @@ void SerialMenuController::ProcessCommand(const char* cmd) {
+         if (!which) { Serial4.println("ERR USAGE: RGB F|B rrggbb | RGB OFF"); return; }
+         if (strcasecmp(which, "OFF") == 0) {
+             ExternalPalette::active = false;
++            ExternalPalette::hasMid = false;
+             Serial4.println("OK RGB OFF");
+             return;
+         }
+         char* hex = strtok(nullptr, " ");
+         if (!hex || strlen(hex) != 6) { Serial4.println("ERR USAGE: RGB F|B rrggbb"); return; }
+         uint32_t v = strtoul(hex, nullptr, 16);
+-        uint8_t* dst = (which[0] == 'B' || which[0] == 'b') ? ExternalPalette::back : ExternalPalette::front;
++        char w = which[0];
++        uint8_t* dst = (w == 'B' || w == 'b') ? ExternalPalette::back
++                     : (w == 'M' || w == 'm') ? ExternalPalette::mid : ExternalPalette::front;
+         dst[0] = (v >> 16) & 255; dst[1] = (v >> 8) & 255; dst[2] = v & 255;
+-        ExternalPalette::active = true;
++        if (w == 'M' || w == 'm') ExternalPalette::hasMid = true;
++        else ExternalPalette::active = true;
+         Serial4.println("OK RGB");
+     }
+     else if (strcasecmp(token, "RESTART") == 0) {
+diff --git a/platformio.ini b/platformio.ini
+index 8af8e43..9f6e152 100644
+--- a/platformio.ini
++++ b/platformio.ini
+@@ -43,7 +43,10 @@ framework = arduino
+ monitor_speed = 115200
+ build_flags =
+     -D PROJECT_PROTOGEN_WS35
+-    -D TEENSY_OPT_FASTEST_LTO
++    ; no LTO for the WS35 head (2026-11-30): with link-time optimisation the firmware stopped booting
++    ; (before USB) after harmless changes, while the same code runs fine without it (and in the Linux
++    ; simulator under ASan/UBSan) - same 65 fps either way
++    -D TEENSY_OPT_FASTEST
+ 
+ [env:teensy40beta]
+ extends = common
+-- 
+2.47.3
+

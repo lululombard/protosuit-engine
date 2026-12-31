@@ -1,0 +1,143 @@
+From 49f950a30d2d223b040daabf723aea70ef2367a1 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Mon, 30 Nov 2026 16:22:40 +0100
+Subject: [PATCH 16/19] RGB face palette from the Pi (RGB F/B rrggbb, RGB OFF):
+ BASE follows it with facet shading
+---
+ .../Examples/Protogen/ProtogenWS35Project.h   |  4 +++-
+ .../Templates/ProtogenProjectTemplate.cpp     | 18 ++++++++++++++++++
+ .../SerialSynchronization/ExternalPalette.cpp |  7 +++++++
+ .../SerialSynchronization/ExternalPalette.h   | 13 +++++++++++++
+ .../SerialMenuController.cpp                  | 19 +++++++++++++++++++
+ 5 files changed, 60 insertions(+), 1 deletion(-)
+ create mode 100644 lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.cpp
+ create mode 100644 lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h
+
+diff --git a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+index 4c129ef..de5b0b4 100644
+--- a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
++++ b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+@@ -3,6 +3,7 @@
+ #include "../Templates/ProtogenProjectTemplate.h"
+ #include "../../Assets/Models/FBX/ChatFace.h"
+ #include "../../Scene/Materials/Utils/FacetShadeMaterial.h"
++#include "../../ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h"
+ 
+ #include "../../Camera/CameraManager/Implementations/WS35SplitCameras.h"
+ #include "../../Controller/WS35Controller.h"
+@@ -143,7 +144,8 @@ public:
+ 
+         EnableBlinking();
+         crossActive = false;
+-        facetFollow = Menu::GetFaceColor() != 0; // BASE colour -> B4 palette, any picked colour -> follow it
++        // BASE colour -> fixed suit palette, unless the Pi sent an RGB palette; any picked colour -> follow it
++        facetFollow = Menu::GetFaceColor() != 0 || ExternalPalette::active;
+ 
+         // CROSS (8) is the Absolute Solver face: its boop is played by the scene (Pi scene director +
+         // LED strips), the rainbow "surprised" face would cover it
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 3f66c8f..8b68e28 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -1,4 +1,5 @@
+ #include "ProtogenProjectTemplate.h"
++#include "../../ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h"
+ 
+ void ProtogenProject::LinkParameters(){
+     eEA.AddParameter(&offsetFace, offsetFaceInd, 40, 0.0f, 1.0f);
+@@ -289,6 +290,23 @@ void ProtogenProject::UpdateFace(float ratio) {
+     RGBColor hueFront = RGBColor(255, 0, 0).HueShift(smoothHueF);
+     RGBColor hueBack  = RGBColor(255, 0, 0).HueShift(smoothHueB);
+ 
++    // RGB palette from the Pi (any colour: pastels, white, dark tones), eased like the hues
++    static float palF[3] = {-1.0f, 0.0f, 0.0f};
++    static float palB[3] = {-1.0f, 0.0f, 0.0f};
++    if (ExternalPalette::active) {
++        if (palF[0] < 0.0f) {                       // first palette: start from it directly
++            for (int k = 0; k < 3; k++) { palF[k] = ExternalPalette::front[k]; palB[k] = ExternalPalette::back[k]; }
++        }
++        for (int k = 0; k < 3; k++) {
++            palF[k] += (ExternalPalette::front[k] - palF[k]) * 0.12f;
++            palB[k] += (ExternalPalette::back[k] - palB[k]) * 0.12f;
++        }
++        hueFront = RGBColor((uint8_t)palF[0], (uint8_t)palF[1], (uint8_t)palF[2]);
++        hueBack  = RGBColor((uint8_t)palB[0], (uint8_t)palB[1], (uint8_t)palB[2]);
++    } else {
++        palF[0] = -1.0f;
++    }
++
+     gradientSpectrum[0] = hueFront;
+     gradientSpectrum[1] = hueBack;
+     gradientMat.UpdateGradient(gradientSpectrum);
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.cpp
+new file mode 100644
+index 0000000..4e8df78
+--- /dev/null
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.cpp
+@@ -0,0 +1,7 @@
++#include "ExternalPalette.h"
++
++namespace ExternalPalette {
++    bool active = false;
++    uint8_t front[3] = {255, 255, 255};
++    uint8_t back[3] = {255, 255, 255};
++}
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h
+new file mode 100644
+index 0000000..95129b8
+--- /dev/null
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/ExternalPalette.h
+@@ -0,0 +1,13 @@
++#pragma once
++
++#include <stdint.h>
++
++// RGB palette for the face, sent by the Pi (palette / scene manager) through the ESP32 (2026-11-30):
++//   "RGB F rrggbb", "RGB B rrggbb" (front / back colour), "RGB OFF".
++// While active, the BASE colour follows it (front -> back gradient, facet shading kept);
++// without it, BASE shows the fixed suit palette. Not saved: the Pi sends it again on each preset.
++namespace ExternalPalette {
++    extern bool active;
++    extern uint8_t front[3];
++    extern uint8_t back[3];
++}
+diff --git a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
+index fe4d9b7..caf765c 100644
+--- a/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
++++ b/lib/ProtoTracer/ExternalDevices/InputDevices/SerialSynchronization/SerialMenuController.cpp
+@@ -13,6 +13,8 @@
+ #endif
+ 
+ #include <string.h>
++#include <stdlib.h>
++#include "ExternalPalette.h"
+ 
+ static const uint8_t kMenuCount = 13;
+ 
+@@ -125,6 +127,23 @@ void SerialMenuController::ProcessCommand(const char* cmd) {
+         Serial4.println("OK SAVED");
+ 
+     }
++    else if (strcasecmp(token, "RGB") == 0) {
++        // RGB F rrggbb | RGB B rrggbb | RGB OFF
++        char* which = strtok(nullptr, " ");
++        if (!which) { Serial4.println("ERR USAGE: RGB F|B rrggbb | RGB OFF"); return; }
++        if (strcasecmp(which, "OFF") == 0) {
++            ExternalPalette::active = false;
++            Serial4.println("OK RGB OFF");
++            return;
++        }
++        char* hex = strtok(nullptr, " ");
++        if (!hex || strlen(hex) != 6) { Serial4.println("ERR USAGE: RGB F|B rrggbb"); return; }
++        uint32_t v = strtoul(hex, nullptr, 16);
++        uint8_t* dst = (which[0] == 'B' || which[0] == 'b') ? ExternalPalette::back : ExternalPalette::front;
++        dst[0] = (v >> 16) & 255; dst[1] = (v >> 8) & 255; dst[2] = v & 255;
++        ExternalPalette::active = true;
++        Serial4.println("OK RGB");
++    }
+     else if (strcasecmp(token, "RESTART") == 0) {
+         Serial4.println("OK RESTARTING");
+         Serial4.flush();
+-- 
+2.47.3
+

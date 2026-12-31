@@ -1,0 +1,69 @@
+From 7a9add2ec8b6b20ba129af06de2b3c9ff7d67bc8 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 29 Nov 2026 01:38:03 +0100
+Subject: [PATCH 07/19] USB PIXDUMP debug command: dump right-panel LED colours
+
+---
+ .../Templates/ProtogenProjectTemplate.cpp     | 32 +++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 32b34d6..628e4c9 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -102,6 +102,8 @@ extern volatile uint16_t micRing[4096];
+ extern volatile uint32_t micRingHead;
+ extern volatile bool micRingContinuous;
+ 
++static volatile bool pixDumpRequested = false;   // set by the USB "PIXDUMP" command
++
+ static void HandleUsbMicStream() {
+     static char cmd[32];
+     static uint8_t len = 0;
+@@ -121,6 +123,8 @@ static void HandleUsbMicStream() {
+                 micRingContinuous = true;
+                 Serial.print("MICSTART ");
+                 Serial.println(MicrophoneFourier::GetSampleRate());
++            } else if (strncasecmp(cmd, "PIXDUMP", 7) == 0) {
++                pixDumpRequested = true;
+             }
+             len = 0;
+         } else if (len < sizeof(cmd) - 1) {
+@@ -163,6 +167,34 @@ void ProtogenProject::UpdateFace(float ratio) {
+ 
+     HandleUsbMicStream();
+ 
++    // USB "PIXDUMP": send the colours of camera 0 (right panel, WS35Pixels order) as
++    // "PIXSTART <n>", lines "P:<hex RRGGBB x64>", "PIXEND" - a screenshot of what the LEDs show.
++    if (pixDumpRequested) {
++        pixDumpRequested = false;
++        static const char hx[] = "0123456789ABCDEF";
++        IPixelGroup* pg = cameras->GetCameras()[0]->GetPixelGroup();
++        uint16_t n = pg->GetPixelCount();
++        Serial.print("PIXSTART ");
++        Serial.println(n);
++        for (uint16_t s = 0; s < n; s += 64) {
++            char line[2 + 64 * 6 + 1];
++            uint16_t k = 0;
++            line[k++] = 'P';
++            line[k++] = ':';
++            for (uint16_t i = s; i < n && i < s + 64; i++) {
++                RGBColor* c = pg->GetColor(i);
++                uint8_t v[3] = {c->R, c->G, c->B};
++                for (uint8_t j = 0; j < 3; j++) {
++                    line[k++] = hx[v[j] >> 4];
++                    line[k++] = hx[v[j] & 15];
++                }
++            }
++            line[k] = 0;
++            Serial.println(line);
++        }
++        Serial.println("PIXEND");
++    }
++
+     Menu::Update(ratio);
+ 
+     xOffset = fGenMatXMove.Update();
+-- 
+2.47.3
+

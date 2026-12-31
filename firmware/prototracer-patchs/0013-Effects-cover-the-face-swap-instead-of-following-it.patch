@@ -1,0 +1,66 @@
+From f41fd51df8fe6e440bc7c7d89a4f70d435850400 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 29 Nov 2026 20:04:09 +0100
+Subject: [PATCH 13/19] Effects: cover the face swap instead of following it
+
+Effect envelope now 0 -> 1 in 0.12 s, held to 0.35 s, off at 0.75 s
+(was a slow peak at 0.5 s, after the 15-frame morph had finished), and
+the WS35 project delays the new face by 0.12 s when an effect is
+selected so the morph plays under the effect at full strength.
+---
+ .../Animation/AnimationTracks/EffectChangeTrack.h     |  9 ++++++---
+ .../Examples/Protogen/ProtogenWS35Project.h           | 11 ++++++++++-
+ 2 files changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/lib/ProtoTracer/Animation/AnimationTracks/EffectChangeTrack.h b/lib/ProtoTracer/Animation/AnimationTracks/EffectChangeTrack.h
+index 65907cd..3934680 100644
+--- a/lib/ProtoTracer/Animation/AnimationTracks/EffectChangeTrack.h
++++ b/lib/ProtoTracer/Animation/AnimationTracks/EffectChangeTrack.h
+@@ -33,9 +33,12 @@ private:
+      * including the timing for intensity changes.
+      */
+     void AddKeyFrames() {
+-        this->track.AddKeyFrame(0.0f, 0.0f); ///< Effect off at time 0.0.
+-        this->track.AddKeyFrame(0.5f, 1.0f); ///< Effect fully active at time 0.5.
+-        this->track.AddKeyFrame(1.0f, 0.0f); ///< Effect turns off at time 1.0.
++        // Fast attack and a short hold, so the effect covers the face swap itself (the project delays the new
++        // face by ~0.12 s when an effect is selected) instead of arriving after the morph has finished.
++        this->track.AddKeyFrame(0.0f, 0.0f);  ///< Effect off at time 0.
++        this->track.AddKeyFrame(0.12f, 1.0f); ///< Full strength at 0.12 s: the new face starts here.
++        this->track.AddKeyFrame(0.35f, 1.0f); ///< Held while the face morphs.
++        this->track.AddKeyFrame(0.75f, 0.0f); ///< Gone at 0.75 s.
+         this->track.AddKeyFrame(1000000.0f, 0.0f); ///< Effect remains off indefinitely after time 1,000,000.0.
+     }
+ 
+diff --git a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+index 4e4ad7c..4d905bb 100644
+--- a/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
++++ b/lib/ProtoTracer/Examples/Protogen/ProtogenWS35Project.h
+@@ -14,6 +14,9 @@ private:
+     ChatFace pM;
+     FacetShadeMaterial facetMaterial; // per-facet tones on top of the menu / expression colour
+     bool crossActive = false; // Shrinks the nose while Cross() is the active face
++    uint8_t shownMode = 0;     // face actually displayed (lags the menu by ~0.12 s when an effect is selected)
++    uint8_t pendingMode = 0;
++    uint32_t modeChangeAt = 0;
+     bool facetFollow = false; // true: facets derive from the menu/expression colour; false: fixed B4 palette
+ 
+     void LinkControlParameters() override {
+@@ -127,7 +130,13 @@ public:
+     void Update(float ratio) override {
+         pM.Reset();
+ 
+-        uint8_t mode = Menu::GetFaceState();//change by button press
++        uint8_t menuMode = Menu::GetFaceState();//change by button press
++        if (menuMode != pendingMode){
++            pendingMode = menuMode;
++            modeChangeAt = millis() + (Menu::GetEffectS() != 0 ? 120 : 0); // swap under the effect at full strength
++        }
++        if ((int32_t)(millis() - modeChangeAt) >= 0) shownMode = pendingMode;
++        uint8_t mode = shownMode;
+         
+         controller.SetBrightness(Menu::GetBrightness());
+         controller.SetAccentBrightness(Menu::GetAccentBrightness());
+-- 
+2.47.3
+

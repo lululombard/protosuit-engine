@@ -1,0 +1,29 @@
+From 3691052de84eb5106c6b07411e98b97e72e94a99 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Mon, 30 Nov 2026 16:45:56 +0100
+Subject: [PATCH 17/19] Face facets keep the hue of the colour (only darker):
+ no green in an orange face
+---
+ lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h b/lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h
+index 8f4c3c2..3e5ea7b 100644
+--- a/lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h
++++ b/lib/ProtoTracer/Scene/Materials/Utils/FacetShadeMaterial.h
+@@ -36,8 +36,10 @@ private:
+ 
+     static RGBColor Derived(RGBColor c, int code) {
+         switch (code) {
+-            case 1:  return c.HueShift(50.0f).Scale(220);
+-            case 2:  return c.HueShift(70.0f).Scale(100);
++            // same hue as the colour, only darker (hue shifts of +50/+70 degrees suited the blue palette
++            // but turned an orange face green): mid facet ~75 %, dark facet ~45 %
++            case 1:  return c.Scale(190);
++            case 2:  return c.Scale(115);
+             case 3:  return RGBColor(255, 255, 255);
+             case 4:  return c.Scale(110);
+             case 5:  return RGBColor(255, 110, 170);
+-- 
+2.47.3
+

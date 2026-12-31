@@ -1,0 +1,26 @@
+From 96fc0ea1e86b090d8c24c3b53a2475f211275b84 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sun, 29 Nov 2026 00:32:25 +0100
+Subject: [PATCH 05/19] Mic: raise dB floor 50 -> 60 so silence/fan noise no
+ longer drives the audio visualisers
+
+---
+ lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+index 7c1904b..5a76f43 100644
+--- a/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
++++ b/lib/ProtoTracer/Examples/Templates/ProtogenProjectTemplate.cpp
+@@ -685,7 +685,7 @@ void ProtogenProject::Initialize() {
+ 
+     boop.Initialize(5);
+ 
+-    MicrophoneFourier::Initialize(microphonePin, 8000, 50.0f, 120.0f);//8KHz sample rate, 50dB min, 120dB max
++    MicrophoneFourier::Initialize(microphonePin, 8000, 60.0f, 120.0f); // min 60 dB (was 50): the fan / room floor read as bass activity in silence//8KHz sample rate, 50dB min, 120dB max
+     
+     #ifdef NEOTRELLISMENU
+     Menu::Initialize(faceCount);//NeoTrellis
+-- 
+2.47.3
+

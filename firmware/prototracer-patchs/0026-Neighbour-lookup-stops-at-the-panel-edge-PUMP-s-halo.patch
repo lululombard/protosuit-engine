@@ -1,0 +1,37 @@
+From 0cd9673fe3e9949cfeabe25450efedb4922586f5 Mon Sep 17 00:00:00 2001
+From: Myggi <mygntay@gmail.com>
+Date: Sat, 19 Dec 2026 12:10:07 +0100
+Subject: [PATCH] Neighbour lookup stops at the panel edge: PUMP's halo lit the
+ edge LEDs red
+
+GetOffsetXYIndex went on with the Y steps after an X step had left the panel, from the invalid index 65535
+(up[65535], read past the array). PUMP's halo samples diagonal neighbours, so every edge LED took a stray
+colour from memory (dim red on the Teensy, nothing on the PC simulator). Now an offset that leaves the panel
+returns false at once.
+---
+ lib/ProtoTracer/Camera/Pixels/PixelGroup.tpp | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/lib/ProtoTracer/Camera/Pixels/PixelGroup.tpp b/lib/ProtoTracer/Camera/Pixels/PixelGroup.tpp
+index a86dae6..7027788 100644
+--- a/lib/ProtoTracer/Camera/Pixels/PixelGroup.tpp
++++ b/lib/ProtoTracer/Camera/Pixels/PixelGroup.tpp
+@@ -246,7 +246,14 @@ bool PixelGroup<pixelCount>::GetOffsetXYIndex(uint16_t count, uint16_t* index, i
+         
+         if (!valid) break;
+     }
+-    
++
++    // 2026-12-19: stop at the edge. Without this, a diagonal step whose X part left the panel went on from the
++    // invalid index 65535 (up[65535], read past the array): PUMP's halo lit the edge LEDs with stray memory.
++    if (!valid) {
++        *index = count;
++        return false;
++    }
++
+     for(int i = 0; i < abs(y1); i++){
+         if (y1 > 0) valid = GetUpIndex(tempIndex, &tempIndex);
+         else if (y1 < 0) valid = GetDownIndex(tempIndex, &tempIndex);
+-- 
+2.47.3
+
