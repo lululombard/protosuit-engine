@@ -1,0 +1,33 @@
+[Unit]
+Description=Protosuit Engine Teensy USB Bridge
+After=network.target mosquitto.service
+Wants=mosquitto.service
+Requires=mosquitto.service
+
+[Service]
+Type=simple
+User=proto
+Group=proto
+WorkingDirectory=/home/proto/protosuit-engine
+Environment=PYTHONPATH=/home/proto/protosuit-engine/engine
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/proto/protosuit-engine/env/bin/python /home/proto/protosuit-engine/engine/teensybridge/teensybridge.py
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+StandardOutput=journal
+StandardError=journal
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/proto/protosuit-engine
+ReadWritePaths=/tmp
+
+# Allow access to serial devices
+SupplementaryGroups=dialout
+
+[Install]
+WantedBy=graphical.target
