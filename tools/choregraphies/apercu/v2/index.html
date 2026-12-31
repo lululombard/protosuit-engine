@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Éditeur de spectacles v2</title>
+<link rel="stylesheet" href="/v2/editeur2.css">
+</head>
+<body>
+<header>
+  <select id="morceau" title="le morceau"></select>
+  <button id="lecture" class="gros" title="lecture / pause (Espace)">▶</button>
+  <span id="temps" class="mono">0:00.000</span>
+  <span id="mesure" class="mono discret"></span>
+  <span class="sep"></span>
+  <label title="aimant : les marques se posent et se déplacent sur la grille du tempo">aimant
+    <select id="aimant" title="aimant : la grille (1 temps…), libre, ou « éléments » : colle à ce qui existe déjà sur les autres lignes (Alt : sans aimant)"><option value="0">libre</option><option value="e">éléments</option><option value="1">1 temps</option><option value="2">1/2</option><option value="4" selected>1/4</option><option value="8">1/8</option></select></label>
+  <label title="miroir : une marque posée sur un côté (oreille, fin) est aussi posée de l'autre"><input type="checkbox" id="miroir"> miroir</label>
+  <span class="sep"></span>
+  <button id="annuler" title="annuler (Ctrl+Z)">↶</button><button id="refaire" title="refaire (Ctrl+Maj+Z)">↷</button>
+  <span class="sep"></span>
+  <button id="enregistrer" title="enregistrer la mise en scène et le spectacle (Ctrl+S)">Enregistrer</button>
+  <button id="revenir" title="revenir à l'enregistré : abandonner les changements non enregistrés (le brouillon) ; Ctrl+Z pour les retrouver">⤺</button>
+  <button id="envoyer" title="envoyer le spectacle enregistré sur le Pi">Envoyer au proto</button>
+  <span id="etatpi" class="discret"></span>
+  <button id="synchro" class="discret" title="mettre l'éditeur à jour sur le proto : visages, effets et couleurs de la tête, firmware (rendu du visage), animations, transitions, shaders ; rien ne tourne sur le Pi">⟳ proto</button>
+  <span class="ressort"></span>
+  <label title="volume de l'aperçu (bas par défaut : écouteurs)">son <input type="range" id="volume" min="0" max="100" value="15"></label>
+  <span class="groupe"><button id="mode3d" class="actif">3D</button><button id="modeplat">à plat</button></span>
+  <a href="/" class="discret" title="l'aperçu et l'éditeur v1">v1</a>
+  <button id="aide" title="les gestes et raccourcis">?</button>
+</header>
+<main>
+  <aside id="biblio">
+    <video id="video" playsinline preload="auto"></video>
+    <div id="ecranGlobal" style="display:none"><div id="ecranInfo" class="discret"></div></div>
+    <div id="rave" style="display:none"></div>
+    <h3>Effets <small>choisir un effet puis double-clic sur une piste (ou le glisser) ; Échap : retour à la sélection</small></h3>
+    <div id="effets"></div>
+    <h3>Presets <small>groupes de marques, liés</small></h3>
+    <div id="presets"></div>
+    <h3>Couleurs du morceau</h3>
+    <div id="couleurs" title="clic : couleur A de la sélection · Maj+clic : couleur B"></div>
+  </aside>
+  <section id="vue">
+    <div id="vue3d"></div>
+    <canvas id="plat" width="1100" height="560" data-remplit style="display:none"></canvas>
+    <div id="bandeau" style="display:none"></div>
+  </section>
+  <aside id="droite"><div id="inspecteur"></div><div id="problemes" title="les problèmes du morceau ou de la scène"></div></aside>
+</main>
+<div id="poignee" title="glisser pour agrandir la frise"></div>
+<footer>
+  <canvas id="frise"></canvas>
+  <div id="defile" title="tout le morceau : glisser la partie visible, ou cliquer pour y aller"><div id="pouce"></div></div>
+</footer>
+<div id="menu" class="menu" style="display:none"></div>
+<div id="bulle" style="display:none"></div>
+<div id="aidebox" style="display:none">
+  <h2>Gestes</h2>
+  <table>
+    <tr><td>Molette</td><td>avancer / reculer la tête de lecture (d'un pas de l'aimant)</td></tr>
+    <tr><td>Ctrl + molette</td><td>zoom autour de la souris</td></tr>
+    <tr><td>Maj + molette</td><td>se déplacer dans le temps</td></tr>
+    <tr><td>Clic sur la règle ou une piste</td><td>placer la tête de lecture sur l'aimant (glisser sur la règle : parcourir ; Alt : au pixel près)</td></tr>
+    <tr><td>Outil sélection (↖ en haut des effets, Échap)</td><td>un clic ou un double-clic choisit la marque la plus proche ; rien n'est posé</td></tr>
+    <tr><td>Double-clic sur une piste, un effet choisi</td><td>poser cet effet (avec l'aimant) ; sur Tête / Écrans : une nouvelle entrée. Recliquer l'effet ou Échap : retour à la sélection</td></tr>
+    <tr><td>Clic droit dans le vide</td><td>poser ici : l'effet choisi, une entrée Tête ou Écrans, une section…</td></tr>
+    <tr><td>Glisser un effet sur une piste</td><td>le poser là</td></tr>
+    <tr><td>Clic / Maj+clic</td><td>choisir / ajouter à la sélection ; glisser dans le vide : sélection en rectangle</td></tr>
+    <tr><td>Glisser le début d'une marque</td><td>la déplacer (Alt : une copie) ; tirer la fin du fondu d'une marque choisie : sa durée</td></tr>
+    <tr><td>Clic dans un bloc</td><td>choisir sa marque ; glisser depuis un bloc : sélection en rectangle</td></tr>
+    <tr><td>Clic sur le nom d'une zone (▾ / ▸)</td><td>la replier sur une ligne, ou la rouvrir</td></tr>
+    <tr><td>+ / − à droite du nom d'une zone</td><td>montrer aussi ses calques vides et son niveau (pour y poser un effet)</td></tr>
+    <tr><td>Molette sur les noms des zones, Alt + molette, ou la barre à droite</td><td>faire défiler les zones (les lignes du haut restent en place)</td></tr>
+    <tr><td>Clic droit</td><td>menu de la marque</td></tr>
+  </table>
+  <h2>Clavier</h2>
+  <table>
+    <tr><td>Espace</td><td>lecture / pause</td></tr>
+    <tr><td>← →</td><td>un temps (Maj : une mesure) ; Alt : déplacer la sélection d'un pas</td></tr>
+    <tr><td>M</td><td>poser l'effet choisi à la tête de lecture, sur la piste choisie</td></tr>
+    <tr><td>S</td><td>nouvelle section à la tête de lecture</td></tr>
+    <tr><td>P</td><td>poser le preset choisi à la tête de lecture</td></tr>
+    <tr><td>Zone repliée</td><td>montre le résultat : la couleur et la luminosité que la zone sort vraiment (calculées par le moteur ; la hauteur suit la luminosité)</td></tr>
+    <tr><td>Clic sur « niveau ⇄ »</td><td>la ligne montre le rendu réel de la zone au lieu du réglage du niveau ; re-cliquer pour revenir</td></tr>
+    <tr><td>Modifier un preset (✎, double-clic sur une pose)</td><td>seules ses marques se choisissent et se modifient, le reste est grisé ; un effet posé entre dans le preset. Dans le bandeau : « boucle » (la lecture revient au début du preset), « LED : preset seul » (l'aperçu sans les autres marques)</td></tr>
+    <tr><td>Suppr</td><td>supprimer la sélection</td></tr>
+    <tr><td>Ctrl+C / Ctrl+V</td><td>copier / coller à la tête de lecture</td></tr>
+    <tr><td>Ctrl+D</td><td>dupliquer la sélection juste après</td></tr>
+    <tr><td>Ctrl+Z / Ctrl+Maj+Z</td><td>annuler / refaire</td></tr>
+    <tr><td>Ctrl+S</td><td>enregistrer</td></tr>
+    <tr><td>F</td><td>suivre la lecture</td></tr>
+    <tr><td>Échap</td><td>rien de sélectionné, et retour à l'outil sélection</td></tr>
+  </table>
+  <p class="discret">Une marque pose un effet sur une zone et tient jusqu'à la marque d'effet suivante sur la même zone.
+  Les petits traits sont des réglages (couleur, paramètre, intensité) qui changent l'effet en cours.
+  Les sections donnent les réglages par défaut : « bloc » repart de zéro, « hérite » continue la section d'avant.</p>
+</div>
+<script src="/vendor/three.min.js"></script>
+<script src="/vendor/OrbitControls.js"></script>
+<script src="/tete3d.js"></script>
+<script src="/plat.js"></script>
+<script src="/leds2_catalogue.js"></script>
+<script src="/leds2.js"></script>
+<script src="/v2/mise.js"></script>
+<script src="/v2/osu.js"></script>
+<script src="/v2/ecrans.js"></script>
+<script src="/tete_catalogue.js"></script>
+<script src="/proto_bandeau.js"></script>
+<script src="/v2/editeur2.js"></script>
+<script>if (new URLSearchParams(location.search).has("autotest")) document.write('<script src="/v2/autotest.js"><\/script>');</script>
+</body>
+</html>

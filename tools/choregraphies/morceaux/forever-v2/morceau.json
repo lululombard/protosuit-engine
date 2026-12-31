@@ -1,0 +1,8 @@
+{
+  "titre": "FOREVER",
+  "artiste": "AJ (Murder Drones)",
+  "media": "media/forever.mp4",
+  "pi_media": "video/forever.mp4",
+  "beatmap": "beatmap.osu",
+  "_doc": "FOREVER écrit au format v2 (sections, presets liés, calques) par apercu/v2/exemples/forever_v2.js, depuis la beatmap et direction.json. Depuis le 2026-12-03, c'est LE spectacle de FOREVER sur le proto (il s'envoie sous assets/video/forever.spectacle.json) ; l'ancienne version importée reste dans morceaux/forever, cachée de l'éditeur v2."
+}

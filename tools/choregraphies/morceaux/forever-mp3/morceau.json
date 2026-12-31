@@ -1,0 +1,8 @@
+{
+  "titre": "FOREVER (MP3 + écrans)",
+  "artiste": "AJ (Murder Drones)",
+  "media": "media/forever.mp3",
+  "pi_media": "audio/forever.mp3",
+  "beatmap": "beatmap.osu",
+  "_doc": "La même mise en scène que forever-v2 (bandes LED et tête), sur le seul son (extrait de la vidéo : ffmpeg -i forever.mp4 -vn -c:a libmp3lame -q:a 2), avec en plus une piste écrans (les shaders des deux écrans ronds). Généré par apercu/v2/exemples/forever_v2.js --ecrans. Sur le proto : assets/audio/forever.mp3 et assets/audio/forever.spectacle.json, joué quand on lance ce son depuis le launcher."
+}

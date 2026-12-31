@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>essai écrans</title>
+<!-- Essai des écrans (2026-12-03, transitions 2026-12-04) : compile et dessine chaque animation du catalogue (ou
+     ?a=nom1,nom2) et chaque transition (à mi-chemin entre deux animations) en WebGL2, comme l'éditeur, et écrit le
+     résultat dans data-essai (pour un Chromium sans tête : --use-angle=swiftshader). -->
+<div id="ecrans"></div>
+<script src="/v2/ecrans.js"></script>
+<script>
+(async () => {
+  const ok = await Ecrans.init(document.getElementById("ecrans"), 64);
+  const res = {};
+  if (!ok) { document.body.dataset.essai = JSON.stringify({ erreur: Ecrans.erreur || "init" }); return; }
+  const q = new URLSearchParams(location.search).get("a");
+  const noms = q ? q.split(",") : Object.keys(Ecrans.catalogue.animations);
+  const attend = (ms) => new Promise((r) => setTimeout(r, ms));
+  const c2 = document.createElement("canvas"); c2.width = c2.height = 64;
+  const lumiere = () => {
+    const x = c2.getContext("2d"); x.clearRect(0, 0, 64, 64); x.drawImage(Ecrans.toile, 0, 0);
+    const d = x.getImageData(0, 0, 64, 64).data; let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
+    return Math.round(s / (d.length / 4) / 3);
+  };
+  const essaie = async (cle, dessin) => {
+    for (let k = 0; k < 40 && !Ecrans.erreurs[cle]; k++) { dessin(); if (k > 3 && Ecrans.enCours()) break; await attend(50); }
+    for (let k = 0; k < 5; k++) { dessin(); await attend(20); }
+    return Ecrans.erreurs[cle] ? "ERREUR " + Ecrans.erreurs[cle].slice(0, 200) : "ok, lumière moyenne " + lumiere();
+  };
+  for (const n of noms) res[n] = await essaie("a:" + n, () => Ecrans.dessine(1500, { shader: n, debut: 0, vals: {} }));
+  if (!q) for (const tr of Ecrans.catalogue.transitions || []) {
+    const et = { shader: "hexagone", debut: 1000, vals: {}, prec: { shader: "absolute_solver", debut: 0, vals: {} }, tr: { nom: tr, duree: 1000 } };
+    res["transition " + tr] = await essaie("t:" + tr, () => Ecrans.dessine(1500, et));
+  }
+  document.body.dataset.essai = JSON.stringify(res);
+})();
+</script>

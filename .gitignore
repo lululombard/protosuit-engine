@@ -10,3 +10,35 @@ __pycache__/
 *.pyz
 .DS_Store
 *.lck
+assets/images/liquicity*
+
+
+# sauvegardes faites avant chaque modification sur le proto (gardées sur le Pi, pas dans git)
+*.avant-*
+*.avec-*
+# vidéos des chorégraphies (sous droits, lourdes) : à copier à la main dans assets/video
+assets/video/*.mp4
+# images NFC : pseudos et données de vraies personnes, restent sur le proto
+assets/images/nfc_*.png
+# enregistrements de debug du micro
+engine/web/static/debug/*.wav
+# outil de chorégraphies : médias, rendus, essais, copie du firmware (make maj)
+tools/choregraphies/morceaux/*/media/
+tools/choregraphies/morceaux/*/historique/
+tools/choregraphies/**/*.visage.bin
+tools/choregraphies/**/*.visage.json
+tools/choregraphies/apercu/.essais/
+tools/choregraphies/moteur/simulateur/firmware/
+tools/choregraphies/moteur/simulateur/sim-rendu
+tools/choregraphies/moteur/simulateur/build/
+tools/choregraphies/moteur/zones_pc/zones-pc
+tools/choregraphies/moteur/leds2_pc/leds2-pc
+# maillages du casque et de la visière : pas publiés, à copier à la main
+tools/choregraphies/apercu/tete/pieces.json
+tools/choregraphies/apercu/tete/visiere.json
+tools/choregraphies/apercu/.proto/
+tools/choregraphies/apercu/.proto.neuf/
+tools/choregraphies/apercu/.proto-synchro.json
+
+# éditeur, mode rave (2026-12-19) : les versions gardées à chaque enregistrement d'une scène
+assets/rave/historique/

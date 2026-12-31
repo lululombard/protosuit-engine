@@ -1,0 +1,9 @@
+Controller/HUB75ControllerSquare.cpp
+Controller/APA102Controller.cpp
+Controller/HUB75ControllerSplit.cpp
+Controller/HUB75Controller.cpp
+ExternalDevices/InputDevices/SerialSynchronization/SerialSync.cpp
+ExternalDevices/InputDevices/SerialSynchronization/SerialInterpreter.cpp
+ExternalDevices/Sensors/MMC56X3.cpp
+ExternalDevices/Sensors/BNO055.cpp
+ExternalDevices/Sensors/Microphone/MicrophoneFourier_DMA.cpp

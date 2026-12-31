@@ -1,0 +1,10 @@
+{
+  "titre": "FOREVER",
+  "artiste": "AJ (Murder Drones)",
+  "media": "media/forever.mp4",
+  "pi_media": "video/forever.mp4",
+  "beatmap": "beatmap.osu",
+  "direction": "direction.json",
+  "cache_v2": true,
+  "_cache_v2": "ancienne version (importée de la v1 + retouches) : cachée de la liste de l'éditeur v2, remplacée par morceaux/forever-v2 ; toujours ouvrable avec ?m=forever"
+}

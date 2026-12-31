@@ -1,0 +1,5597 @@
+{
+ "_doc": "GÉNÉRÉ par moteur/ecrans_catalogue.py depuis config.yaml : ne pas modifier.",
+ "animations": {
+  "blank": {
+   "titre": "Blank",
+   "emoji": "⬛",
+   "gauche": "blank.glsl",
+   "droite": "blank.glsl",
+   "uniforms": {
+    "backgroundColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "stars": {
+   "titre": "Stars",
+   "emoji": "✨",
+   "gauche": "stars.glsl",
+   "droite": "stars.glsl",
+   "uniforms": {
+    "speed": {},
+    "color1": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "color2": {
+     "type": "vec3",
+     "value": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "mirrorX": {}
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "aperture": {
+   "titre": "Aperture",
+   "emoji": "📷",
+   "gauche": "aperture.glsl",
+   "droite": "aperture.glsl",
+   "uniforms": {
+    "rotationSpeed": {},
+    "focusSharpness": {
+     "type": "float",
+     "value": 360.0,
+     "min": 10.0,
+     "max": 1000.0,
+     "step": 10.0
+    },
+    "apertureColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.6,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "retrowave": {
+   "titre": "Retrowave",
+   "emoji": "🌅",
+   "gauche": "retrowave.glsl",
+   "droite": "retrowave.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "gridIntensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "sunHeight": {
+     "type": "float",
+     "value": 0.0,
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.05
+    },
+    "sunColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.4,
+      0.6
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "gridColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.5,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "skyColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.2
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "mountainColor": {
+     "type": "vec3",
+     "value": [
+      0.5,
+      0.0,
+      0.5
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "hypnosis_tunnel": {
+   "titre": "Hypnosis Tunnel",
+   "emoji": "🌀",
+   "gauche": "hypnosis_tunnel.glsl",
+   "droite": "hypnosis_tunnel.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "intensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "darkness": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "tunnelColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "backgroundColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "hypnosis_classic": {
+   "titre": "Hypnosis Classic",
+   "emoji": "🌀",
+   "gauche": "hypnosis_classic.glsl",
+   "droite": "hypnosis_classic.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 2.0,
+     "min": 0.0,
+     "max": 5.0,
+     "step": 0.1
+    },
+    "spiralScale": {
+     "type": "float",
+     "value": 20.0,
+     "min": 5.0,
+     "max": 50.0,
+     "step": 1.0
+    },
+    "foregroundColor": {
+     "type": "vec3",
+     "value": [
+      0.88,
+      0.0,
+      0.52
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "backgroundColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "hex_kaleidoscope": {
+   "titre": "Hex Kaleidoscope",
+   "emoji": "⬡",
+   "gauche": "hex_kaleidoscope.glsl",
+   "droite": "hex_kaleidoscope.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "scale": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.5,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "colorShift": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 6.28,
+     "step": 0.1
+    },
+    "brightness": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 2.0,
+     "step": 0.1
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "infinite_mirror": {
+   "titre": "Infinite Mirror",
+   "emoji": "🪞",
+   "gauche": "infinite_mirror.glsl",
+   "droite": "infinite_mirror.glsl",
+   "uniforms": {
+    "mirrorTint": {
+     "type": "float",
+     "value": 0.3,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "boopPulse": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "ledCount": {
+     "type": "float",
+     "value": 53.0,
+     "min": 8.0,
+     "max": 100.0,
+     "step": 1.0
+    },
+    "travelSpeed": {
+     "type": "float",
+     "value": 0.35,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "rotateSpeed": {
+     "type": "float",
+     "value": 0.08,
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "depthFade": {
+     "type": "float",
+     "value": 0.1,
+     "min": 0.1,
+     "max": 0.99,
+     "step": 0.01
+    },
+    "depthCurve": {
+     "type": "float",
+     "value": 0.4,
+     "min": 0.3,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "glowStrength": {
+     "type": "float",
+     "value": 4.5,
+     "min": 0.0,
+     "max": 10.0,
+     "step": 0.1
+    },
+    "brightness": {
+     "type": "float",
+     "value": 0.85,
+     "min": 0.1,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "colorA": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.85,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.2,
+      0.7
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "bgGlow": {
+     "type": "float",
+     "value": 0.18,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "bgFadeCurve": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 4.0,
+     "step": 0.1
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "echo_signal": {
+   "titre": "Echo Signal",
+   "emoji": "📡",
+   "gauche": "echo_signal.glsl",
+   "droite": "echo_signal.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "radius": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.1,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "width": {
+     "type": "float",
+     "value": 0.8,
+     "min": 0.1,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "power": {
+     "type": "float",
+     "value": 0.1,
+     "min": 0.01,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "colorHue": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colorSaturation": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "rgb_ring": {
+   "titre": "RGB Ring",
+   "emoji": "💍",
+   "gauche": "rgb_ring.glsl",
+   "droite": "rgb_ring.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "innerRadius": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.1,
+     "max": 0.9,
+     "step": 0.05
+    },
+    "noiseScale": {
+     "type": "float",
+     "value": 0.65,
+     "min": 0.1,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "glowIntensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "color1": {
+     "type": "vec3",
+     "value": [
+      0.611765,
+      0.262745,
+      0.996078
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "color2": {
+     "type": "vec3",
+     "value": [
+      0.298039,
+      0.760784,
+      0.913725
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "color3": {
+     "type": "vec3",
+     "value": [
+      0.062745,
+      0.078431,
+      0.6
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "backgroundColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "plasma_globe": {
+   "titre": "Plasma Globe",
+   "emoji": "⚡",
+   "gauche": "plasma_globe.glsl",
+   "droite": "plasma_globe.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "numRays": {
+     "type": "float",
+     "value": 13.0,
+     "min": 5.0,
+     "max": 25.0,
+     "step": 1.0
+    },
+    "squiggliness": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.1
+    },
+    "rotationSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "plasmaColor1": {
+     "type": "vec3",
+     "value": [
+      0.2,
+      0.5,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "plasmaColor2": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.2,
+      0.8
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "brightness": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 2.0,
+     "step": 0.1
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "monster": {
+   "titre": "Monster",
+   "emoji": "👾",
+   "gauche": "monster.glsl",
+   "droite": "monster.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "rotationSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "iterations": {
+     "type": "float",
+     "value": 4.0,
+     "min": 1.0,
+     "max": 8.0,
+     "step": 1.0
+    },
+    "tunnelColor": {
+     "type": "vec3",
+     "value": [
+      0.1,
+      0.7,
+      0.7
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "glowColor": {
+     "type": "vec3",
+     "value": [
+      0.1,
+      1.0,
+      0.1
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "glowIntensity": {
+     "type": "float",
+     "value": 3.0,
+     "min": 0.0,
+     "max": 10.0,
+     "step": 0.5
+    },
+    "brightness": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 2.0,
+     "step": 0.1
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "mario": {
+   "titre": "Super Mario Bros",
+   "emoji": "🍄",
+   "gauche": "mario.glsl",
+   "droite": "mario.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "brightness": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.5,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "crtEffect": {
+     "type": "float",
+     "value": 0.844,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.001
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "absolute_solver": {
+   "titre": "Absolute Solver",
+   "emoji": "⚙️",
+   "gauche": "absolute_solver.glsl",
+   "droite": "absolute_solver.glsl",
+   "uniforms": {
+    "uziColor": {
+     "type": "vec3",
+     "value": [
+      0.72,
+      0.3,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "cynColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.66,
+      0.12
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "host": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "glyphCycle": {
+     "type": "float",
+     "value": 10.0,
+     "min": 0.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "fixedGlyph": {
+     "type": "float",
+     "value": -1.0,
+     "min": -1.0,
+     "max": 3.0,
+     "step": 1.0
+    },
+    "glitchIntensity": {
+     "type": "float",
+     "value": 0.8,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "glitchRate": {
+     "type": "float",
+     "value": 4.0,
+     "min": 0.5,
+     "max": 15.0,
+     "step": 0.5
+    },
+    "rotationSpeed": {
+     "type": "float",
+     "value": 0.0,
+     "min": -3.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "codeAmount": {
+     "type": "float",
+     "value": 0.7,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "glyphSize": {
+     "type": "float",
+     "value": 0.42,
+     "min": 0.2,
+     "max": 0.47,
+     "step": 0.01
+    },
+    "nullOnBoop": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "boopMode": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "balatro": {
+   "titre": "Balatro",
+   "emoji": "🃏",
+   "gauche": "balatro.glsl",
+   "droite": "balatro.glsl",
+   "uniforms": {
+    "spinRotation": {
+     "type": "float",
+     "value": -2.0,
+     "min": -10.0,
+     "max": 10.0,
+     "step": 0.1
+    },
+    "spinSpeed": {
+     "type": "float",
+     "value": 7.0,
+     "min": 0.0,
+     "max": 20.0,
+     "step": 0.5
+    },
+    "spinAmount": {
+     "type": "float",
+     "value": 0.25,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "spinEase": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "contrast": {
+     "type": "float",
+     "value": 3.5,
+     "min": 1.0,
+     "max": 10.0,
+     "step": 0.1
+    },
+    "lighting": {
+     "type": "float",
+     "value": 0.4,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "pixelFilter": {
+     "type": "float",
+     "value": 745.0,
+     "min": 100.0,
+     "max": 2000.0,
+     "step": 10.0
+    },
+    "color1": {
+     "type": "vec3",
+     "value": [
+      0.871,
+      0.267,
+      0.231
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "color2": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.42,
+      0.706
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "color3": {
+     "type": "vec3",
+     "value": [
+      0.086,
+      0.137,
+      0.145
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "isRotate": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "audio_circle": {
+   "titre": "Audio Circle",
+   "emoji": "🔮",
+   "gauche": "audio_circle.glsl",
+   "droite": "audio_circle.glsl",
+   "uniforms": {
+    "gain": {
+     "type": "float",
+     "value": 1.5,
+     "min": 0.1,
+     "max": 5.0,
+     "step": 0.1
+    },
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "ringRadius": {
+     "type": "float",
+     "value": 0.3,
+     "min": 0.1,
+     "max": 0.45,
+     "step": 0.01
+    },
+    "barLength": {
+     "type": "float",
+     "value": 0.15,
+     "min": 0.05,
+     "max": 0.3,
+     "step": 0.01
+    },
+    "glowIntensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "rainbow": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "baseColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "audio_circle_bars": {
+   "titre": "Audio Circle Bars",
+   "emoji": "🎚️",
+   "gauche": "audio_circle_bars.glsl",
+   "droite": "audio_circle_bars.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "ringRadius": {
+     "type": "float",
+     "value": 0.24,
+     "min": 0.1,
+     "max": 0.45,
+     "step": 0.01
+    },
+    "barLength": {
+     "type": "float",
+     "value": 0.33,
+     "min": 0.05,
+     "max": 0.6,
+     "step": 0.01
+    },
+    "barCount": {
+     "type": "float",
+     "value": 20.0,
+     "min": 5.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "minBarLen": {
+     "type": "float",
+     "value": 0.02,
+     "min": 0.0,
+     "max": 0.1,
+     "step": 0.005
+    },
+    "freqMaxHz": {
+     "type": "float",
+     "value": 6000.0,
+     "min": 500.0,
+     "max": 6000.0,
+     "step": 250.0
+    },
+    "rainbow": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "baseColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 5.0,
+     "min": -60.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "wobbleGain": {
+     "type": "float",
+     "value": 0.0035,
+     "min": 0.0,
+     "max": 0.02,
+     "step": 0.0005
+    },
+    "boostFreqHz": {
+     "type": "float",
+     "value": 3000.0,
+     "min": 200.0,
+     "max": 6000.0,
+     "step": 100.0
+    },
+    "boostGain": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 5.0,
+     "step": 0.1
+    },
+    "barDamping": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 0.95,
+     "step": 0.05
+    },
+    "imageTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    },
+    "uCenterImage": {
+     "type": "image",
+     "file": "liquicity-white.png"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "hexagone": {
+   "titre": "Hexagone",
+   "emoji": "⬡",
+   "gauche": "01_hexagone.glsl",
+   "droite": "01_hexagone.glsl",
+   "uniforms": {
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.04,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "size": {
+     "type": "float",
+     "value": 0.15,
+     "min": 0.05,
+     "max": 0.4,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "cube_3d": {
+   "titre": "Cube 3D",
+   "emoji": "🎲",
+   "gauche": "03_cube_3d.glsl",
+   "droite": "03_cube_3d.glsl",
+   "uniforms": {
+    "colorX": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorY": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "colorZ": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.1,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "size": {
+     "type": "float",
+     "value": 0.15,
+     "min": 0.05,
+     "max": 0.4,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "rainbow_hex": {
+   "titre": "Rainbow Hex",
+   "emoji": "🌈",
+   "gauche": "03_rainbow.glsl",
+   "droite": "03_rainbow.glsl",
+   "uniforms": {
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "speed": {
+     "type": "float",
+     "value": -0.6,
+     "min": -3.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "spread": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "size": {
+     "type": "float",
+     "value": 0.15,
+     "min": 0.05,
+     "max": 0.4,
+     "step": 0.01
+    },
+    "transition": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.0,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "galaxy_of_dreams": {
+   "titre": "Galaxy of Dreams",
+   "emoji": "🌌",
+   "gauche": "04_galaxy_of_dreams.glsl",
+   "droite": "04_galaxy_of_dreams.glsl",
+   "uniforms": {
+    "hexSize": {
+     "type": "float",
+     "value": 0.21,
+     "min": 0.1,
+     "max": 0.4,
+     "step": 0.01
+    },
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      0.35,
+      0.75,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.01,
+      0.0,
+      0.04
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      0.12,
+      0.88
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorC": {
+     "type": "vec3",
+     "value": [
+      0.05,
+      0.8,
+      0.72
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "speed": {
+     "type": "float",
+     "value": 0.28,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "intensity": {
+     "type": "float",
+     "value": 0.9,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "transition": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "starDensity": {
+     "type": "float",
+     "value": 7.0,
+     "min": 0.0,
+     "max": 20.0,
+     "step": 0.5
+    },
+    "glow": {
+     "type": "float",
+     "value": 0.04,
+     "min": 0.0,
+     "max": 0.3,
+     "step": 0.01
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.04,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "dnb_tunnel": {
+   "titre": "DnB Tunnel",
+   "emoji": "🎵",
+   "gauche": "05_dnb_tunnel.glsl",
+   "droite": "05_dnb_tunnel.glsl",
+   "uniforms": {
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "beatDiv": {
+     "type": "float",
+     "value": 2.0,
+     "min": 1.0,
+     "max": 8.0,
+     "step": 1.0
+    },
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      0.15,
+      0.75,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.02
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      0.85,
+      0.1,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorC": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "intensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "bpm": {
+     "type": "float",
+     "value": 174.0,
+     "min": 60.0,
+     "max": 200.0,
+     "step": 1.0
+    },
+    "transition": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.0,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "coreSpin": {
+     "type": "float",
+     "value": 0.0,
+     "min": -2.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "dnb_envol": {
+   "titre": "DnB Envol",
+   "emoji": "🕊️",
+   "gauche": "dnb_envol.glsl",
+   "droite": "dnb_envol.glsl",
+   "uniforms": {
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.02
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.12,
+      0.56
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorC": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.55,
+      0.1
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "intensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "bpm": {
+     "type": "float",
+     "value": 174.0,
+     "min": 60.0,
+     "max": 200.0,
+     "step": 1.0
+    },
+    "beatOffset": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 1.0
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "crystal_field": {
+   "titre": "Crystal Field",
+   "emoji": "💎",
+   "gauche": "07_crystal_field.glsl",
+   "droite": "07_crystal_field.glsl",
+   "uniforms": {
+    "size": {
+     "type": "float",
+     "value": 0.03,
+     "min": 0.01,
+     "max": 0.1,
+     "step": 0.005
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      0.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorC": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.8,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "speed": {
+     "type": "float",
+     "value": 1.5,
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.1
+    },
+    "density": {
+     "type": "float",
+     "value": 3.0,
+     "min": 0.5,
+     "max": 8.0,
+     "step": 0.1
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.02,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "hex_pulse": {
+   "titre": "Hex Pulse",
+   "emoji": "🔆",
+   "gauche": "08_hex_pulse.glsl",
+   "droite": "08_hex_pulse.glsl",
+   "uniforms": {
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.1,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      0.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorC": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.8,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "speed": {
+     "type": "float",
+     "value": 2.0,
+     "min": 0.0,
+     "max": 5.0,
+     "step": 0.1
+    },
+    "density": {
+     "type": "float",
+     "value": 6.0,
+     "min": 1.0,
+     "max": 15.0,
+     "step": 0.5
+    },
+    "orbRadius": {
+     "type": "float",
+     "value": 0.35,
+     "min": 0.0,
+     "max": 0.6,
+     "step": 0.01
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "hex_corridor": {
+   "titre": "Hex Corridor",
+   "emoji": "🌀",
+   "gauche": "09_hex_corridor.glsl",
+   "droite": "09_hex_corridor.glsl",
+   "uniforms": {
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      0.1,
+      0.72,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      0.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorC": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.2,
+      0.55
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "speed": {
+     "type": "float",
+     "value": 0.45,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "intensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "fov": {
+     "type": "float",
+     "value": 0.85,
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "transition": {
+     "type": "float",
+     "value": 0.9,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.06,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "cube_orbital": {
+   "titre": "Cube Orbital",
+   "emoji": "🛸",
+   "gauche": "10_cube_orbital.glsl",
+   "droite": "10_cube_orbital.glsl",
+   "uniforms": {
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.09,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.01,
+      0.01,
+      0.03
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      0.1,
+      0.72,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      0.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorC": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "colorD": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "intensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "camSpeed": {
+     "type": "float",
+     "value": 0.07,
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "groundBase": {
+     "type": "vec3",
+     "value": [
+      0.06,
+      0.07,
+      0.1
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "pulsePeriod": {
+     "type": "float",
+     "value": 2.7586,
+     "min": 0.5,
+     "max": 6.0,
+     "step": 0.05
+    },
+    "pulseCol": {
+     "type": "vec3",
+     "value": [
+      0.12,
+      0.8,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "dvd_logo": {
+   "titre": "DVD Logo",
+   "emoji": "📀",
+   "gauche": "dvd_logo.glsl",
+   "droite": "dvd_logo.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "logoSize": {
+     "type": "float",
+     "value": 0.15,
+     "min": 0.05,
+     "max": 0.3,
+     "step": 0.01
+    },
+    "logoTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {
+    "uLogo": {
+     "type": "image",
+     "file": "liquicity-white.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "french_baguette": {
+   "titre": "French Baguette",
+   "emoji": "🥖",
+   "gauche": "french_baguette.glsl",
+   "droite": "french_baguette.glsl",
+   "uniforms": {
+    "rotationSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": -5.0,
+     "max": 5.0,
+     "step": 0.1
+    },
+    "baguetteSize": {
+     "type": "float",
+     "value": 0.2,
+     "min": 0.1,
+     "max": 0.6,
+     "step": 0.05
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "liquicity_yearmix": {
+   "titre": "Liquicity Yearmix",
+   "emoji": "🌠",
+   "gauche": "liquicity_yearmix.glsl",
+   "droite": "liquicity_yearmix.glsl",
+   "uniforms": {
+    "flightSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "density": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.2,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "colorSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "horizonBand": {
+     "type": "float",
+     "value": 0.35,
+     "min": 0.1,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "starDensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "logoScale": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.5,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "glowIntensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "logoTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {
+    "uLogo": {
+     "type": "image",
+     "file": "liquicity-colored.png"
+    },
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "liquicity_nebula_flight": {
+   "titre": "Liquicity Nebula Flight",
+   "emoji": "🚀",
+   "gauche": "liquicity_nebula_flight.glsl",
+   "droite": "liquicity_nebula_flight.glsl",
+   "uniforms": {
+    "flightSpeed": {
+     "type": "float",
+     "value": 3.0,
+     "min": 0.1,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "density": {
+     "type": "float",
+     "value": 1.012,
+     "min": 0.2,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "cloudColor": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      0.35,
+      0.85
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "dustStrength": {
+     "type": "float",
+     "value": 0.95,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "horizonBand": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "starDensity": {
+     "type": "float",
+     "value": 1.276,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "logoScale": {
+     "type": "float",
+     "value": 1.284,
+     "min": 0.5,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "glowIntensity": {
+     "type": "float",
+     "value": 1.362,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "cloudSharpness": {
+     "type": "float",
+     "value": 2.5,
+     "min": 0.3,
+     "max": 2.5,
+     "step": 0.1
+    },
+    "logoTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {
+    "uLogo": {
+     "type": "image",
+     "file": "liquicity-colored.png"
+    },
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "liquicity_deep_galaxy": {
+   "titre": "Liquicity Deep Galaxy",
+   "emoji": "🪼",
+   "gauche": "liquicity_deep_galaxy.glsl",
+   "droite": "liquicity_deep_galaxy.glsl",
+   "uniforms": {
+    "flowSpeed": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.1,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "density": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.2,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "deepColor": {
+     "type": "vec3",
+     "value": [
+      0.05,
+      0.35,
+      0.95
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "glowColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.9,
+      0.75
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.75,
+      0.15,
+      0.95
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "causticStrength": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "causticSpeed": {
+     "type": "float",
+     "value": 0.4,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "planktonDensity": {
+     "type": "float",
+     "value": 1.2,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "bubbleAmount": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "vignette": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "logoScale": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.5,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "glowIntensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.1
+    },
+    "logoOpacity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "logoTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {
+    "uLogo": {
+     "type": "image",
+     "file": "liquicity-colored.png"
+    },
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "heartbeat": {
+   "titre": "Heartbeat",
+   "emoji": "💓",
+   "gauche": "heartbeat.glsl",
+   "droite": "heartbeat.glsl",
+   "uniforms": {
+    "bpm": {
+     "type": "float",
+     "value": 174.0,
+     "min": 40.0,
+     "max": 220.0,
+     "step": 1.0
+    },
+    "heartColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.28,
+      0.62
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "borderColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "borderThickness": {
+     "type": "float",
+     "value": 0.16,
+     "min": 0.02,
+     "max": 0.4,
+     "step": 0.01
+    },
+    "bgColorA": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "bgColorB": {
+     "type": "vec3",
+     "value": [
+      0.65,
+      0.85,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "size": {
+     "type": "float",
+     "value": 0.32,
+     "min": 0.15,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "pulseStrength": {
+     "type": "float",
+     "value": 0.22,
+     "min": 0.0,
+     "max": 0.6,
+     "step": 0.02
+    },
+    "sweepSpread": {
+     "type": "float",
+     "value": 5.0,
+     "min": 0.5,
+     "max": 8.0,
+     "step": 0.1
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "aurora_waves": {
+   "titre": "Aurora Waves",
+   "emoji": "〰️",
+   "gauche": "aurora_waves.glsl",
+   "droite": "aurora_waves.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "color1": {
+     "type": "vec3",
+     "value": [
+      0.05,
+      0.05,
+      0.3
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "color2": {
+     "type": "vec3",
+     "value": [
+      0.1,
+      0.65,
+      0.85
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "waveColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "intensity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "noir_rain_window": {
+   "titre": "Noir - Rain Window",
+   "emoji": "🌧️",
+   "gauche": "noir_rain_window.glsl",
+   "droite": "noir_rain_window.glsl",
+   "uniforms": {
+    "neonColor": {
+     "type": "vec3",
+     "value": [
+      0.95,
+      0.08,
+      0.15
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "rainAmount": {
+     "type": "float",
+     "value": 0.75,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "bokehSize": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.4,
+     "max": 1.6,
+     "step": 0.05
+    },
+    "grain": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "neonFlicker": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "noir_office": {
+   "titre": "Noir - Detective Office",
+   "emoji": "🕵️",
+   "gauche": "noir_office.glsl",
+   "droite": "noir_office.glsl",
+   "uniforms": {
+    "lightTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.93,
+      0.8
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "smokeAmount": {
+     "type": "float",
+     "value": 0.8,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "fanSpeed": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "slatCount": {
+     "type": "float",
+     "value": 11.0,
+     "min": 4.0,
+     "max": 20.0,
+     "step": 1.0
+    },
+    "carPeriod": {
+     "type": "float",
+     "value": 14.0,
+     "min": 0.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "grain": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "noir_streetlamp": {
+   "titre": "Noir - Streetlamp",
+   "emoji": "🎩",
+   "gauche": "noir_streetlamp.glsl",
+   "droite": "noir_streetlamp.glsl",
+   "uniforms": {
+    "filmTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.96,
+      0.88
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "emberColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.45,
+      0.1
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "rainAmount": {
+     "type": "float",
+     "value": 0.8,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "fogAmount": {
+     "type": "float",
+     "value": 0.7,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "irisPeriod": {
+     "type": "float",
+     "value": 30.0,
+     "min": 0.0,
+     "max": 120.0,
+     "step": 1.0
+    },
+    "filmDamage": {
+     "type": "float",
+     "value": 0.7,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "hex_hud": {
+   "titre": "Hex - Proto HUD",
+   "emoji": "🛰️",
+   "gauche": "hex_hud.glsl",
+   "droite": "hex_hud.glsl",
+   "uniforms": {
+    "primaryColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "secondaryColor": {
+     "type": "vec3",
+     "value": [
+      0.43,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.92,
+      0.96,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "scanSpeed": {
+     "type": "float",
+     "value": 0.9,
+     "min": -3.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "gridScale": {
+     "type": "float",
+     "value": 14.0,
+     "min": 6.0,
+     "max": 30.0,
+     "step": 1.0
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "hex_circuit": {
+   "titre": "Hex - Circuit",
+   "emoji": "🔌",
+   "gauche": "hex_circuit.glsl",
+   "droite": "hex_circuit.glsl",
+   "uniforms": {
+    "boardColor": {
+     "type": "vec3",
+     "value": [
+      0.03,
+      0.06,
+      0.14
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "traceColor": {
+     "type": "vec3",
+     "value": [
+      0.05,
+      0.25,
+      0.65
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "pulseColor": {
+     "type": "vec3",
+     "value": [
+      0.5,
+      0.85,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "pulseSpeed": {
+     "type": "float",
+     "value": 0.35,
+     "min": 0.05,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "density": {
+     "type": "float",
+     "value": 0.55,
+     "min": 0.1,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "scale": {
+     "type": "float",
+     "value": 9.0,
+     "min": 4.0,
+     "max": 20.0,
+     "step": 0.5
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "hex_shield": {
+   "titre": "Hex - Shield",
+   "emoji": "🛡️",
+   "gauche": "hex_shield.glsl",
+   "droite": "hex_shield.glsl",
+   "uniforms": {
+    "shieldColor": {
+     "type": "vec3",
+     "value": [
+      0.3,
+      0.7,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "impactColor": {
+     "type": "vec3",
+     "value": [
+      0.95,
+      0.98,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "hexScale": {
+     "type": "float",
+     "value": 16.0,
+     "min": 6.0,
+     "max": 30.0,
+     "step": 1.0
+    },
+    "impactRate": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 4.0,
+     "step": 0.1
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    },
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "rave_lasers": {
+   "titre": "Rave - Laser Show",
+   "emoji": "🟢",
+   "gauche": "rave_lasers.glsl",
+   "droite": "rave_lasers.glsl",
+   "uniforms": {
+    "laserColor": {
+     "type": "vec3",
+     "value": [
+      0.1,
+      1.0,
+      0.3
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "rainbowMix": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "beamCount": {
+     "type": "float",
+     "value": 6.0,
+     "min": 1.0,
+     "max": 9.0,
+     "step": 1.0
+    },
+    "sweepSpeed": {
+     "type": "float",
+     "value": 0.7,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "hazeAmount": {
+     "type": "float",
+     "value": 0.8,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "crowdAmount": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    },
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "rave_vinyl": {
+   "titre": "Rave - Vinyl",
+   "emoji": "💿",
+   "gauche": "rave_vinyl.glsl",
+   "droite": "rave_vinyl.glsl",
+   "uniforms": {
+    "labelColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "glowColor": {
+     "type": "vec3",
+     "value": [
+      0.43,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "rpm": {
+     "type": "float",
+     "value": 33.3,
+     "min": 0.0,
+     "max": 78.0,
+     "step": 0.1
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "rave_echo": {
+   "titre": "Rave - Kick Echo",
+   "emoji": "💥",
+   "gauche": "rave_echo.glsl",
+   "droite": "rave_echo.glsl",
+   "uniforms": {
+    "baseColor": {
+     "type": "vec3",
+     "value": [
+      0.3,
+      0.6,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorSpeed": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "zoom": {
+     "type": "float",
+     "value": 1.03,
+     "min": 1.0,
+     "max": 1.08,
+     "step": 0.005
+    },
+    "decay": {
+     "type": "float",
+     "value": 0.97,
+     "min": 0.8,
+     "max": 0.995,
+     "step": 0.005
+    },
+    "hueShift": {
+     "type": "float",
+     "value": 0.01,
+     "min": -0.1,
+     "max": 0.1,
+     "step": 0.005
+    },
+    "spin": {
+     "type": "float",
+     "value": 0.004,
+     "min": -0.05,
+     "max": 0.05,
+     "step": 0.001
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "noir_fingerprint": {
+   "titre": "Noir - Paw Prints",
+   "emoji": "🔍",
+   "gauche": "noir_fingerprint.glsl",
+   "droite": "noir_fingerprint.glsl",
+   "uniforms": {
+    "paperColor": {
+     "type": "vec3",
+     "value": [
+      0.86,
+      0.8,
+      0.66
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "inkColor": {
+     "type": "vec3",
+     "value": [
+      0.08,
+      0.07,
+      0.08
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "markColor": {
+     "type": "vec3",
+     "value": [
+      0.8,
+      0.05,
+      0.05
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "lensSize": {
+     "type": "float",
+     "value": 0.15,
+     "min": 0.08,
+     "max": 0.3,
+     "step": 0.01
+    },
+    "zoom": {
+     "type": "float",
+     "value": 2.3,
+     "min": 1.2,
+     "max": 4.0,
+     "step": 0.1
+    },
+    "grain": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "hex_aperture": {
+   "titre": "Hex - Aperture (boop)",
+   "emoji": "📷",
+   "gauche": "hex_aperture.glsl",
+   "droite": "hex_aperture.glsl",
+   "uniforms": {
+    "bladeColor": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      0.6,
+      0.7
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "coreColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "glowColor": {
+     "type": "vec3",
+     "value": [
+      0.43,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "openness": {
+     "type": "float",
+     "value": 0.35,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "breathe": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "hex_link": {
+   "titre": "Hex - Link (2 screens)",
+   "emoji": "🔗",
+   "gauche": "hex_link.glsl",
+   "droite": "hex_link.glsl",
+   "uniforms": {
+    "side": {},
+    "lineColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "pulseColor": {
+     "type": "vec3",
+     "value": [
+      0.6,
+      0.9,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "nodeColor": {
+     "type": "vec3",
+     "value": [
+      0.43,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "pulseSpeed": {
+     "type": "float",
+     "value": 0.25,
+     "min": 0.05,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "gap": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.1
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "rave_drop": {
+   "titre": "Rave - Drop",
+   "emoji": "🔊",
+   "gauche": "rave_drop.glsl",
+   "droite": "rave_drop.glsl",
+   "uniforms": {
+    "colorA": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.35,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "colorB": {
+     "type": "vec3",
+     "value": [
+      0.6,
+      0.9,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "sensitivity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.3,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "strobe": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "rave_trip": {
+   "titre": "Rave - Trip",
+   "emoji": "🌀",
+   "gauche": "rave_trip.glsl",
+   "droite": "rave_trip.glsl",
+   "uniforms": {
+    "zoomSpeed": {
+     "type": "float",
+     "value": 0.25,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "warp": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.5,
+     "step": 0.05
+    },
+    "colorSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 5.0,
+     "step": 0.1
+    },
+    "symmetry": {
+     "type": "float",
+     "value": 6.0,
+     "min": 1.0,
+     "max": 12.0,
+     "step": 1.0
+    },
+    "paletteShift": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.33,
+      0.67
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    },
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "rave_melt": {
+   "titre": "Rave - Melt",
+   "emoji": "🫠",
+   "gauche": "rave_melt.glsl",
+   "droite": "rave_melt.glsl",
+   "uniforms": {
+    "flowStrength": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "decay": {
+     "type": "float",
+     "value": 0.995,
+     "min": 0.9,
+     "max": 0.998,
+     "step": 0.001
+    },
+    "hueSpeed": {
+     "type": "float",
+     "value": 0.01,
+     "min": -0.1,
+     "max": 0.1,
+     "step": 0.002
+    },
+    "colorSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 5.0,
+     "step": 0.1
+    },
+    "paletteShift": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.33,
+      0.67
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    },
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "proto_core": {
+   "titre": "Proto Core",
+   "emoji": "💠",
+   "gauche": "proto_core.glsl",
+   "droite": "proto_core.glsl",
+   "uniforms": {
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.43,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "dimColor": {
+     "type": "vec3",
+     "value": [
+      0.05,
+      0.22,
+      0.55
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "warnColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.5,
+      0.1
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "size": {
+     "type": "float",
+     "value": 0.15,
+     "min": 0.05,
+     "max": 0.25,
+     "step": 0.01
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.02,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "hudAmount": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "tempWarn": {
+     "type": "float",
+     "value": 35.0,
+     "min": 20.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "eventRate": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.1,
+     "max": 4.0,
+     "step": 0.1
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "hex_morph": {
+   "titre": "Hex Morph",
+   "emoji": "🫧",
+   "gauche": "hex_morph.glsl",
+   "droite": "hex_morph.glsl",
+   "uniforms": {
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "shapeColors": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "size": {
+     "type": "float",
+     "value": 0.2,
+     "min": 0.08,
+     "max": 0.4,
+     "step": 0.01
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.02,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "springiness": {
+     "type": "float",
+     "value": 0.2,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "glowAmount": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "rainbow": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "rainbowSpread": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.05,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "rainbowSpeed": {
+     "type": "float",
+     "value": -0.6,
+     "min": -3.0,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "boopRainbow": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "colHeart": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.31,
+      0.6
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colBang": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.16,
+      0.16
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colQuestion": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.82,
+      0.24
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colTear": {
+     "type": "vec3",
+     "value": [
+      0.24,
+      0.55,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colNote": {
+     "type": "vec3",
+     "value": [
+      0.24,
+      1.0,
+      0.82
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colX": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.16,
+      0.16
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "colSparkle": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.85,
+      0.54
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "noir_evidence_board": {
+   "titre": "Noir - Evidence Board",
+   "emoji": "📌",
+   "gauche": "noir_evidence_board.glsl",
+   "droite": "noir_evidence_board.glsl",
+   "uniforms": {
+    "filmTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.96,
+      0.88
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "stringColor": {
+     "type": "vec3",
+     "value": [
+      0.85,
+      0.08,
+      0.06
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "lightSize": {
+     "type": "float",
+     "value": 0.2,
+     "min": 0.08,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "sweepSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "ambient": {
+     "type": "float",
+     "value": 0.1,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "filmDamage": {
+     "type": "float",
+     "value": 0.7,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "noir_skyline": {
+   "titre": "Noir - Skyline",
+   "emoji": "🌃",
+   "gauche": "noir_skyline.glsl",
+   "droite": "noir_skyline.glsl",
+   "uniforms": {
+    "filmTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.96,
+      0.88
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "neonColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.12,
+      0.1
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "rainAmount": {
+     "type": "float",
+     "value": 0.8,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "lightningRate": {
+     "type": "float",
+     "value": 4.0,
+     "min": 0.0,
+     "max": 30.0,
+     "step": 0.5
+    },
+    "searchlights": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "filmDamage": {
+     "type": "float",
+     "value": 0.7,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "hex_boot": {
+   "titre": "Hex Boot",
+   "emoji": "⏻",
+   "gauche": "hex_boot.glsl",
+   "droite": "hex_boot.glsl",
+   "uniforms": {
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.45,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "dimColor": {
+     "type": "vec3",
+     "value": [
+      0.06,
+      0.2,
+      0.55
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "size": {
+     "type": "float",
+     "value": 0.17,
+     "min": 0.08,
+     "max": 0.3,
+     "step": 0.01
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.03,
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "pulseEvery": {
+     "type": "float",
+     "value": 8.0,
+     "min": 2.0,
+     "max": 30.0,
+     "step": 0.5
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "hex_origami": {
+   "titre": "Hex Origami",
+   "emoji": "🔷",
+   "gauche": "hex_origami.glsl",
+   "droite": "hex_origami.glsl",
+   "uniforms": {
+    "hexColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.45,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "dimColor": {
+     "type": "vec3",
+     "value": [
+      0.1,
+      0.3,
+      0.8
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "heartColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.35,
+      0.6
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "size": {
+     "type": "float",
+     "value": 0.36,
+     "min": 0.15,
+     "max": 0.48,
+     "step": 0.01
+    },
+    "rotSpeed": {
+     "type": "float",
+     "value": 0.01,
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "holdTime": {
+     "type": "float",
+     "value": 3.5,
+     "min": 0.5,
+     "max": 20.0,
+     "step": 0.5
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "noir_nfc_suspects": {
+   "titre": "Noir - NFC Suspects",
+   "emoji": "🕵️",
+   "gauche": "noir_nfc_suspects.glsl",
+   "droite": "noir_nfc_suspects.glsl",
+   "uniforms": {
+    "filmTint": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.96,
+      0.88
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "stringColor": {
+     "type": "vec3",
+     "value": [
+      0.85,
+      0.08,
+      0.06
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "lightSize": {
+     "type": "float",
+     "value": 0.27,
+     "min": 0.08,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "sweepSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "ambient": {
+     "type": "float",
+     "value": 0.22,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "filmDamage": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "pageTime": {
+     "type": "float",
+     "value": 15.0,
+     "min": 3.0,
+     "max": 120.0,
+     "step": 1.0
+    },
+    "photoColor": {
+     "type": "float",
+     "value": 0.45,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uNoise": {
+     "type": "image",
+     "file": "noise256.png"
+    },
+    "uCards": {
+     "type": "image",
+     "file": "nfc_cards.png"
+    },
+    "uCardData": {
+     "type": "image",
+     "file": "nfc_cards_data.png"
+    },
+    "uPages": {
+     "type": "image",
+     "file": "nfc_cards_pages.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "nfc_trading_cards": {
+   "titre": "NFC - Trading Cards",
+   "emoji": "🃏",
+   "gauche": "nfc_trading_cards.glsl",
+   "droite": "nfc_trading_cards.glsl",
+   "uniforms": {
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.02,
+      0.03,
+      0.08
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.45,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "cardTime": {
+     "type": "float",
+     "value": 10.0,
+     "min": 3.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "tiltAmount": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "holoStrength": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uTcg": {
+     "type": "image",
+     "file": "nfc_tcg.png"
+    },
+    "uTcgData": {
+     "type": "image",
+     "file": "nfc_tcg_data.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "nfc_proto_scanner": {
+   "titre": "NFC - Proto Scanner",
+   "emoji": "📡",
+   "gauche": "nfc_proto_scanner.glsl",
+   "droite": "nfc_proto_scanner.glsl",
+   "uniforms": {
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.45,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "dimColor": {
+     "type": "vec3",
+     "value": [
+      0.06,
+      0.2,
+      0.5
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "alertColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.55,
+      0.15
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "scanTime": {
+     "type": "float",
+     "value": 14.0,
+     "min": 8.0,
+     "max": 60.0,
+     "step": 1.0
+    }
+   },
+   "ressources": {
+    "uScan": {
+     "type": "image",
+     "file": "nfc_scan.png"
+    },
+    "uScanInfo": {
+     "type": "image",
+     "file": "nfc_scan_info.png"
+    },
+    "uLabels": {
+     "type": "image",
+     "file": "nfc_scan_labels.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "nfc_hex_hive": {
+   "titre": "NFC - Hex Hive",
+   "emoji": "🐝",
+   "gauche": "nfc_hex_hive.glsl",
+   "droite": "nfc_hex_hive.glsl",
+   "uniforms": {
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.02,
+      0.03,
+      0.08
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.45,
+      0.78,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "cellSize": {
+     "type": "float",
+     "value": 0.075,
+     "min": 0.03,
+     "max": 0.2,
+     "step": 0.005
+    },
+    "driftSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.05
+    },
+    "swapEvery": {
+     "type": "float",
+     "value": 25.0,
+     "min": 5.0,
+     "max": 120.0,
+     "step": 1.0
+    }
+   },
+   "ressources": {
+    "uHive": {
+     "type": "image",
+     "file": "nfc_hive.png"
+    },
+    "uNames": {
+     "type": "image",
+     "file": "nfc_hive_names.png"
+    },
+    "uInfo": {
+     "type": "image",
+     "file": "nfc_hive_info.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "term_shell": {
+   "titre": "Terminal - Proto Shell",
+   "emoji": "💻",
+   "gauche": "term_shell.glsl",
+   "droite": "term_shell.glsl",
+   "uniforms": {
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.01,
+      0.025,
+      0.02
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "textColor": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      1.0,
+      0.7
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "promptColor": {
+     "type": "vec3",
+     "value": [
+      0.35,
+      0.85,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "accentColor": {
+     "type": "vec3",
+     "value": [
+      0.75,
+      0.55,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "alertColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.35,
+      0.3
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "textSize": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.7,
+     "max": 1.5,
+     "step": 0.05
+    },
+    "glow": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "scanlines": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "curvature": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uFont": {
+     "type": "image",
+     "file": "term_font.png"
+    },
+    "uScript": {
+     "type": "image",
+     "file": "term_script.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "ascii_bad_apple": {
+   "titre": "ASCII - Bad Apple",
+   "emoji": "🔣",
+   "gauche": "ascii_bad_apple.glsl",
+   "droite": "ascii_bad_apple.glsl",
+   "uniforms": {
+    "inkColor": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      1.0,
+      0.7
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.01,
+      0.02,
+      0.015
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "rows": {
+     "type": "float",
+     "value": 30.0,
+     "min": 12.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "contrast": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.2,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "brightness": {
+     "type": "float",
+     "value": 0.0,
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "edges": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "glow": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "invert": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "boopColor": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "zoom": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.5,
+     "max": 3.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uImage": {
+     "type": "video",
+     "file": "bad_apple.mp4"
+    },
+    "uFont": {
+     "type": "image",
+     "file": "ascii_font.png"
+    },
+    "uRamp": {
+     "type": "image",
+     "file": "ascii_ramp.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "ascii_liquicity": {
+   "titre": "ASCII - Liquicity",
+   "emoji": "🔣",
+   "gauche": "ascii_liquicity.glsl",
+   "droite": "ascii_liquicity.glsl",
+   "uniforms": {
+    "inkColor": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      1.0,
+      0.7
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.01,
+      0.02,
+      0.015
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "rows": {
+     "type": "float",
+     "value": 30.0,
+     "min": 12.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "contrast": {
+     "type": "float",
+     "value": 1.2,
+     "min": 0.2,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "brightness": {
+     "type": "float",
+     "value": 0.0,
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "edges": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "glow": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "invert": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "boopColor": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "zoom": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.5,
+     "max": 3.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uImage": {
+     "type": "image",
+     "file": "liquicity-colored.png"
+    },
+    "uFont": {
+     "type": "image",
+     "file": "ascii_font.png"
+    },
+    "uRamp": {
+     "type": "image",
+     "file": "ascii_ramp.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "ascii_forever": {
+   "titre": "ASCII - Forever",
+   "emoji": "🔣",
+   "gauche": "ascii_forever.glsl",
+   "droite": "ascii_forever.glsl",
+   "uniforms": {
+    "inkColor": {
+     "type": "vec3",
+     "value": [
+      0.55,
+      1.0,
+      0.7
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "bgColor": {
+     "type": "vec3",
+     "value": [
+      0.01,
+      0.02,
+      0.015
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "rows": {
+     "type": "float",
+     "value": 30.0,
+     "min": 12.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "contrast": {
+     "type": "float",
+     "value": 1.3,
+     "min": 0.2,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "brightness": {
+     "type": "float",
+     "value": 0.0,
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01
+    },
+    "edges": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "glow": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "invert": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "boopColor": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "zoom": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.5,
+     "max": 3.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "uImage": {
+     "type": "video",
+     "file": "forever.mp4"
+    },
+    "uFont": {
+     "type": "image",
+     "file": "ascii_font.png"
+    },
+    "uRamp": {
+     "type": "image",
+     "file": "ascii_ramp.png"
+    }
+   },
+   "audio": false,
+   "transition": null
+  },
+  "cyn_forever": {
+   "titre": "Cyn - Forever",
+   "emoji": "🪐",
+   "gauche": "cyn_forever.glsl",
+   "droite": "cyn_forever.glsl",
+   "uniforms": {
+    "skyColor": {
+     "type": "vec3",
+     "value": [
+      0.72,
+      0.3,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "skyColor2": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.66,
+      0.12
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "redColor": {
+     "type": "vec3",
+     "value": [
+      0.85,
+      0.06,
+      0.1
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "eyeColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.66,
+      0.12
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "glitchColor1": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.66,
+      0.12
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "glitchColor2": {
+     "type": "vec3",
+     "value": [
+      0.72,
+      0.3,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "planetSize": {
+     "type": "float",
+     "value": 0.11,
+     "min": 0.04,
+     "max": 0.2,
+     "step": 0.005
+    },
+    "sceneTime": {
+     "type": "float",
+     "value": 14.0,
+     "min": 5.0,
+     "max": 60.0,
+     "step": 1.0
+    },
+    "glitchAmount": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "fixedScene": {
+     "type": "float",
+     "value": -1.0,
+     "min": -1.0,
+     "max": 1.0,
+     "step": 1.0
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "ena_face": {
+   "titre": "ENA - Face",
+   "emoji": "🎭",
+   "gauche": "ena_face.glsl",
+   "droite": "ena_face.glsl",
+   "uniforms": {
+    "hairColor": {
+     "type": "vec3",
+     "value": [
+      0.13,
+      0.11,
+      0.11
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "blueColor": {
+     "type": "vec3",
+     "value": [
+      0.63,
+      0.76,
+      0.82
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "creamColor": {
+     "type": "vec3",
+     "value": [
+      0.94,
+      0.91,
+      0.78
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "redColor": {
+     "type": "vec3",
+     "value": [
+      0.87,
+      0.24,
+      0.21
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "lineColor": {
+     "type": "vec3",
+     "value": [
+      0.06,
+      0.05,
+      0.05
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "faceSize": {
+     "type": "float",
+     "value": 0.46,
+     "min": 0.2,
+     "max": 0.8,
+     "step": 0.01
+    },
+    "faceY": {
+     "type": "float",
+     "value": -0.06,
+     "min": -0.6,
+     "max": 0.6,
+     "step": 0.01
+    },
+    "talkMode": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "voiceGain": {
+     "type": "float",
+     "value": 4.0,
+     "min": 0.5,
+     "max": 20.0,
+     "step": 0.5
+    },
+    "frameRate": {
+     "type": "float",
+     "value": 8.0,
+     "min": 4.0,
+     "max": 24.0,
+     "step": 1.0
+    },
+    "turnTime": {
+     "type": "float",
+     "value": 5.0,
+     "min": 2.0,
+     "max": 20.0,
+     "step": 0.5
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "heartfelt_rain": {
+   "titre": "Pluie sur vitre",
+   "emoji": "🌧️",
+   "gauche": "heartfelt_rain.glsl",
+   "droite": "heartfelt_rain.glsl",
+   "uniforms": {
+    "rainAmount": {
+     "type": "float",
+     "value": 0.7,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "rainVariation": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "rainSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 3.0,
+     "step": 0.05
+    },
+    "fogAmount": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    },
+    "lightColor": {
+     "type": "vec3",
+     "value": [
+      0.35,
+      0.6,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "warmColor": {
+     "type": "vec3",
+     "value": [
+      1.0,
+      0.62,
+      0.28
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "lightning": {
+     "type": "float",
+     "value": 0.6,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "boopStorm": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  },
+  "rave_nuee": {
+   "titre": "Rave - Nuée",
+   "emoji": "✨",
+   "gauche": "rave_nuee.glsl",
+   "droite": "rave_nuee.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.05
+    },
+    "waveSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.05
+    },
+    "rollSpeed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.05
+    },
+    "audioReact": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "sensitivity": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.3,
+     "max": 3.0,
+     "step": 0.1
+    },
+    "tempoMode": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    },
+    "bpm": {
+     "type": "float",
+     "value": 128.0,
+     "min": 60.0,
+     "max": 200.0,
+     "step": 1.0
+    },
+    "colorEvery": {
+     "type": "float",
+     "value": 4.0,
+     "min": 1.0,
+     "max": 16.0,
+     "step": 1.0
+    },
+    "kickPunch": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "strobe": {
+     "type": "float",
+     "value": 0.5,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.05
+    }
+   },
+   "ressources": {
+    "iChannel0": {
+     "type": "audio"
+    }
+   },
+   "audio": true,
+   "transition": null
+  },
+  "neon_city": {
+   "titre": "Ville néon",
+   "emoji": "🌆",
+   "gauche": "neon_city.glsl",
+   "droite": "neon_city.glsl",
+   "uniforms": {
+    "speed": {
+     "type": "float",
+     "value": 1.0,
+     "min": 0.0,
+     "max": 4.0,
+     "step": 0.05
+    },
+    "zoom": {
+     "type": "float",
+     "value": 3.5,
+     "min": 1.5,
+     "max": 6.0,
+     "step": 0.1
+    },
+    "windowColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColor": true
+    },
+    "windowColor2": {
+     "type": "vec3",
+     "value": [
+      0.25,
+      0.75,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01,
+     "externalColorAnalogous": true
+    },
+    "signColor": {
+     "type": "vec3",
+     "value": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "fogColor": {
+     "type": "vec3",
+     "value": [
+      0.25,
+      0.0,
+      0.3
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "fogDensity": {
+     "type": "float",
+     "value": 0.7,
+     "min": 0.0,
+     "max": 2.0,
+     "step": 0.05
+    },
+    "lightColor": {
+     "type": "vec3",
+     "value": [
+      0.6,
+      0.3,
+      0.1
+     ],
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "lightSpeed": {
+     "type": "float",
+     "value": 0.15,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 0.01
+    },
+    "blackWhite": {
+     "type": "float",
+     "value": 0.0,
+     "min": 0.0,
+     "max": 1.0,
+     "step": 1.0
+    }
+   },
+   "ressources": {},
+   "audio": false,
+   "transition": null
+  }
+ },
+ "transition_defaut": {
+  "shader": "crossfade",
+  "duree": 0.75
+ },
+ "transitions": [
+  "G01_melt",
+  "G02_bloom",
+  "G03_hex_flip",
+  "G04_warp",
+  "G05_corrupt",
+  "G06_hex_continuum",
+  "G07_shockwave",
+  "G08_blinds",
+  "G09_pixel",
+  "T01_iris",
+  "T02_split",
+  "T03_glitch",
+  "T04_dissolve",
+  "T05_scan",
+  "T06_mosaic",
+  "T07_hex_wipe",
+  "crossfade"
+ ],
+ "graphe": {
+  "enabled": true,
+  "loops": {
+   "hexagone": {
+    "transition": "G06_hex_continuum",
+    "duration": 1.6,
+    "members": [
+     "hexagone",
+     "rainbow_hex",
+     "proto_core",
+     "hex_morph",
+     "hex_pulse",
+     "hex_hud",
+     "hex_circuit",
+     "hex_shield",
+     "hex_aperture",
+     "hex_link",
+     "galaxy_of_dreams",
+     "crystal_field",
+     "cube_3d",
+     "rave_vinyl",
+     "hex_kaleidoscope",
+     "hex_boot",
+     "hex_origami",
+     "nfc_hex_hive",
+     "nfc_proto_scanner"
+    ]
+   },
+   "hex_musique": {
+    "transition": "G04_warp",
+    "duration": 1.1,
+    "members": [
+     "dnb_tunnel",
+     "dnb_envol",
+     "hex_corridor",
+     "cube_orbital",
+     "rave_drop",
+     "rave_echo",
+     "rave_melt"
+    ]
+   },
+   "musique": {
+    "transition": "G07_shockwave",
+    "duration": 1.0,
+    "members": [
+     "audio_circle",
+     "audio_circle_bars",
+     "heartbeat",
+     "rave_trip",
+     "monster",
+     "rave_lasers",
+     "plasma_globe"
+    ]
+   },
+   "liquicity": {
+    "transition": "G02_bloom",
+    "duration": 1.6,
+    "members": [
+     "liquicity_yearmix",
+     "liquicity_nebula_flight",
+     "liquicity_deep_galaxy",
+     "dvd_logo"
+    ]
+   },
+   "noir": {
+    "transition": "G08_blinds",
+    "duration": 1.8,
+    "members": [
+     "noir_rain_window",
+     "noir_office",
+     "noir_streetlamp",
+     "noir_fingerprint",
+     "noir_evidence_board",
+     "noir_skyline",
+     "noir_nfc_suspects",
+     "nfc_trading_cards"
+    ]
+   },
+   "jeux": {
+    "transition": "G09_pixel",
+    "duration": 1.2,
+    "members": [
+     "aperture",
+     "balatro",
+     "mario",
+     "stars",
+     "aurora_waves"
+    ]
+   }
+  },
+  "loop_pairs": {
+   "hexagone>hex_musique": {
+    "transition": "G06_hex_continuum",
+    "duration": 1.4
+   },
+   "hex_musique>hexagone": {
+    "transition": "G06_hex_continuum",
+    "duration": 1.4
+   },
+   "hex_musique>musique": {
+    "transition": "G07_shockwave",
+    "duration": 1.0
+   },
+   "musique>hex_musique": {
+    "transition": "G07_shockwave",
+    "duration": 1.0
+   }
+  },
+  "between": {
+   "transition": "G03_hex_flip",
+   "duration": 1.3
+  },
+  "special": {
+   "absolute_solver": {
+    "transition": "G05_corrupt",
+    "duration": 1.0
+   },
+   "blank": {
+    "transition": "crossfade",
+    "duration": 0.8
+   }
+  },
+  "pairs": {
+   "dnb_tunnel>rave_trip": {
+    "transition": "G04_warp",
+    "duration": 1.2
+   },
+   "rave_trip>dnb_tunnel": {
+    "transition": "G04_warp",
+    "duration": 1.2
+   }
+  },
+  "anchor_default": [
+   0,
+   0,
+   0.15,
+   0
+  ],
+  "anchors": {
+   "hexagone": [
+    0,
+    0,
+    0.17,
+    0.3
+   ],
+   "rainbow_hex": [
+    0,
+    0,
+    0.18,
+    0
+   ],
+   "proto_core": [
+    0,
+    0,
+    0.17,
+    0.5236
+   ],
+   "hex_morph": [
+    0,
+    0,
+    0.18,
+    0
+   ],
+   "hex_pulse": [
+    0,
+    0,
+    0.05,
+    0
+   ],
+   "hex_hud": [
+    0,
+    0,
+    0.06,
+    0
+   ],
+   "hex_circuit": [
+    0,
+    0,
+    0.12,
+    0
+   ],
+   "hex_shield": [
+    0,
+    0,
+    0.42,
+    0
+   ],
+   "hex_aperture": [
+    0,
+    0,
+    0.15,
+    0.26
+   ],
+   "hex_link": [
+    0,
+    0,
+    0.105,
+    0.5236
+   ],
+   "galaxy_of_dreams": [
+    0,
+    0,
+    0.2,
+    0.25
+   ],
+   "crystal_field": [
+    0,
+    0,
+    0.2,
+    0
+   ],
+   "cube_3d": [
+    0,
+    0,
+    0.24,
+    0.2
+   ],
+   "rave_vinyl": [
+    0,
+    0,
+    0.15,
+    0
+   ],
+   "dnb_tunnel": [
+    0,
+    0,
+    0.1,
+    0.5236
+   ],
+   "hex_corridor": [
+    0,
+    0,
+    0.04,
+    0
+   ],
+   "cube_orbital": [
+    0,
+    0.02,
+    0.18,
+    0
+   ],
+   "rave_drop": [
+    0,
+    0,
+    0.105,
+    0.5236
+   ],
+   "rave_echo": [
+    0,
+    0,
+    0.15,
+    0.5236
+   ],
+   "rave_melt": [
+    0,
+    0,
+    0.06,
+    0
+   ],
+   "hex_boot": [
+    0,
+    0,
+    0.17,
+    0
+   ],
+   "hex_origami": [
+    0,
+    0,
+    0.36,
+    0.5236
+   ],
+   "nfc_proto_scanner": [
+    0,
+    0.11,
+    0.17,
+    0
+   ],
+   "nfc_hex_hive": [
+    0,
+    0,
+    0.075,
+    0
+   ]
+  }
+ }
+}

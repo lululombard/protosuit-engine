@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Chorégraphies du proto - aperçu</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Chorégraphies du proto</h1>
+  <select id="morceau"></select>
+  <button id="lecture" title="Espace">▶ Lecture</button>
+  <span id="temps">0:00.0 / 0:00</span>
+  <span id="ips" title="images par seconde de l'aperçu"></span>
+  <label><input type="checkbox" id="son"> son</label>
+  <label title="volume du son de l'aperçu">vol. <input type="range" id="volume" min="0" max="100" value="20"> <span id="volumev">20</span></label>
+  <label>vitesse
+    <select id="vitesse"><option>0.25</option><option>0.5</option><option selected>1</option></select>
+  </label>
+  <label title="luminosité de la tête réglée par l'utilisateur (0-254) ; pendant une chorégraphie, au moins 90">
+    tête <input type="range" id="lumtete" min="1" max="254" value="14"> <span id="lumtetev">14</span>
+  </label>
+  <label title="le Pi envoie les ordres en avance (bandes 100 ms, tête 150 ms) et le trajet en prend moins : le vrai proto s'allume un peu avant la note. Réglable en comparant avec la tête.">
+    avance <input type="range" id="avance" min="-100" max="250" step="5" value="60"> <span id="avancev">60</span> ms
+  </label>
+  <span class="groupe">
+    <button id="mode3d" class="actif">3D</button><button id="modeplat">à plat</button>
+  </span>
+  <span class="groupe" title="points de vue de la vue 3D (glisser : tourner, molette : zoom, clic droit : déplacer)">
+    <button data-vue="face">face</button><button data-vue="troisquarts">3/4</button><button data-vue="cote">côté</button><button data-vue="dessus">dessus</button>
+  </span>
+  <label title="la silhouette du casque, pour situer les lumières"><input type="checkbox" id="pieces"> casque</label>
+  <button id="editer" title="modifier la mise en scène : sections, cartes, réglages, accents">✎ éditer</button>
+</header>
+<main>
+  <section id="gauche">
+    <video id="video" playsinline preload="auto"></video>
+    <canvas id="panneaux" width="360" height="120" title="les deux panneaux tels que la Teensy les calcule (vus de face)"></canvas>
+    <div id="etat"></div>
+  </section>
+  <section id="droite">
+    <div id="vue3d"></div>
+    <canvas id="tete" width="1100" height="560" style="display:none"></canvas>
+  </section>
+  <section id="editeur" style="display:none"></section>
+</main>
+<footer>
+  <canvas id="vue" height="44"></canvas>
+  <canvas id="detail" height="190"></canvas>
+  <div id="legende">
+    <span><i style="background:#e8e8e8"></i>note</span>
+    <span><i style="background:#ff5050"></i>clap</span>
+    <span><i style="background:#ffd23c"></i>finish</span>
+    <span><i style="background:#4fd8ff"></i>whistle</span>
+    <span><i style="background:#5c7cff"></i>slider</span>
+    <span><i style="background:#b060ff"></i>spinner</span>
+    <span><i style="background:rgba(255,120,220,.35)"></i>kiai</span>
+    <span>sous les notes : ce que la chorégraphie fait vraiment (5 zones, expressions, effets, palettes)</span>
+    <span>détail : molette = se promener · Ctrl/Maj+molette = zoom · clic tenu = se balader · clic droit = menu · survol des sections = ce qui les forme</span>
+    <span>espace : lecture · ← → : 1 temps (Maj : 1 mesure) · Page↑↓ : sections · F : suivre la lecture</span>
+  </div>
+</footer>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="tete3d.js"></script>
+<script src="plat.js"></script>
+<script src="tete_catalogue.js"></script>
+<script src="proto_bandeau.js"></script>
+<script src="app.js"></script>
+<script src="timeline.js"></script>
+<script src="editeur.js"></script>
+</body>
+</html>

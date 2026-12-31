@@ -1,0 +1,20 @@
+{
+  "_doc": "Mise en scène de HEADLESS LOUNGE (passengerprincess) pour compile_choreo.py, 2026-12-03. Chanson joyeuse et dense: couleurs vives choisies librement (le clip est filmé, trop terne pour en tirer les couleurs). Faces: 0 DEFAULT 4 STANK 10 HEART 11 SMUG 12 XEYES. Effects: 1 PHASEY 4 GLITCHX 8 VBLUR. Zones: arche = notes tenues (holds: arch), fins / oreilles = le rythme. swap = noir / blanc à tour de rôle (les zones du groupe pas joué s'éteignent net), rolls: chase = les rafales en double-croche font le tour de la tête. Les sections utilisent les cartes de choregraphies/styles/styles.json.",
+  "accents": [[164551, 600, 12, 4]],
+  "_accents": "le pop de bulle final: XEYES + glitch, puis tout s'éteint",
+  "sections": [
+    {"t": 0, "style": ["groove", "gauche_droite", "arche_tenue"], "_": "intro, piano sans batterie", "faces": [0], "level": 0.05, "colors": ["c080ff", "60ffc0"], "bright": 0.9},
+    {"t": 15020, "style": ["groove", "gauche_droite", "arche_tenue"], "_": "la basse arrive, le piano reste", "faces": [11], "level": 0.06, "colors": ["40ffb0", "40a0ff"]},
+    {"t": 30020, "style": ["groove", "kicks_alternes", "arche_tenue"], "_": "kick, basse et piano", "faces": [11], "level": 0.04, "colors": ["a0ff20", "ff2a90"], "clap": "pump"},
+    {"t": 45020, "style": "refrain_noir_blanc", "_": "refrain 1 (kiai)", "colors": ["ffffff", "ff2a90"]},
+    {"t": 60020, "style": ["groove", "gauche_droite", "arche_tenue", "rafales"], "_": "ça se pose un peu, tout est là", "faces": [0], "level": 0.05, "colors": ["ffd020", "ff5ab0"]},
+    {"t": 75020, "style": ["groove", "kicks_alternes", "arche_tenue", "rafales"], "_": "la batterie manque au début", "faces": [11], "level": 0.04, "colors": ["20e0ff", "a040ff"]},
+    {"t": 90020, "style": ["groove", "kicks_alternes", "arche_tenue", "rafales"], "_": "ligne classique, comme la troisième", "faces": [4], "level": 0.04, "colors": ["a0ff20", "ff2a90"], "clap": "pump"},
+    {"t": 105020, "style": "refrain_noir_blanc", "_": "refrain (kiai), premier passage", "colors": ["ffffff", "ff2a90"]},
+    {"t": 120020, "style": "refrain_noir_blanc", "_": "refrain, deuxième passage: l'arche rejoint les claps", "every": 1, "colors": ["ffffff", "20e0ff"], "swap": {"clap": ["ears", "arch"], "note": ["fins"]}, "flip_every": 1},
+    {"t": 135020, "style": "derriere_la_porte", "_": "filtre passe-bas, derrière une porte fermée", "colors": ["10b0a0", "0a4060"]},
+    {"t": 150020, "style": "refrain_noir_blanc", "_": "retour pour le refrain final", "colors": ["ff2a90", "20e0ff"]},
+    {"t": 164551, "_": "pop de bulle: le dernier coup", "mood": "end", "faces": [0], "level": 0.0, "colors": ["ffffff", "ff2a90"], "ears": "on", "pulse": 1.3, "bright": 1.0},
+    {"t": 165300, "style": "silence", "_": "silence", "bright": 0.15}
+  ]
+}

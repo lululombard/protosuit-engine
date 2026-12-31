@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><title>essai phases</title>
+<!-- Essai des réglages qui avancent avec le temps (2026-12-05) : dessine chaque animation (shaders du dépôt) à
+     quelques instants, avec ses réglages par défaut puis avec les vitesses ×1,6 et les périodes ×0,7, en donnant
+     à chaque « uniform float xPhase » x × t et à « xCycles » t / x (ce que vaut la somme quand x ne change pas).
+     Avant / après une réécriture des shaders, les images doivent être les mêmes : moteur/essai_phases.py compare.
+     Résultat (images 32 x 32 en base64) dans data-essai, pour un Chromium sans tête (--use-angle=swiftshader).
+     Autres modes : ?faux=1.37 (sommes fausses : le test doit voir des écarts), ?sonde=nom:réglage (la somme autour
+     d'un changement), ?saut=nom:réglage,... (écart entre images successives avant / pendant / après un changement). -->
+<div id="ecrans"></div>
+<script src="/v2/ecrans.js"></script>
+<script>
+(async () => {
+  const ok = await Ecrans.init(document.getElementById("ecrans"), 32);
+  if (!ok) { document.body.dataset.essai = JSON.stringify({ erreur: Ecrans.erreur || "init" }); return; }
+  const q = new URLSearchParams(location.search).get("a");
+  const anims = Ecrans.catalogue.animations, noms = q ? q.split(",") : Object.keys(anims);
+  const attend = (ms) => new Promise((r) => setTimeout(r, ms));
+  const VITESSE = /speed|bpm|rate|freq/i, PERIODE = /period|cycle|hold/i;
+  const res = {};
+  // ?saut=nom:réglage,... : au bout de 20 s, le réglage passe à ×2 en 0,8 s ; écart moyen entre deux images
+  // successives (toutes les 40 ms) avant, pendant et après. Sans saut, « pendant » reste du même ordre qu'avant/après.
+  const sonde = new URLSearchParams(location.search).get("sonde");   // ?sonde=nom:réglage : la somme autour du changement
+  if (sonde) {
+    const [n, u] = sonde.split(":"), v0 = +anims[n].uniforms[u].value;
+    const piste = [[0, { shader: n }], [20000, { u, v: v0 * 2, du: 800 }]];
+    for (let t = 19800; t <= 21200; t += 100) { const e = Ecrans.etat(piste, t); res[t] = [+(e.vals[u] ?? v0).toFixed(3), +Ecrans.phases(piste, 0, piste.length, t, n, [u + "Phase"])[u + "Phase"].toFixed(4)]; }
+    document.body.dataset.essai = JSON.stringify(res);
+    return;
+  }
+  const saut = new URLSearchParams(location.search).get("saut");
+  if (saut) {
+    const c2 = document.createElement("canvas"); c2.width = c2.height = 32;
+    const lit = () => { const x = c2.getContext("2d"); x.clearRect(0, 0, 32, 32); x.drawImage(Ecrans.toile, 0, 0); return x.getImageData(0, 0, 32, 32).data; };
+    for (const nu of saut.split(",")) {
+      const [n, u] = nu.split(":"), v0 = +anims[n].uniforms[u].value;
+      const piste = [[0, { shader: n }], [20000, { u, v: v0 * 2, du: 800 }]];
+      const im = async (t) => { for (let k = 0; k < 60; k++) { Ecrans.dessine(t, Ecrans.etat(piste, t)); if (Ecrans.enCours() && !Ecrans.erreurs["a:" + n] && k > 2) break; await attend(30); } Ecrans.dessine(t, Ecrans.etat(piste, t)); return lit(); };
+      const ecart = (x, y) => { let d = 0; for (let i = 0; i < x.length; i += 4) d += Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]); return d / (x.length / 4) / 3; };
+      const zones = { avant: [19000, 19800], pendant: [20000, 20800], apres: [21200, 22000] }, o = {};
+      for (const [z, [a0, b0]] of Object.entries(zones)) {
+        let prev = await im(a0), mx = 0, sm = 0, nb = 0;
+        for (let t = a0 + 40; t <= b0; t += 40) { const cur = await im(t), e = ecart(prev, cur); mx = Math.max(mx, e); sm += e; nb++; prev = cur; }
+        o[z] = { moyen: +(sm / nb).toFixed(1), max: +mx.toFixed(1) };
+      }
+      res[nu] = o;
+    }
+    document.body.dataset.essai = JSON.stringify(res);
+    return;
+  }
+  for (const n of noms) {
+    const a = anims[n], floats = Object.entries(a.uniforms).filter(([, d]) => d.type === "float");
+    if (Object.values(a.ressources || {}).some((r) => r.type === "video")) { res[n] = "vidéo : ignorée"; continue; }
+    for (const [jeu, regle] of [["defaut", (u, v) => v], ["change", (u, v) => (VITESSE.test(u) ? v * 1.6 + 0.1 : PERIODE.test(u) ? v * 0.7 : v)]]) {
+      const vals = {};
+      for (const [u, d] of floats) vals[u] = regle(u, +d.value);
+      for (const sec of [0.9, 4.3, 13.7]) {
+        const ph = { constants: vals, sec: sec * (new URLSearchParams(location.search).has("faux") ? +(new URLSearchParams(location.search).get("faux") || 1.37) : 1) };   // ?faux : sommes fausses (le test doit le voir)
+        let px = null;
+        for (let k = 0; k < 80 && !(px = Ecrans.image(n, sec, vals, ph)) && !Ecrans.erreurs["a:" + n]; k++) await attend(50);
+        const cle = n + "|" + jeu + "|" + sec;
+        if (!px) { res[cle] = "ERREUR " + (Ecrans.erreurs["a:" + n] || "pas prêt").slice(0, 300); continue; }
+        let b = ""; for (let i = 0; i < px.length; i += 4) b += String.fromCharCode(px[i], px[i + 1], px[i + 2]);
+        res[cle] = btoa(b);
+      }
+    }
+  }
+  document.body.dataset.essai = JSON.stringify(res);
+})();
+</script>
