@@ -136,8 +136,6 @@ des réglages et des corrections : `../leds/LISEZMOI.md`.
 - **Visage** : `python3 choreo.py visage <morceau>|tout` (fait aussi par `compile`) fait jouer la chorégraphie au
   vrai firmware de la Teensy, compilé pour le PC (`moteur/simulateur/`, voir son LISEZMOI) : expressions, morphs,
   transitions, effets, palette, exactement comme sur la tête. Résultat : `morceaux/<m>/<m>.visage.bin`.
-- :warning: Les maillages du casque et de la visière (`apercu/tete/pieces.json` et `visiere.json`) ne sont PAS dans ce
-  dépôt, et les oreilles y sont une forme simple. Sans eux, la vue 3D montre seulement les LEDs. La vue à plat marche.
 - **Tête en 3D** : `python3 moteur/geometrie_tete.py` place chaque LED d'après les fichiers 3D du proto
   (`10 - 3D/`) -> `apercu/tete/leds.json` ; les pièces du casque (`apercu/tete/pieces.json`) servent à situer
   les lumières.

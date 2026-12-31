@@ -204,9 +204,7 @@ const Tete3D = (() => {
     const dl = new THREE.DirectionalLight(0xffffff, 0.35); dl.position.set(500, -200, 600); scene.add(dl);
     scene.add(piecesG);
 
-    // les maillages du casque et de la visière ne sont pas dans le dépôt : sans eux, on voit seulement les LEDs
-    const lit = (u, vide) => fetch(u).then((r) => (r.ok ? r.json() : vide));
-    const [pieces, L] = await Promise.all([lit("/tete/pieces.json", []), lit("/tete/leds.json", null)]);
+    const [pieces, L] = await Promise.all([fetch("/tete/pieces.json").then((r) => r.json()), fetch("/tete/leds.json").then((r) => r.json())]);
     const dec = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
     // la coque du proto : peinture bleu profond métallisée ; le casque intérieur et les supports, sombres
     const BLEU = new THREE.MeshStandardMaterial({ color: 0x0b2c8c, metalness: 0.65, roughness: 0.3, side: THREE.DoubleSide });
@@ -242,7 +240,7 @@ const Tete3D = (() => {
       if (k === "arche") couches.b0.gain = 0.45;     // LEDs très serrées (~1 mm) : les lueurs se recouvrent
     });
     // la visière teintée devant les panneaux : on ne voit pas le visage du porteur, les LEDs passent au travers
-    const Vz = await lit("/tete/visiere.json", { v: [], i: [] });
+    const Vz = await fetch("/tete/visiere.json").then((r) => r.json());
     const gv = new THREE.BufferGeometry();
     gv.setAttribute("position", new THREE.BufferAttribute(new Float32Array(Vz.v), 3));
     gv.setIndex(new THREE.BufferAttribute(new Uint32Array(Vz.i), 1));

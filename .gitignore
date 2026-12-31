@@ -33,9 +33,6 @@ tools/choregraphies/moteur/simulateur/sim-rendu
 tools/choregraphies/moteur/simulateur/build/
 tools/choregraphies/moteur/zones_pc/zones-pc
 tools/choregraphies/moteur/leds2_pc/leds2-pc
-# maillages du casque et de la visière : pas publiés, à copier à la main
-tools/choregraphies/apercu/tete/pieces.json
-tools/choregraphies/apercu/tete/visiere.json
 tools/choregraphies/apercu/.proto/
 tools/choregraphies/apercu/.proto.neuf/
 tools/choregraphies/apercu/.proto-synchro.json
