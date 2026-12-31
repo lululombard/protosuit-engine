@@ -49,9 +49,9 @@ If an animation needs a picture that isn't in git, you get a grey stand-in and a
 
 Editing a `.glsl` that's already on screen isn't enough, the renderer only reads the file again when you switch to another animation and back.
 
-:warning: The renderer we have here is still the older one. It does sound and colours, but NOT boops, spinning, the tempo, trails or pictures. A new animation loads fine on it, those parts just stand still or look wrong. The page warns you when that's the case.
+:warning: Update the WHOLE checkout on the Pi, not only your `.glsl`. A suit that's still on the older renderer does sound and colours, but not boops, spinning, the tempo, trails or pictures. A new animation loads fine on it, those parts just stand still or look wrong. The page warns you when the checkout it reads has the older one.
 
-When the newer renderer gets here, open the sound animations you made before that and press the button in Checks. The newer one doesn't listen as high, so without it they look at the wrong pitches.
+If you made sound animations for the older renderer, open them once and press the button in Checks. The newer one doesn't listen as high, so without it they look at the wrong pitches.
 
 ## Finding your old version back
 
@@ -61,7 +61,7 @@ When the newer renderer gets here, open the sound animations you made before tha
 
 ## Where things are
 
-- `js/suit-state.js` and `js/suit-gl.js` are the pretend suit, they do what `engine/renderer/renderer.py` does. They're ahead of it right now (see the warning above). If the renderer changes, they have to follow
+- `js/suit-state.js` and `js/suit-gl.js` are the pretend suit, they do what `engine/renderer/renderer.py` does. If the renderer changes, they have to follow
 - `js/audio.js` is the same thing for `engine/renderer/audio_capture.py`
 - `js/kit.js` and `js/blocks.js` are the shapes and patterns, and the GLSL they turn into
 - `js/starters.js` has the ready made ones you can start from

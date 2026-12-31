@@ -121,6 +121,7 @@ protosuit-engine/
 │   ├── audiobridge/         #   Audio device/volume management
 │   ├── bluetoothbridge/     #   Bluetooth discovery/pairing
 │   ├── castbridge/          #   AirPlay, Spotify Connect, lyrics
+│   ├── choreo/              #   Light show player and rave mode
 │   ├── config/              #   Config loader module
 │   ├── controllerbridge/    #   Gamepad input forwarding
 │   ├── data/                #   OUI MAC address lookup table
@@ -128,6 +129,7 @@ protosuit-engine/
 │   ├── launcher/            #   Media/executable launcher
 │   ├── networkingbridge/    #   Wi-Fi client/AP management
 │   ├── renderer/            #   OpenGL shader renderer
+│   ├── teensybridge/        #   Teensy USB serial bridge (boops)
 │   ├── utils/               #   Shared modules (MQTT, logger, D-Bus, etc.)
 │   └── web/                 #   Flask web interface + static assets
 ├── firmware/                # Embedded firmware (see firmware/README.md)
@@ -142,6 +144,7 @@ protosuit-engine/
 ├── scripts/                 # Utility scripts
 ├── tests/                   # Integration tests
 ├── tools/
+│   ├── choregraphies/       # Light show editor, in French (see tools/choregraphies/LISEZMOI.md)
 │   └── shader-maker/        # Make fin animations in your browser (see tools/shader-maker/README.md)
 ├── config.yaml              # Main configuration file
 ├── protosuit_engine.py      # Development launcher (all services in one process)
