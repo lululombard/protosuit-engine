@@ -162,6 +162,95 @@ animations:
       mirrorX:
         left: {type: "float", value: -1.0, min: -1.0, max: 1.0, step: 2.0}   # Left display: mirrored
         right: {type: "float", value: 1.0, min: -1.0, max: 1.0, step: 2.0}   # Right display: normal
+
+  portal:
+    type: base
+    name: "Portal"
+    emoji: "🌀"
+    left_shader: "portal.glsl"
+    right_shader: "portal.glsl"
+    render_scale: 0.5  # Render at half resolution (4x performance boost)
+    uniforms:
+      portalOrange:
+        type: vec3
+        value: [1.0, 0.5, 0.0]  # Orange color
+        min: 0.0
+        max: 1.0
+        step: 0.01
+      portalBlue:
+        type: vec3
+        value: [0.0, 0.5, 1.0]  # Blue color
+        min: 0.0
+        max: 1.0
+        step: 0.01
+      portalSpeed:
+        type: float
+        value: 1.0
+        min: 0.1
+        max: 3.0
+        step: 0.1
+      portalIntensity:
+        type: float
+        value: 1.0
+        min: 0.1
+        max: 2.0
+        step: 0.1
+      portalGlow:
+        type: float
+        value: 1.0
+        min: 0.0
+        max: 2.0
+        step: 0.1
+      portalSize:
+        type: float
+        value: 1.0
+        min: 0.5
+        max: 2.0
+        step: 0.1
+
+  spiral:
+    type: base
+    name: "Spiral"
+    emoji: "🌊"
+    left_shader: "spiral.glsl"
+    right_shader: "spiral.glsl"
+    uniforms:
+      spiralColor:
+        type: vec3
+        value: [1.0, 0.5, 0.2]  # Orange/amber color
+        min: 0.0
+        max: 1.0
+        step: 0.01
+      spiralSpeed:
+        type: float
+        value: 1.0
+        min: 0.1
+        max: 5.0
+        step: 0.1
+      spiralDirection:
+        type: float
+        value: 1.0
+        min: -1.0
+        max: 1.0
+        step: 0.1
+      spiralSize:
+        type: float
+        value: 25.0
+        min: 10.0
+        max: 100.0
+        step: 1.0
+      spiralIntensity:
+        type: float
+        value: 1.0
+        min: 0.1
+        max: 2.0
+        step: 0.1
+      spiralFade:
+        type: float
+        value: 1.0
+        min: 0.0
+        max: 2.0
+        step: 0.1
   aperture:
     type: base
     name: "Aperture"
@@ -174,6 +263,64 @@ animations:
         right: {type: "float", value: -0.5, min: -2.0, max: 2.0, step: 0.1}  # Counter-clockwise rotation
       focusSharpness: {type: "float", value: 360.0, min: 10.0, max: 1000.0, step: 10.0}  # Edge sharpness
       apertureColor: {type: "vec3", value: [1.0, 0.6, 0.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Orange (RGB sliders)
+
+  outer_wilds:
+    type: base
+    name: "Outer Wilds"
+    emoji: "🌌"
+    left_shader: "outer_wilds.glsl"
+    right_shader: "outer_wilds.glsl"
+    render_scale: 0.5  # Render at half resolution (4x performance boost)
+    uniforms:
+      cameraX:
+        type: float
+        value: 0.0
+        min: -3.14
+        max: 3.14
+        step: 0.1
+      cameraY:
+        type: float
+        value: 0.0
+        min: -3.14
+        max: 3.14
+        step: 0.1
+      cameraDistance:
+        type: float
+        value: 4.0
+        min: 2.0
+        max: 8.0
+        step: 0.1
+      timeSpeed:
+        type: float
+        value: 1.0
+        min: 0.1
+        max: 3.0
+        step: 0.1
+      sunIntensity:
+        type: float
+        value: 1.0
+        min: 0.1
+        max: 2.0
+        step: 0.1
+      backgroundStars:
+        type: float
+        value: 1.0
+        min: 0.0
+        max: 2.0
+        step: 0.1
+
+  waves:
+    type: base
+    name: "Waves"
+    emoji: "🌊"
+    left_shader: "waves.glsl"
+    right_shader: "waves.glsl"
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 5.0, step: 0.1}
+      color1: {type: "vec3", value: [1.0, 0.5, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Orange
+      color2: {type: "vec3", value: [0.0, 0.5, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Blue
+      intensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      scale: {type: "float", value: 5.0, min: 1.0, max: 500.0, step: 0.5}
   retrowave:
     type: base
     name: "Retrowave"
@@ -188,6 +335,36 @@ animations:
       gridColor: {type: "vec3", value: [1.0, 0.5, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Pink/purple
       skyColor: {type: "vec3", value: [0.0, 0.0, 0.2], min: 0.0, max: 1.0, step: 0.01}  # Dark blue
       mountainColor: {type: "vec3", value: [0.5, 0.0, 0.5], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}  # Purple
+
+  seascape:
+    type: base
+    name: "Seascape"
+    emoji: "🌊"
+    left_shader: "seascape.glsl"
+    right_shader: "seascape.glsl"
+    render_scale: 0.25  # Render at 25% resolution for better performance
+    uniforms:
+      seaSpeed: {type: "float", value: 0.8, min: 0.0, max: 3.0, step: 0.1}
+      seaHeight: {type: "float", value: 0.6, min: 0.1, max: 2.0, step: 0.1}
+      seaChoppy: {type: "float", value: 4.0, min: 1.0, max: 10.0, step: 0.5}
+      seaFreq: {type: "float", value: 0.16, min: 0.05, max: 0.5, step: 0.01}
+      seaBase: {type: "vec3", value: [0.0, 0.09, 0.18], min: 0.0, max: 1.0, step: 0.01}  # Deep water color
+      seaWater: {type: "vec3", value: [0.48, 0.54, 0.36], min: 0.0, max: 1.0, step: 0.01}  # Shallow water color (0.8*0.6, 0.9*0.6, 0.6*0.6)
+      skyColor: {type: "vec3", value: [1.0, 0.8, 0.6], min: 0.0, max: 1.0, step: 0.01}  # Sunset orange/yellow
+      cameraHeight: {type: "float", value: 3.5, min: 1.0, max: 10.0, step: 0.5}
+      timeScale: {type: "float", value: 0.3, min: 0.0, max: 1.0, step: 0.05}
+
+  optical_lens:
+    type: base
+    name: "Optical Lens"
+    emoji: "🔮"
+    left_shader: "optical_lens.glsl"
+    right_shader: "optical_lens.glsl"
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      intensity: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
+      scale: {type: "float", value: 9.0, min: 1.0, max: 20.0, step: 0.5}
+      lensColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # White (RGB sliders)
 
   hypnosis_tunnel:
     type: base
@@ -214,6 +391,19 @@ animations:
       foregroundColor: {type: "vec3", value: [0.88, 0.0, 0.52], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Magenta
       backgroundColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Black
 
+  chromatic_waves:
+    type: base
+    name: "Chromatic Waves"
+    emoji: "🌊"
+    left_shader: "chromatic_waves.glsl"
+    right_shader: "chromatic_waves.glsl"
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      waveFrequency: {type: "float", value: 3.1415, min: 1.0, max: 10.0, step: 0.1}
+      rippleSpeed: {type: "float", value: 4.0, min: 1.0, max: 10.0, step: 0.5}
+      rippleScale: {type: "float", value: 8.0, min: 2.0, max: 20.0, step: 0.5}
+      colorIntensity: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
+
   hex_kaleidoscope:
     type: base
     name: "Hex Kaleidoscope"
@@ -225,6 +415,21 @@ animations:
       scale: {type: "float", value: 1.0, min: 0.5, max: 2.0, step: 0.1}
       colorShift: {type: "float", value: 0.0, min: 0.0, max: 6.28, step: 0.1, rainbow: true}
       brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
+
+  infinite_cube:
+    type: base
+    name: "Infinite Cube"
+    emoji: "🔲"
+    left_shader: "infinite_cube.glsl"
+    right_shader: "infinite_cube.glsl"
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
+      cameraAngle: {type: "float", value: 0.0, min: -3.14, max: 3.14, step: 0.1}
+      cameraHeight: {type: "float", value: 1.5, min: 0.5, max: 3.0, step: 0.1}
+      colorX: {type: "vec3", value: [1.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Red (X-axis)
+      colorY: {type: "vec3", value: [0.0, 1.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Green (Y-axis)
+      colorZ: {type: "vec3", value: [0.0, 0.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Blue (Z-axis)
+      backgroundColor: {type: "vec3", value: [0.5, 0.5, 0.5], min: 0.0, max: 1.0, step: 0.01}  # Gray
 
   infinite_mirror:
     type: base
@@ -310,6 +515,53 @@ animations:
       glowIntensity: {type: "float", value: 3.0, min: 0.0, max: 10.0, step: 0.5}
       brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
 
+  sun:
+    type: base
+    name: "Sun"
+    emoji: "☀️"
+    left_shader: "sun.glsl"
+    right_shader: "sun.glsl"
+    render_scale: 0.5
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      brightness: {type: "float", value: 0.5, min: 0.0, max: 1.5, step: 0.05}
+      coronaScale: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      turbulence: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      sunColor: {type: "vec3", value: [0.8, 0.65, 0.3], min: 0.0, max: 1.0, step: 0.01}  # Orange
+      coronaColor: {type: "vec3", value: [0.8, 0.35, 0.1], min: 0.0, max: 1.0, step: 0.01}  # Orange-red
+
+  fractal_land:
+    type: base
+    name: "Fractal Land"
+    emoji: "🏔️"
+    left_shader: "fractal_land.glsl"
+    right_shader: "fractal_land.glsl"
+    render_scale: 0.25  # Complex raymarching shader
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      edgeIntensity: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      sunSize: {type: "float", value: 7.0, min: 3.0, max: 15.0, step: 0.5}
+      skyColor: {type: "vec3", value: [0.5, 0.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Purple
+      sunColor: {type: "vec3", value: [1.0, 0.9, 0.5], min: 0.0, max: 1.0, step: 0.01}  # Yellow
+      landColor: {type: "vec3", value: [1.0, 0.9, 0.3], min: 0.0, max: 1.0, step: 0.01}  # Yellow-white
+      brightness: {type: "float", value: 1.2, min: 0.1, max: 2.0, step: 0.1}
+      waves: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}  # Toggle waves
+
+  radar:
+    type: base
+    name: "Radar"
+    emoji: "📡"
+    left_shader: "radar.glsl"
+    right_shader: "radar.glsl"
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      scanSpeed: {type: "float", value: 1.0, min: 0.0, max: 5.0, step: 0.1}
+      color1: {type: "vec3", value: [0.74, 0.95, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Light blue
+      color2: {type: "vec3", value: [0.87, 0.98, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Pale blue
+      color3: {type: "vec3", value: [0.35, 0.76, 0.83], min: 0.0, max: 1.0, step: 0.01}  # Teal
+      targetColor: {type: "vec3", value: [1.0, 0.38, 0.227], min: 0.0, max: 1.0, step: 0.01}  # Red/orange
+      brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
+
   mario:
     type: base
     name: "Super Mario Bros"
@@ -321,6 +573,21 @@ animations:
       speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
       brightness: {type: "float", value: 1.0, min: 0.5, max: 2.0, step: 0.1}
       crtEffect: {type: "float", value: 0.844, min: 0.0, max: 2.0, step: 0.001}
+
+  protean_clouds:
+    type: base
+    name: "Protean Clouds"
+    emoji: "☁️"
+    left_shader: "protean_clouds.glsl"
+    right_shader: "protean_clouds.glsl"
+    render_scale: 0.1
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      density: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
+      turbulence: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      cloudColor1: {type: "vec3", value: [0.2, 0.4, 0.6], min: 0.0, max: 1.0, step: 0.01}
+      cloudColor2: {type: "vec3", value: [0.8, 0.9, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
 
   absolute_solver:
     type: base
@@ -342,6 +609,21 @@ animations:
       nullOnBoop: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
       boopMode: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}                     # 0 = MISS ME? then [NULL], 1 = one of the two at random
 
+  jax_abstraction:
+    type: base
+    name: "Jax Abstraction"
+    emoji: "🌈"
+    left_shader: "jax_abstraction.glsl"
+    right_shader: "jax_abstraction.glsl"
+    render_scale: 0.25  # Raymarching shader, render at half resolution for better performance
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      tunnelSpeed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      colorSpeed: {type: "float", value: 0.1, min: 0.0, max: 1.0, step: 0.01}
+      glowIntensity: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
+      corridorWidth: {type: "float", value: 2.0, min: 0.5, max: 4.0, step: 0.1}
+      gamma: {type: "float", value: 0.6, min: 0.1, max: 1.5, step: 0.05}
+
   balatro:
     type: base
     name: "Balatro"
@@ -360,6 +642,28 @@ animations:
       color2: {type: "vec3", value: [0.0, 0.42, 0.706], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}    # Blue
       color3: {type: "vec3", value: [0.086, 0.137, 0.145], min: 0.0, max: 1.0, step: 0.01} # Dark
       isRotate: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}  # 0 = static, 1 = rotating
+
+  audio_fft:
+    type: base
+    name: "Audio FFT"
+    emoji: "🎵"
+    left_shader: "audio_fft.glsl"
+    right_shader: "audio_fft.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      gain: {type: "float", value: 1.0, min: 0.1, max: 5.0, step: 0.1}
+
+  audio_lcd:
+    type: base
+    name: "Audio LCD"
+    emoji: "📟"
+    left_shader: "audio_lcd.glsl"
+    right_shader: "audio_lcd.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      gain: {type: "float", value: 1.0, min: 0.1, max: 5.0, step: 0.1}
 
   audio_circle:
     type: base
