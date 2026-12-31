@@ -141,6 +141,8 @@ protosuit-engine/
 ├── assets/                  # Shaders (.glsl), audio, video, apps, executables (.sh)
 ├── scripts/                 # Utility scripts
 ├── tests/                   # Integration tests
+├── tools/
+│   └── shader-maker/        # Make fin animations in your browser (see tools/shader-maker/README.md)
 ├── config.yaml              # Main configuration file
 ├── protosuit_engine.py      # Development launcher (all services in one process)
 └── requirements.txt         # Python dependencies
@@ -188,7 +190,13 @@ sudo systemctl restart protosuit-renderer
 
 ## Creating Custom Shaders
 
-Create GLSL shaders in `assets/shaders/`:
+The easy way is the [shader maker](tools/shader-maker/README.md). You stack shapes in your browser and both fins play it live:
+
+```bash
+python3 tools/shader-maker/server.py --open
+```
+
+Or write one by hand in `assets/shaders/animations/`:
 
 ```glsl
 #version 300 es
