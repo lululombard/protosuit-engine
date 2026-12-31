@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" class="page-colours">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Shader maker, the code editor on its own</title>
+<link rel="icon" href="data:,">
+<style>
+    /* The colours of the tool's own page. Without the class on the html
+       element the editor falls back on the colours it carries itself. */
+    html.page-colours {
+        --sm-bg: #0b0d10;
+        --sm-panel: #13161b;
+        --sm-line: #2a303a;
+        --sm-text: #e7e9ec;
+        --sm-dim: #8d96a3;
+        --sm-accent: #f39c12;
+        --sm-error: #ff4d6d;
+        --sm-warning: #ffd166;
+        --sm-info: #6cb6ff;
+        --sm-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --sm-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; margin: 0; }
+
+    body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px 16px;
+        background: var(--sm-bg, #14161b);
+        color: var(--sm-text, #e7e9ee);
+        font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    h1 { margin: 0; font-size: 18px; }
+    h2 { margin: 0; font-size: 14px; }
+    p { margin: 0; max-width: 100ch; color: var(--sm-dim, #868c9c); }
+    .missing { color: var(--sm-error, #ff5d6c); }
+
+    .bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bar button {
+        padding: 5px 10px;
+        border: 1px solid var(--sm-line, rgba(128, 128, 128, 0.35));
+        border-radius: 6px;
+        background: var(--sm-panel, #1c1f26);
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+    .bar button:hover { border-color: var(--sm-accent, #5aa9ff); }
+    .bar button:focus-visible { outline: 2px solid var(--sm-accent, #5aa9ff); outline-offset: 1px; }
+
+    /* The box the editor sits in. It has the same rules as the one in the
+       tool: a flex item with no height of its own, that cuts what sticks out. */
+    .host {
+        flex: 1;
+        min-height: 160px;
+        min-width: 0;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--sm-line, rgba(128, 128, 128, 0.35));
+        border-radius: 6px;
+    }
+
+    .log {
+        flex: none;
+        height: 150px;
+        margin: 0;
+        padding: 6px 10px;
+        overflow: auto;
+        list-style: none;
+        border: 1px solid var(--sm-line, rgba(128, 128, 128, 0.35));
+        border-radius: 6px;
+        background: var(--sm-panel, #1c1f26);
+        font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    }
+    .log .from-page { color: var(--sm-dim, #868c9c); }
+</style>
+</head>
+<body>
+<h1>The code editor on its own</h1>
+<p id="intro"></p>
+<p class="missing" id="missing" hidden>This page needs the files ../js/core.js and ../js/editor.js, and they did not load.</p>
+<div class="bar" id="bar"></div>
+<div class="host" id="host"></div>
+<h2 id="log-title"></h2>
+<ul class="log" id="log"></ul>
+<noscript><p class="missing">This page needs JavaScript.</p></noscript>
+
+<!-- The sample: 150 lines in the shape the shader maker writes. It is read as plain text. -->
+<script type="text/plain" id="sample">
+#version 300 es
+precision highp float;
+
+// Paper lantern
+// Made with the shader maker, format 1. A block in main() that starts with
+// an "@layer" line is one layer. The named numbers at its top are its sliders.
+
+// ---- inputs from the suit
+uniform float iTime;           // seconds since this animation started
+uniform vec2  iResolution;     // size of the picture in pixels
+uniform float iBoop;           // 0 to 1, eases up while booped and back down after
+uniform sampler2D iChannel0;   // the sound: row 0 is the spectrum, row 1 the waveform
+uniform sampler2D prevFrame;   // the picture of the frame before this one
+
+// ---- suit sliders (their values live in config.yaml)
+uniform vec3  mainColor;
+uniform float driftSpeed;
+uniform float driftSpeedPhase; // driftSpeed added up over time by the engine
+uniform float audioReact;
+
+in vec2 v_fragCoord;
+out vec4 fragColor;
+
+const float TAU = 6.28318530718;
+
+// ---- kit
+#define STEPS 6
+const float AUDIO_TOP_HZ = 6000.0;   // audio_capture.max_freq_hz in config.yaml
+const uint  SEED = 0x9E3779B9u;      // any odd number does
+
+/* Every shape below gives a distance: under 0 is inside the shape, over 0 is
+   outside, and 0 is right on its edge. The other helpers turn it into light. */
+
+// turns a point around the middle, the angle is in radians
+vec2 rot2D(vec2 p, float a) {
+    float c = cos(a), s = sin(a);
+    return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+}
+
+float sdCircle(vec2 p, float radius) {
+    return length(p) - radius;
+}
+
+float sdSquare(vec2 p, float halfSide) {
+    vec2 d = abs(p) - vec2(halfSide);
+    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
+
+// 1 inside the shape, 0 outside, with a soft edge one pixel wide
+float fill(float d, float aa) {
+    return smoothstep(aa, -aa, d);
+}
+
+// makes a line of the given width out of the edge of a shape
+float outline(float d, float thickness) {
+    return abs(d) - 0.5 * thickness;
+}
+
+// light that fades away from the shape
+float glow(float d, float size) {
+    return exp(-max(d, 0.0) / max(size, 1e-4));
+}
+
+// a number from 0 to 1 that looks random and stays the same for the same cell
+float hash21(vec2 cell) {
+    uvec2 q = uvec2(ivec2(cell)) * uvec2(1597334673u, 3812015801u);
+    uint n = (q.x ^ q.y) * SEED;
+    return float(n >> 8) / 16777216.0;
+}
+
+// how loud the sound is between two pitches, 0 to 1
+float loud(float fromHz, float toHz) {
+    float sum = 0.0;
+    for (int i = 0; i < STEPS; i++) {
+        float hz = mix(fromHz, toHz, (float(i) + 0.5) / float(STEPS));
+        sum += texture(iChannel0, vec2(hz / AUDIO_TOP_HZ, 0.25)).r;
+    }
+    return sum / float(STEPS);
+}
+
+void main() {
+    vec2 res = iResolution.xy;
+    vec2 uv = (v_fragCoord - 0.5 * res) / res.y;   // centre = 0, edge of the round screen = 0.5
+    float r = length(uv);
+    float aa = 1.5 / res.y;
+
+    // ---- signals
+    float bass = loud(45.0, 150.0) * audioReact;   // the low sounds
+    float highs = loud(800.0, AUDIO_TOP_HZ) * audioReact;   // the high sounds
+
+    // ---- background
+    vec3 col = vec3(0.01, 0.015, 0.03);
+
+    // ---- sun: circle that swells with the low sounds
+    // @layer circle filled glow colour:mainColor size=bass
+    {
+        const vec2 at = vec2(0.0, 0.06);  // where its centre sits
+        const float size = 0.12;          // radius
+        const float glowSize = 0.05;      // how far the glow reaches
+        const float bright = 1.0;         // brightness
+        const float sizeBass = 0.08;      // how much the low sounds add
+        float d = sdCircle(uv - at, size + sizeBass * bass);
+        col += mainColor * bright * (fill(d, aa) + 0.6 * glow(d, glowSize));
+    }
+
+    // ---- frame: square outline that keeps turning
+    // @layer square outline colour:mainColor turn=spin turnSpeed:driftSpeed
+    {
+        const vec2 at = vec2(0.0, 0.0);   // where its centre sits
+        const float size = 0.3;           // half side
+        const float thickness = 0.02;     // line width
+        const float bright = 0.8;         // brightness
+        const float turn = 0.125;         // angle, 1.0 is a full turn
+        vec2 p = rot2D(uv - at, TAU * (turn + driftSpeedPhase));
+        float d = outline(sdSquare(p, size), thickness);
+        col += mainColor * bright * fill(d, aa);
+    }
+
+    // ---- fireflies: dots on a grid that blink with the high sounds
+    // @layer code
+    {
+        const int cells = 9;              // 3..24 how many dots across the screen
+        const float dotSize = 0.18;       // 0..0.5 radius, as a part of one cell
+        const bool booped = true;         // brighter while booped
+        const vec3 colour = vec3(1.0, 0.82, 0.45);   // colour
+        vec2 grid = uv * float(cells);
+        vec2 cell = floor(grid);
+        float seed = hash21(cell + 64.0);
+        float blink = step(0.985 - 0.4 * highs, fract(seed + 0.37 * iTime));
+        float d = sdCircle(fract(grid) - 0.5, dotSize);
+        float lift = booped ? 1.0 + 2.0 * iBoop : 1.0;
+        if (seed > 0.5 && r < 0.48) {
+            col += colour * lift * blink * fill(d, aa * float(cells));
+        }
+    }
+
+    // ---- afterglow: everything below leaves a trail
+    // @layer trails
+    {
+        const float keep = 0.86;          // how much of the last frame stays
+        const float zoom = 1.01;          // above 1 the trails run outward
+        const float twist = 0.0;          // how much they turn each frame
+        vec3 old = texture(prevFrame, rot2D(uv, TAU * twist) / zoom + 0.5).rgb;
+        col = max(col, old * keep);
+    }
+
+    // ---- finish
+    col *= smoothstep(0.5, 0.49, r);               // round screen edge
+    fragColor = vec4(col, 1.0);
+}
+</script>
+
+<script src="../js/core.js"></script>
+<script src="../js/editor.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    var SM = window.SM, doc = document;
+    function byId(id) { return doc.getElementById(id); }
+
+    if (!SM || !SM.strings || !SM.editor) {
+        byId('missing').hidden = false;
+        return;
+    }
+
+    SM.strings.add('en', {
+        'edpage.intro': 'This page shows the code editor by itself, so that it can be tried by hand. Type in ' +
+            'the box. Tab moves a line to the right and Shift Tab moves it back, Enter keeps the indent, Ctrl ' +
+            'or Cmd with / turns a line into a comment, Ctrl or Cmd with Z asks the page to undo. The list ' +
+            'under the box shows what the editor told the page, the newest line on top.',
+        'edpage.logTitle': 'What the editor told the page',
+        'edpage.logLabel': 'Calls, the newest first',
+        'edpage.marks': 'Set two marks',
+        'edpage.stack': 'Three marks on one line',
+        'edpage.clear': 'Clear the marks',
+        'edpage.lock': 'Make it read only',
+        'edpage.unlock': 'Make it editable again',
+        'edpage.first120': 'Number the first line 120',
+        'edpage.first1': 'Number the first line 1',
+        'edpage.big': 'Load 6000 lines',
+        'edpage.sample': 'Load the sample again',
+        'edpage.outside': 'Change a number from outside',
+        'edpage.reveal': 'Go to line {line}',
+        'edpage.ownColours': 'Use the colours of the editor',
+        'edpage.pageColours': 'Use the colours of the page',
+        'edpage.emptyLog': 'Empty the list',
+        'edpage.markError': 'A made up error. The message of an error is always on show.',
+        'edpage.markWarning': 'A made up warning. Its message shows while the mouse is over the dot, ' +
+            'while the dot has the keyboard focus, or while the caret is on this line.',
+        'edpage.markOne': 'The first of three messages on this line, an error.',
+        'edpage.markTwo': 'The second one, a warning.',
+        'edpage.markThree': 'The third one, a note.',
+        'edpage.change': 'onChange, the text now has {lines} lines and {chars} characters',
+        'edpage.undo': 'onUndo',
+        'edpage.redo': 'onRedo',
+        'edpage.didMarks': 'the page called setMarks with {n} marks',
+        'edpage.didClear': 'the page called setMarks with an empty list',
+        'edpage.didReadOnly': 'the page called setReadOnly({flag})',
+        'edpage.didFirstLine': 'the page called setFirstLine({n})',
+        'edpage.didValue': 'the page called setValue with {lines} lines. No onChange must follow.',
+        'edpage.didKeep': 'the page called setValue with keepScroll, the first "size" is now {value}. ' +
+            'The view and the caret must stay where they are.',
+        'edpage.noNumber': 'the text has no line with "const float size = " to change',
+        'edpage.didReveal': 'the page called focus() and reveal({line})'
+    });
+    var t = SM.t;
+
+    // the text between the script tags, without the line break after the
+    // opening tag and the one before the closing tag
+    var sample = byId('sample').textContent.replace(/^\n/, '').replace(/\n$/, '');
+
+    function lineCount(text) { return text.split('\n').length; }
+
+    // 6000 lines of GLSL, with one very long line and one line that starts with a tab
+    function bigText() {
+        var out = [
+            '#version 300 es',
+            'precision highp float;',
+            '',
+            '// 6000 lines made by the test page, to see that the editor stays quick',
+            'uniform float iTime;',
+            'uniform vec2  iResolution;',
+            'in vec2 v_fragCoord;',
+            'out vec4 fragColor;',
+            '',
+            'const float TAU = 6.28318530718;',
+            '',
+            '// one very long line, to try the sideways scroll',
+            'const float LONG = ' + new Array(61).join('0.001 + ') + '0.001;',
+            '\tconst float TABBED = 1.0;   // this line starts with a tab, it must look 4 spaces wide',
+            ''
+        ];
+        var n = 0;
+        while (out.length + 9 <= 5996) {
+            n++;
+            out.push(
+                '// ---- part ' + n,
+                'float wave' + n + '(vec2 p) {',
+                '    const float size = 0.12;          // radius',
+                '    float d = length(p) - size;',
+                '    /* a comment that runs',
+                '       over two lines */',
+                '    return smoothstep(0.01, -0.01, d) * sin(TAU * (0.37 * iTime + ' + n + '.0));',
+                '}',
+                ''
+            );
+        }
+        while (out.length < 5996) { out.push('// filler line ' + (out.length + 1)); }
+        out.push(
+            'void main() {',
+            '    vec2 uv = (v_fragCoord - 0.5 * iResolution.xy) / iResolution.y;',
+            '    fragColor = vec4(vec3(wave1(uv)), 1.0);',
+            '}'
+        );
+        return out.join('\n');
+    }
+
+    // ---- the list of calls, the newest on top
+    var logBox = byId('log'), calls = 0;
+    logBox.setAttribute('aria-label', t('edpage.logLabel'));
+
+    function log(text, fromPage) {
+        var line = doc.createElement('li');
+        if (fromPage) { line.className = 'from-page'; }
+        line.textContent = (++calls) + '. ' + text;
+        logBox.insertBefore(line, logBox.firstChild);
+        while (logBox.childNodes.length > 200) { logBox.removeChild(logBox.lastChild); }
+    }
+
+    // ---- the editor
+    var ed = SM.editor.create(byId('host'), { firstLine: 1 });
+    ed.setValue(sample);
+    ed.onChange(function (text) {
+        log(t('edpage.change', { lines: lineCount(text), chars: text.length }));
+    });
+    ed.onUndo(function () { log(t('edpage.undo')); });
+    ed.onRedo(function () { log(t('edpage.redo')); });
+
+    // ---- the buttons
+    var bar = byId('bar');
+
+    function button(label, onClick) {
+        var b = doc.createElement('button');
+        b.setAttribute('type', 'button');
+        b.textContent = label;
+        b.addEventListener('click', function () { onClick(b); });
+        bar.appendChild(b);
+        return b;
+    }
+
+    function load(text) {
+        ed.setValue(text);
+        log(t('edpage.didValue', { lines: lineCount(text) }), true);
+    }
+
+    // the number after the first "const float size = " goes up a little, the way a slider would move it
+    function nextNumber(old) {
+        var v = Math.round((parseFloat(old) + 0.005) * 1000) / 1000;
+        if (!(v >= 0.05 && v <= 0.3)) { v = 0.05; }
+        var s = String(v);
+        return s.indexOf('.') < 0 ? s + '.0' : s;
+    }
+
+    var readOnly = false, firstLine = 1, pageColours = true, revealLine = 140;
+
+    button(t('edpage.marks'), function () {
+        ed.setMarks([
+            { line: 102, level: 'error', message: t('edpage.markError') },
+            { line: 123, level: 'warning', message: t('edpage.markWarning') }
+        ]);
+        log(t('edpage.didMarks', { n: 2 }), true);
+    });
+
+    button(t('edpage.stack'), function () {
+        ed.setMarks([
+            { line: 114, level: 'error', message: t('edpage.markOne') },
+            { line: 114, level: 'warning', message: t('edpage.markTwo') },
+            { line: 114, level: 'info', message: t('edpage.markThree') }
+        ]);
+        log(t('edpage.didMarks', { n: 3 }), true);
+    });
+
+    button(t('edpage.clear'), function () {
+        ed.setMarks([]);
+        log(t('edpage.didClear'), true);
+    });
+
+    button(t('edpage.lock'), function (b) {
+        readOnly = !readOnly;
+        ed.setReadOnly(readOnly);
+        b.textContent = t(readOnly ? 'edpage.unlock' : 'edpage.lock');
+        log(t('edpage.didReadOnly', { flag: String(readOnly) }), true);
+    });
+
+    button(t('edpage.first120'), function (b) {
+        firstLine = firstLine === 1 ? 120 : 1;
+        ed.setFirstLine(firstLine);
+        b.textContent = t(firstLine === 1 ? 'edpage.first120' : 'edpage.first1');
+        log(t('edpage.didFirstLine', { n: firstLine }), true);
+    });
+
+    button(t('edpage.big'), function () { load(bigText()); });
+
+    button(t('edpage.sample'), function () { load(sample); });
+
+    button(t('edpage.outside'), function () {
+        var text = ed.getValue(), found = /(const float size = )(-?\d+\.\d*)/.exec(text);
+        if (!found) {
+            log(t('edpage.noNumber'), true);
+            return;
+        }
+        var value = nextNumber(found[2]), at = found.index + found[1].length;
+        ed.setValue(text.slice(0, at) + value + text.slice(at + found[2].length), { keepScroll: true });
+        log(t('edpage.didKeep', { value: value }), true);
+    });
+
+    button(t('edpage.reveal', { line: revealLine }), function () {
+        ed.focus();
+        ed.reveal(revealLine);
+        log(t('edpage.didReveal', { line: revealLine }), true);
+    });
+
+    button(t('edpage.ownColours'), function (b) {
+        pageColours = !pageColours;
+        if (pageColours) {
+            doc.documentElement.classList.add('page-colours');
+        } else {
+            doc.documentElement.classList.remove('page-colours');
+        }
+        b.textContent = t(pageColours ? 'edpage.ownColours' : 'edpage.pageColours');
+    });
+
+    button(t('edpage.emptyLog'), function () {
+        logBox.textContent = '';
+        calls = 0;
+    });
+
+    byId('intro').textContent = t('edpage.intro');
+    byId('log-title').textContent = t('edpage.logTitle');
+})();
+</script>
+</body>
+</html>

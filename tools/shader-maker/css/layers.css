@@ -1,0 +1,133 @@
+/* Shader maker, the left column: the rows of layers, the background colour,
+   and the tiles of the "add a layer" dialog. */
+
+/* the head and the background row stay put, the layers between them scroll */
+.sm-layers { display: flex; flex-direction: column; height: 100%; border-bottom: 0; }
+.sm-layers > .sm-section-head { flex: none; min-height: 42px; padding-bottom: 8px; }
+.sm-layers > .sm-section-body { flex: 1; min-height: 0; padding: 0 0 8px; gap: 0; }
+.sm-layers [hidden] { display: none; }
+
+/* ---- the list */
+.sm-layers-list {
+    position: relative; flex: 0 1 auto; min-height: 50px;
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 2px 6px; overflow-y: auto; overflow-anchor: none; scroll-padding: 4px;
+    outline: none;
+}
+
+.sm-layer {
+    position: relative; isolation: isolate; flex: none;
+    display: flex; align-items: center; gap: 2px;
+    min-height: 44px; padding: 0 4px 0 5px;
+    border-radius: 6px; cursor: pointer;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+/* the tint of a row sits behind its text */
+.sm-layer::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    border-radius: inherit; background: var(--sm-text); opacity: 0;
+}
+.sm-layer:hover::before { opacity: 0.05; }
+.sm-layer-on { box-shadow: inset 3px 0 0 var(--sm-accent); }
+.sm-layer-on::before, .sm-layer-on:hover::before { background: var(--sm-accent); opacity: 0.17; }
+.sm-layers-list:focus-visible .sm-layer-on { outline: 2px solid var(--sm-accent); outline-offset: -2px; }
+
+/* the body is what a finger drags, so the page must not scroll with it */
+.sm-layer-body {
+    flex: 1; min-width: 0; align-self: stretch;
+    display: flex; align-items: center; gap: 8px;
+    touch-action: none;
+}
+.sm-layer-icon { flex: none; display: flex; color: var(--sm-dim); }
+.sm-layer-icon .sm-icon { width: 20px; height: 20px; stroke-width: 1.7; }
+/* the icons of the kinds are shapes to fill, the shared ones are lines */
+.sm-layer-kind { fill: currentColor; stroke: none; }
+.sm-layer-on .sm-layer-icon { color: var(--sm-accent); }
+.sm-layer-text { flex: 1; min-width: 0; }
+.sm-layer-name, .sm-layer-note { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-layer-name { line-height: 19px; }
+.sm-layer-on .sm-layer-name { font-weight: 600; }
+.sm-layer-note { min-width: 0; color: var(--sm-dim); font-size: 12px; line-height: 16px; }
+.sm-layer-under { display: flex; align-items: center; gap: 5px; }
+.sm-layer-tag {
+    flex: none; padding: 0 4px;
+    border: 1px solid var(--sm-line); border-radius: 4px;
+    color: var(--sm-info); font-size: 10.5px; line-height: 14px; white-space: nowrap;
+}
+
+.sm-layer .sm-btn { color: var(--sm-dim); }
+.sm-layer:hover .sm-btn, .sm-layer-on .sm-btn { color: var(--sm-text); }
+.sm-layer-more .sm-icon { stroke-width: 3.2; }
+.sm-layer-off .sm-layer-body { opacity: 0.45; }
+
+/* the margins keep the text where it was, so nothing jumps when the box opens */
+.sm-layer-rename {
+    display: block; width: calc(100% + 6px); height: 23px; margin: -2px 0 -2px -6px; padding: 0 5px;
+    -webkit-user-select: text; user-select: text;
+}
+
+/* ---- dragging a row */
+.sm-layer-dragging { opacity: 0.5; cursor: grabbing; }
+.sm-layers-drop {
+    position: absolute; left: 6px; right: 6px; height: 2px; margin-top: -1px;
+    background: var(--sm-accent); border-radius: 1px; pointer-events: none;
+}
+.sm-layers-drop::before {
+    content: ""; position: absolute; left: -3px; top: -2px; width: 6px; height: 6px;
+    background: var(--sm-accent); border-radius: 50%;
+}
+
+/* ---- the background row, its icon lines up with the ones above */
+.sm-layer-ground {
+    flex: none; display: flex; align-items: center; gap: 8px;
+    min-height: 46px; margin: 4px 6px 0; padding: 0 6px 0 31px;
+    border-top: 1px solid var(--sm-line); cursor: pointer;
+}
+.sm-layers-order { flex: none; padding: 6px 12px 0; }
+
+/* ---- when there are no rows, or something to say about the file */
+.sm-layers-say {
+    flex: 0 1 auto; min-height: 0; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 8px; padding: 2px 10px 6px;
+}
+.sm-layers-say > .sm-hint { padding: 0 2px; }
+.sm-layers-card {
+    display: flex; flex-direction: column; gap: 10px; padding: 10px;
+    background: var(--sm-panel2); border: 1px solid var(--sm-line); border-radius: var(--sm-radius);
+    font-size: 13px; overflow-wrap: anywhere;
+}
+.sm-layers-card-warn { border-left: 3px solid var(--sm-warning); }
+.sm-layers-card h3 { font-size: 13.5px; font-weight: 650; }
+.sm-layers-card ul { margin: 0; padding-left: 16px; }
+.sm-layers-card li + li { margin-top: 4px; }
+.sm-layers-card .sm-btn { height: auto; min-height: 28px; padding: 4px 8px; white-space: normal; }
+
+/* ---- the "add a layer" dialog */
+.sm-layer-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; margin-top: 12px; }
+/* tiles next to each other are equally tall, also across two groups */
+.sm-layer-group { min-width: 0; display: flex; flex-direction: column; }
+.sm-layer-group-shape, .sm-layer-group-pattern { grid-column: 1 / -1; }
+.sm-layer-group-title { margin-bottom: 6px; font-size: 13px; font-weight: 650; }
+.sm-layer-tiles { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.sm-layer-tile {
+    display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px;
+    background: var(--sm-panel2); border: 1px solid var(--sm-line); border-radius: var(--sm-radius);
+    text-align: left; cursor: pointer;
+    transition: border-color 0.12s;
+}
+.sm-layer-tile:hover { border-color: var(--sm-accent); }
+.sm-layer-tile:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 1px; }
+.sm-layer-tile-icon { width: 34px; height: 34px; color: var(--sm-accent); }
+.sm-layer-tile-text { flex: 1; min-width: 0; }
+.sm-layer-tile-label, .sm-layer-tile-hint { display: block; }
+.sm-layer-tile-label { font-weight: 600; }
+.sm-layer-tile-hint { color: var(--sm-dim); font-size: 12px; line-height: 1.35; }
+
+@media (max-width: 740px) {
+    /* the page is one long column here and scrolls as a whole */
+    .sm-layers { height: auto; }
+    .sm-layers-list, .sm-layers-say { overflow: visible; }
+}
+@media (max-width: 560px) {
+    .sm-layer-groups { grid-template-columns: minmax(0, 1fr); }
+}

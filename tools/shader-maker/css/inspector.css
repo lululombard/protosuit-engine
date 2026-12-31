@@ -1,0 +1,140 @@
+/* Shader maker, the right column: what can be tuned on the layer, the suit
+   sliders, and the animation itself. */
+
+/* the head of a section stays in sight while its rows scroll under it */
+.sm-pane-inspector { scroll-padding: 48px 0 12px; }
+.sm-insp .sm-section-head { position: sticky; top: 0; z-index: 2; min-height: 40px; background: var(--sm-panel); }
+
+.sm-insp-nothing { padding: 12px; }
+.sm-insp-list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* only matters when the column is as wide as the page */
+.sm-insp-list, .sm-insp .sm-section-body > .sm-hint { max-width: 640px; }
+
+/* ---- the head of the layer: the same icon and name as in the list on the left. The
+   icons of the layers are shapes to fill, the shared ones are lines. */
+.sm-insp-icon { flex: none; display: flex; color: var(--sm-accent); }
+.sm-insp-icon:empty { display: none; }
+.sm-insp-icon .sm-icon { width: 20px; height: 20px; fill: currentColor; stroke: none; }
+.sm-insp-named .sm-section-title {
+    font-size: 15px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--sm-text);
+}
+.sm-insp-kind {
+    flex: none; max-width: 55%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--sm-dim); font-size: 12.5px;
+}
+
+/* ---- names wrap here, half a name helps nobody */
+.sm-insp .sm-row-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+
+/* ---- a slider takes two lines: name, buttons and number, then the slider over the
+   whole width. On one line there would be nothing left to aim at. */
+.sm-insp .sm-row-slider {
+    display: grid; align-items: center; gap: 0 8px;
+    grid-template:
+        "label tools num" minmax(26px, auto)
+        "range range range" 18px / minmax(0, 1fr) auto 58px;
+}
+.sm-insp .sm-row-slider > .sm-row-label { grid-area: label; }
+.sm-insp .sm-row-slider > .sm-insp-tools { grid-area: tools; }
+.sm-insp .sm-row-slider > .sm-num { grid-area: num; width: 100%; height: 24px; padding: 0 5px; }
+.sm-insp .sm-row-slider > .sm-range { grid-area: range; width: 100%; height: 18px; }
+
+/* ---- a colour fits on one, with its swatch under the numbers of the sliders */
+.sm-insp .sm-row-colour > .sm-row-label { flex: 1 1 auto; }
+.sm-insp .sm-row-colour > .sm-insp-tools { order: 1; }
+.sm-insp .sm-row-colour > .sm-colour-hex { order: 2; flex: none; }
+.sm-insp .sm-row-colour > .sm-colour { order: 3; width: 58px; height: 24px; }
+
+/* ---- a name with its values in the rows under it */
+.sm-insp-head > .sm-row-label { flex: 0 1 auto; }
+.sm-insp-head > .sm-hint { flex: 1 1 0; min-width: 0; line-height: 1.25; }
+.sm-insp-head > .sm-insp-tools { margin-left: auto; }
+
+.sm-insp-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+.sm-insp-pair > .sm-row-slider { column-gap: 4px; }
+.sm-insp-pair .sm-row-label { color: var(--sm-dim); font-size: 12.5px; }
+
+/* ---- what belongs to the row above it, along a line that has no gaps */
+.sm-insp-deep, .sm-insp-deeper {
+    margin: -8px 0 0 5px; padding: 8px 0 0 12px;
+    border-left: 2px solid var(--sm-line);
+}
+.sm-insp-deeper { margin-left: 21px; }
+.sm-insp-head + .sm-insp-pair { margin-top: -8px; padding-top: 0; }
+
+/* ---- the small buttons of a row */
+.sm-insp-tools { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.sm-insp-tools .sm-btn { height: 22px; padding: 0 5px; gap: 3px; color: var(--sm-dim); }
+.sm-insp-tools .sm-btn-icon { width: 22px; padding: 0; }
+.sm-insp-tools .sm-btn:hover, .sm-insp-tools .sm-btn:focus-visible { color: var(--sm-text); }
+.sm-insp-tools .sm-icon { width: 14px; height: 14px; }
+.sm-insp-tools [data-part="options"] .sm-icon { width: 16px; height: 16px; stroke-width: 3.2; }
+.sm-insp-tools [aria-expanded="true"] { background: var(--sm-panel2); border-color: var(--sm-line); color: var(--sm-text); }
+
+/* the suit slider a number is linked to. Next to another button it is cut sooner, so
+   that the name in front of it keeps its room. */
+.sm-insp-tools .sm-insp-chip { max-width: 84px; color: var(--sm-live); }
+.sm-insp-tools .sm-insp-chip:first-child { max-width: 128px; }
+.sm-insp-chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.sm-insp-tag {
+    flex: none; padding: 0 5px;
+    border: 1px solid var(--sm-line); border-radius: 4px;
+    color: var(--sm-dim); font-size: 11px; line-height: 16px; white-space: nowrap; cursor: help;
+}
+
+/* ---- one of a few, side by side. The radio buttons lie over the words, unseen. */
+.sm-insp-choice-title { margin-bottom: 4px; font-size: 13px; }
+.sm-insp-choice-bar {
+    display: flex; gap: 2px; padding: 2px;
+    background: var(--sm-bg); border: 1px solid var(--sm-line); border-radius: 7px;
+}
+.sm-insp-choice-bar > label { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.sm-insp-choice-bar input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sm-insp-choice-bar span {
+    flex: 1; min-width: 0; min-height: 24px; padding: 2px 6px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px; color: var(--sm-dim);
+    font-size: 12.5px; line-height: 1.2; text-align: center;
+}
+.sm-insp-choice-bar label:hover span { color: var(--sm-text); }
+.sm-insp-choice-bar input:checked + span { background: var(--sm-panel2); box-shadow: inset 0 0 0 1px var(--sm-accent); color: var(--sm-accent); }
+.sm-insp-choice-bar input:focus-visible + span { outline: 2px solid var(--sm-accent); outline-offset: 1px; }
+
+.sm-insp-toggles { display: flex; flex-wrap: wrap; gap: 0 16px; }
+
+/* ---- sentences */
+.sm-insp-note { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.sm-insp-note-box {
+    padding: 9px 10px;
+    background: var(--sm-panel2); border: 1px solid var(--sm-line); border-left: 3px solid var(--sm-info); border-radius: 6px;
+    font-size: 13px;
+}
+.sm-insp-line { height: 1px; margin: 2px 0; background: var(--sm-line); }
+.sm-insp-title { margin-top: 4px; font-size: 13px; font-weight: 650; }
+
+/* ---- the options of a suit slider, unfolded under it */
+.sm-insp-panel {
+    display: flex; flex-direction: column; gap: 10px; padding: 10px;
+    background: var(--sm-panel2); border: 1px solid var(--sm-line); border-radius: var(--sm-radius);
+}
+.sm-insp-ends { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sm-insp-ends > label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; }
+.sm-insp-ends .sm-num { width: 100%; }
+
+/* ---- the fields of the animation */
+.sm-insp .sm-row-text > .sm-row-label, .sm-insp .sm-row-select > .sm-row-label { flex: 0 0 64px; }
+.sm-insp-field { display: flex; flex-direction: column; gap: 3px; }
+.sm-insp-field > p { padding-left: 72px; }
+.sm-insp-short > .sm-text { flex: 0 0 84px; }
+.sm-insp-fixed { min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.sm-insp-problem { color: var(--sm-error); font-size: 12.5px; }
+
+/* a display rule would win over the hidden attribute, so this one comes last */
+.sm-insp [hidden] { display: none; }
+
+/* one column: the fins are what stays in sight there */
+@media (max-width: 740px) {
+    .sm-insp .sm-section-head { position: static; }
+}

@@ -1,0 +1,120 @@
+# Fixture config for the shader maker tests.
+# Everything in here is made up. It only has the shapes a real config.yaml has.
+
+default_animation: hex_beacon
+
+display:
+  width: 720
+  height: 720
+  mirror_mode: auto          # auto, on or off
+                             # this note goes on for a second line
+  fins: [left, right]
+  rotation: {left: 90, right: -90}
+
+mqtt:
+  host: "localhost"
+  port: 1883
+  keepalive: 60
+  retain: yes
+  client_id: shader-maker-fixture
+  topics: [
+    "suit/status",           # a list over several lines
+    "suit/command",
+    suit/uniforms
+  ]
+
+# ======================== Animations ========================
+animations:
+  # Each animation has a name, an emoji and one shader for each fin.
+  # Suit sliders live under "uniforms".
+
+  hex_beacon:
+    type: base
+    name: "Hex - Beacon"
+    emoji: "🔆"
+    left_shader: "hex_beacon.glsl"
+    right_shader: "hex_beacon.glsl"
+    render_scale: 0.75  # the hexes are heavy
+    resources:
+      iChannel0: {type: audio}
+      uLogo: {type: image, file: "logo.png"}
+    uniforms:
+      mainColor: {type: "vec3", value: [0.0, 0.35, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      glow: {type: "float", value: 0.6, min: 0.0, max: 2.0, step: 0.05}   # how bright the edges are
+      rings: {type: "int", value: 3, min: 1, max: 8, step: 1}
+      spinSpeed:
+        left: {type: "float", value: 0.05, min: -0.5, max: 0.5, step: 0.01}
+        right: {type: "float", value: -0.05, min: -0.5, max: 0.5, step: 0.01}
+
+  # a comment between two entries
+  tide_pool:
+    name: Tide pool
+    emoji: '🌊'
+    left_shader: tide_pool.glsl
+    right_shader: "tide_pool_mirror.glsl"
+    uniforms:
+      waterColor:
+        type: vec3
+        value: [0.05, 0.4, 0.55]
+        min: 0.0
+        max: 1.0
+        step: 0.01
+      waveHeight: {type: "float", value: 0.30,step: 0.01,rainbow: true}     # odd spacing on purpose
+      drift:    {type: "float", value: 1.5, min: 0.0, max: 4.0, step: 0.1}
+  ember_trail:
+    type: overlay
+    name: "Braises d'été"
+    emoji: "❄️"
+    render_scale: 0.5
+    left_shader: "ember_trail.glsl"
+    right_shader: "ember_trail.glsl"
+    transition_shader: "soft_wipe"
+    resources:
+      iChannel0: {type: audio}
+      # uMask: {type: image, file: "mask.png"}
+      uClip: {type: video, file: "embers.mp4"}
+    uniforms:
+      tint: {type: "vec4", value: [1.0, 0.45, 0.1, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColor: true ,rainbow: true}
+      origin: {type: "vec2", value: [0.5, -0.25], min: -1.0, max: 1.0, step: 0.05}
+      sway:
+        left: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1, rainbow: true}
+        right: {type: "float", value: 2.0, min: 0.0, max: 3.0, step: 0.1}
+      palette: {type: "vec3", value: [0.9,
+                                      0.2, 0.05], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+
+# ---- experiments, keep these at the end ----
+  static_noise:
+    type: base
+    name: "Static"
+    emoji: "📺"
+    left_shader: "static_noise.glsl"
+    right_shader: "static_noise.glsl"
+    notes: "a setting the tool does not know"   # it has to survive every edit
+    future:
+      level: 3
+      tags: [a, b]
+
+  plain_card:
+    type: base
+    name: "Plain card"
+    emoji: "🃏"
+    left_shader: "plain_card.glsl"
+    right_shader: "plain_card.glsl"
+    uniforms:
+      amount: {type: "float", value: 1.0}
+
+# ======================== Audio ========================
+audio_capture:
+  enabled: on
+  device: "default"
+  gain: 2.5
+  max_freq_hz: 6000.0
+  band_edges_hz: [150.0, 800.0]
+
+transitions:
+  default: "crossfade"
+  duration: 1.25
+  between: {from: hex_beacon, to: tide_pool, shader: soft_wipe}
+  speeds:
+    1: 10
+    2: 20

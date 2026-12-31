@@ -1,0 +1,128 @@
+/* Shader maker, the dialogs: welcome, new, open, save, download, help.
+   Every one of them carries .sm-lib on its panel. */
+
+.sm-lib-stack { display: flex; flex-direction: column; gap: 12px; }
+.sm-lib-slot:empty { display: none; }
+.sm-lib-slot { display: flex; flex-direction: column; gap: 8px; }
+.sm-lib-lead { font-size: 15px; }
+.sm-lib-title { font-size: 14px; font-weight: 650; }
+.sm-lib-line { display: flex; flex-wrap: wrap; gap: 8px; }
+.sm-lib-left { margin-right: auto; }
+.sm-lib-wrap { overflow-wrap: anywhere; }
+
+.sm-lib-bullets { margin: 0; padding-left: 18px; }
+.sm-lib-bullets li + li { margin-top: 4px; }
+
+/* ---- ready made animations, and the work from last time */
+.sm-lib-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.sm-lib-tile, .sm-lib-resume {
+    color: var(--sm-text); text-align: left; cursor: pointer;
+    background: var(--sm-panel2); border: 1px solid var(--sm-line); border-radius: var(--sm-radius);
+    transition: border-color 0.12s;
+}
+.sm-lib-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px 12px; }
+.sm-lib-tile:hover, .sm-lib-resume:hover { border-color: var(--sm-accent); }
+.sm-lib-tile:focus-visible, .sm-lib-resume:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 1px; }
+.sm-lib-tile-name { font-weight: 600; overflow-wrap: anywhere; }
+
+/* a small round picture of an animation. The emoji is there until it is drawn. */
+.sm-lib-shot {
+    flex: none; display: grid; place-items: center; overflow: hidden;
+    width: 96px; height: 96px; margin: 2px auto 8px;
+    border-radius: 50%; border: 1px solid var(--sm-line); background: #000;
+    font-size: 30px; line-height: 1;
+}
+.sm-lib-shot canvas { display: block; width: 100%; height: 100%; }
+.sm-lib-shot-small { width: 42px; height: 42px; margin: 0; }
+.sm-lib-big { font-size: 28px; line-height: 1.3; }
+
+.sm-lib-resume { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 14px; border-color: var(--sm-accent); }
+.sm-lib-resume-text { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.sm-lib-resume .sm-icon { width: 20px; height: 20px; color: var(--sm-accent); }
+
+/* ---- open: the list */
+.sm-lib-browse { display: flex; flex-direction: column; gap: 8px; }
+.sm-lib-search { flex: none; width: 100%; height: 32px; padding: 0 10px; }
+.sm-lib-list {
+    max-height: min(44vh, 420px); overflow-y: auto; padding: 4px;
+    background: var(--sm-bg); border: 1px solid var(--sm-line); border-radius: var(--sm-radius);
+}
+.sm-lib-item { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 4px 8px; border-radius: 5px; cursor: pointer; }
+.sm-lib-item:hover { background: var(--sm-panel2); }
+.sm-lib-item-on { background: var(--sm-panel2); box-shadow: inset 3px 0 0 var(--sm-accent); }
+.sm-lib-item-emoji { flex: none; width: 24px; font-size: 17px; line-height: 1; text-align: center; }
+.sm-lib-item-name, .sm-lib-item-id { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-lib-item-name { flex: 0 1 auto; }
+.sm-lib-item-id { flex: 1 1 0; font-family: var(--sm-mono); font-size: 12px; color: var(--sm-dim); }
+.sm-lib-tag {
+    flex: none; padding: 0 7px;
+    border: 1px solid var(--sm-line); border-radius: 9px;
+    font-size: 11.5px; line-height: 17px; color: var(--sm-dim);
+}
+
+/* ---- open: files from this computer. A line above it only when the list is there. */
+.sm-lib-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.sm-lib-browse:not([hidden]) + .sm-lib-pick { padding-top: 12px; border-top: 1px solid var(--sm-line); }
+
+/* ---- name, emoji and id */
+.sm-lib-fields { display: flex; flex-direction: column; gap: 6px; max-width: 520px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sm-lib-fields .sm-row-label { flex-basis: 58px; }
+.sm-lib-fields .sm-text { height: 30px; }
+.sm-lib-emoji-row .sm-text { flex: 0 0 84px; }
+.sm-lib-fields .sm-hint { padding-left: 66px; }
+.sm-lib-fields[disabled] { opacity: 0.6; }
+
+/* ---- save and download: which files, and what changes in them */
+.sm-lib-path { font-family: var(--sm-mono); font-size: 12.5px; overflow-wrap: anywhere; }
+.sm-lib-file { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sm-lib-file .sm-icon { color: var(--sm-dim); }
+.sm-lib-file .sm-lib-path { min-width: 0; }
+
+.sm-lib-mono {
+    margin: 0; padding: 8px 10px; max-height: min(28vh, 260px); overflow: auto;
+    background: var(--sm-bg); border: 1px solid var(--sm-line); border-radius: 6px;
+    font: 12px/1.55 var(--sm-mono); white-space: pre;
+}
+/* the download dialog is the tallest one, this way it still fits a small laptop */
+.sm-lib-entry { max-height: min(17vh, 220px); }
+.sm-lib-mono:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 1px; }
+.sm-lib-mono span { display: block; }
+.sm-lib-add { color: var(--sm-live); }
+.sm-lib-gone { color: var(--sm-error); }
+
+.sm-lib-rows { border: 1px solid var(--sm-line); border-radius: var(--sm-radius); }
+.sm-lib-get { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; }
+.sm-lib-get + .sm-lib-get { border-top: 1px solid var(--sm-line); }
+.sm-lib-get-text { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; }
+
+/* ---- framed messages */
+.sm-lib-box {
+    display: flex; flex-direction: column; gap: 6px; padding: 9px 12px;
+    background: var(--sm-panel2); border: 1px solid var(--sm-line); border-left-width: 3px; border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+.sm-lib-box:focus { outline: none; }
+.sm-lib-box-error { border-color: var(--sm-error); }
+.sm-lib-box-error > strong { color: var(--sm-error); }
+.sm-lib-box-warning { border-left-color: var(--sm-warning); }
+.sm-lib-box-info { border-left-color: var(--sm-info); }
+.sm-lib-box-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- help, in two columns when there is room */
+.sm-lib-help { columns: 330px 2; column-gap: 32px; }
+.sm-lib-part { break-inside: avoid; margin-bottom: 16px; display: flex; flex-direction: column; gap: 5px; }
+.sm-lib-keys { list-style: none; margin: 0; padding: 0; }
+.sm-lib-keys li + li { margin-top: 5px; }
+.sm-lib-key {
+    display: inline-block; padding: 0 7px; margin-right: 3px;
+    background: var(--sm-panel2); border: 1px solid var(--sm-line); border-bottom-width: 2px; border-radius: 5px;
+    font-family: var(--sm-mono); font-size: 12px; line-height: 19px;
+}
+.sm-lib-example {
+    display: block; padding: 6px 9px;
+    background: var(--sm-bg); border: 1px solid var(--sm-line); border-radius: 5px;
+    font: 12px/1.5 var(--sm-mono); overflow-wrap: anywhere;
+}
+
+/* a display rule would win over the hidden attribute, so this one comes last */
+.sm-lib [hidden] { display: none; }

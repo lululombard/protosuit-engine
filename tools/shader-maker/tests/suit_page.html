@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Suit page</title>
+</head>
+<body>
+<!--
+    A bare page to try the pretend suit (js/suit-state.js and js/suit-gl.js) by hand.
+    Open it in a browser, straight from the disk is fine. Nothing here is styled.
+    The two fins are the left one, then the right one.
+-->
+<p id="intro"></p>
+<canvas id="fins" style="width: 744px; height: 360px; background: #000;"></canvas>
+<p>
+    <button id="compile" type="button"></button>
+    <button id="boop" type="button"></button>
+    <button id="pause" type="button"></button>
+    <button id="restart" type="button"></button>
+</p>
+<p>
+    <label><input id="sound" type="checkbox" checked> <span id="soundLabel"></span></label><br>
+    <label><input id="mirror" type="checkbox" checked> <span id="mirrorLabel"></span></label><br>
+    <label><span id="speedLabel"></span> <input id="speed" type="range" min="0" max="3" step="0.05" value="1"></label><br>
+    <label><span id="capLabel"></span>
+        <select id="cap">
+            <option value="0" selected></option>
+            <option value="60">60</option>
+            <option value="30">30</option>
+            <option value="20">20</option>
+        </select>
+    </label>
+</p>
+<textarea id="code" rows="48" cols="110" spellcheck="false">
+#version 300 es
+precision highp float;
+
+// What the suit sends to every shader.
+uniform float iTime;        // seconds since the animation started
+uniform vec2 iResolution;   // size of the picture in pixels
+uniform float iBoop;        // 0 to 1, eases up while the nose is booped
+
+// What this page adds, the way a config.yaml entry would.
+uniform float speedPhase;   // the suit slider "speed", added up over time
+uniform vec3 tint;          // a suit slider that is a colour
+uniform sampler2D sound;    // row 0 is the spectrum, row 1 the waveform
+
+in vec2 v_fragCoord;
+out vec4 fragColor;
+
+void main() {
+    vec2 uv = v_fragCoord / iResolution;        // 0 to 1, y up
+    vec2 p = uv * 2.0 - 1.0;                    // -1 to 1
+    float r = length(p);
+
+    // iTime: a dot in the middle that breathes
+    float heart = (1.0 - smoothstep(0.12, 0.16, r)) * (0.55 + 0.45 * sin(iTime * 3.0));
+
+    // speedPhase: six spokes on a ring, one sixth of a turn per unit
+    float spokes = 0.5 + 0.5 * cos(atan(p.y, p.x) * 6.0 - speedPhase * 6.2831853);
+    float ring = (1.0 - smoothstep(0.0, 0.07, abs(r - 0.55))) * spokes;
+
+    // the spectrum: bars that grow from the bottom
+    float level = texture(sound, vec2(uv.x, 0.25)).r;
+    float bars = step(uv.y, level * 0.45) * step(0.3, fract(uv.x * 48.0));
+
+    // the waveform: a line near the top
+    float wave = texture(sound, vec2(uv.x, 0.75)).r;
+    float line = 1.0 - smoothstep(0.0, 0.012, abs(uv.y - 0.8 - (wave - 0.5) * 0.25));
+
+    vec3 colour = vec3(0.02, 0.03, 0.06);
+    colour += tint * ring;
+    colour += vec3(0.2, 0.9, 0.5) * bars;
+    colour += vec3(0.4, 0.7, 1.0) * line;
+    colour += vec3(heart);
+
+    // iBoop: everything turns pink and the edge lights up
+    colour = mix(colour, vec3(1.0, 0.35, 0.6), iBoop * 0.5);
+    colour += vec3(1.0, 0.6, 0.8) * iBoop * smoothstep(0.8, 1.0, r);
+
+    fragColor = vec4(colour, 1.0);
+}
+</textarea>
+<pre id="errors"></pre>
+<pre id="frame"></pre>
+<pre id="log"></pre>
+
+<script src="../js/core.js"></script>
+<script src="../js/suit-state.js"></script>
+<script src="../js/suit-gl.js"></script>
+<script>
+(function () {
+    'use strict';
+
+    var SM = window.SM;
+
+    SM.strings.add('en', {
+        'suitPage.intro': 'The pretend suit on its own: the left fin, then the right fin. ' +
+            'Change the code and press Compile. Hold Boop to boop.',
+        'suitPage.compile': 'Compile',
+        'suitPage.boop': 'Boop (hold)',
+        'suitPage.pause': 'Pause',
+        'suitPage.resume': 'Go on',
+        'suitPage.restart': 'Start over',
+        'suitPage.sound': 'pretend sound',
+        'suitPage.mirror': 'mirror mode',
+        'suitPage.speed': 'speed',
+        'suitPage.cap': 'frames per second',
+        'suitPage.capNone': 'as fast as the screen',
+        'suitPage.ok': 'Compiled. The shader reads: {names}',
+        'suitPage.okNothing': 'Compiled. The shader reads nothing from the suit.',
+        'suitPage.failed': 'Not compiled. The fins show the last version that worked.',
+        'suitPage.errorLine': 'line {line}: {message}',
+        'suitPage.note': 'note: {message}',
+        'suitPage.lost': 'The graphics card dropped the picture.',
+        'suitPage.restored': 'The picture is back.',
+        'suitPage.inside': 'Something went wrong inside a frame: {message}',
+        'suitPage.missing': 'Pictures not found: {names}'
+    });
+
+    function byId(id) { return document.getElementById(id); }
+
+    var code = byId('code'), errors = byId('errors'), frameText = byId('frame'), log = byId('log');
+    var pauseButton = byId('pause'), boopButton = byId('boop');
+
+    byId('intro').textContent = SM.t('suitPage.intro');
+    byId('compile').textContent = SM.t('suitPage.compile');
+    boopButton.textContent = SM.t('suitPage.boop');
+    pauseButton.textContent = SM.t('suitPage.pause');
+    byId('restart').textContent = SM.t('suitPage.restart');
+    byId('soundLabel').textContent = SM.t('suitPage.sound');
+    byId('mirrorLabel').textContent = SM.t('suitPage.mirror');
+    byId('speedLabel').textContent = SM.t('suitPage.speed');
+    byId('capLabel').textContent = SM.t('suitPage.cap');
+    byId('cap').options[0].textContent = SM.t('suitPage.capNone');
+
+    function say(text) {
+        log.textContent = text + '\n' + log.textContent;
+    }
+
+    var suit;
+    try {
+        suit = SM.suit.create(byId('fins'), { gap: 48 });
+    } catch (e) {
+        errors.textContent = String(e && e.message ? e.message : e);
+        return;
+    }
+    var st = suit.state;
+
+    // what a config.yaml entry would say about this shader
+    var animation = {
+        key: 'suit_page',
+        name: 'Suit page',
+        renderScale: 1,
+        resources: [{ name: 'sound', type: 'audio' }],
+        uniforms: [
+            { name: 'speed', type: 'float', value: 1, min: 0, max: 3, step: 0.05 },
+            { name: 'tint', type: 'vec3', value: [1.0, 0.45, 0.1] }
+        ]
+    };
+
+    // Sound that is made up: a few bumps that move in the spectrum and a wobbly
+    // waveform. 512 numbers for each, the same shape the real page hands over.
+    var sound = new Float32Array(1024);
+    function pretendSound(clock) {
+        if (!byId('sound').checked) { return null; }
+        var beat = 0.5 + 0.5 * Math.sin(clock * 7);
+        var drift = 0.35 + 0.2 * Math.sin(clock * 0.9);
+        for (var i = 0; i < 512; i++) {
+            var x = i / 511;
+            var low = 0.7 * Math.exp(-x * 5) * (0.5 + 0.5 * beat);
+            var bump = 0.45 * Math.exp(-Math.pow((x - drift) * 9, 2));
+            var hiss = 0.08 * (0.5 + 0.5 * Math.sin(x * 90 + clock * 5));
+            sound[i] = Math.min(1, low + bump + hiss);
+            sound[512 + i] = 0.5 + 0.3 * beat * Math.sin(x * 40 + clock * 12);
+        }
+        return sound;
+    }
+
+    var first = true;
+    function compile() {
+        // the first time the animation starts, after that the clock and the sliders stay
+        var result = suit.setProgram({ source: code.value, animation: animation, keep: !first });
+        if (result.ok) { first = false; }
+        var lines = [];
+        if (result.ok) {
+            var names = result.active.map(function (u) { return u.name + ' (' + u.type + ')'; });
+            lines.push(names.length ? SM.t('suitPage.ok', { names: names.join(', ') }) : SM.t('suitPage.okNothing'));
+        } else {
+            lines.push(SM.t('suitPage.failed'));
+        }
+        result.errors.forEach(function (err) {
+            lines.push(err.line > 0 ? SM.t('suitPage.errorLine', { line: err.line, message: err.message })
+                : SM.t('suitPage.note', { message: err.message }));
+        });
+        if (suit.missing.length) { lines.push(SM.t('suitPage.missing', { names: suit.missing.join(', ') })); }
+        errors.textContent = lines.join('\n');
+        st.setValue('speed', parseFloat(byId('speed').value));
+    }
+
+    // ---- the buttons
+
+    byId('compile').addEventListener('click', compile);
+
+    var held = false;
+    function press(event) {
+        if (event && event.type === 'keydown' && event.key !== ' ' && event.key !== 'Enter') { return; }
+        if (!held) {
+            held = true;
+            st.press();
+        }
+    }
+    function release() {
+        if (held) {
+            held = false;
+            st.release();
+        }
+    }
+    boopButton.addEventListener('pointerdown', press);
+    boopButton.addEventListener('keydown', press);
+    boopButton.addEventListener('keyup', release);
+    boopButton.addEventListener('blur', release);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('blur', release);
+
+    pauseButton.addEventListener('click', function () {
+        if (st.clock.paused) { st.clock.resume(); } else { st.clock.pause(); }
+        pauseButton.textContent = SM.t(st.clock.paused ? 'suitPage.resume' : 'suitPage.pause');
+    });
+
+    byId('restart').addEventListener('click', function () {
+        st.restart();
+        suit.resetFeedback();
+    });
+
+    byId('mirror').addEventListener('change', function () {
+        st.setMirrorMode(byId('mirror').checked ? 'auto' : 'off');
+    });
+
+    byId('speed').addEventListener('input', function () {
+        st.setValue('speed', parseFloat(byId('speed').value));
+    });
+
+    byId('cap').addEventListener('change', function () {
+        suit.setFpsCap(parseInt(byId('cap').value, 10));
+    });
+
+    // ---- what the suit says
+
+    var lastPrint = 0;
+    suit.on('frame', function (info) {
+        var now = Date.now();
+        if (now - lastPrint < 200) { return; }       // five times a second is enough to read
+        lastPrint = now;
+        frameText.textContent = JSON.stringify(info, function (key, value) {
+            return typeof value === 'number' ? Math.round(value * 1000) / 1000 : value;
+        }, 2);
+    });
+    suit.on('lost', function () { say(SM.t('suitPage.lost')); });
+    suit.on('restored', function () {
+        say(SM.t('suitPage.restored'));
+        compile();
+    });
+    suit.on('error', function (e) {
+        say(SM.t('suitPage.inside', { message: String(e && e.message ? e.message : e) }));
+    });
+
+    suit.setAudio(pretendSound);
+    compile();
+    suit.start();
+})();
+</script>
+</body>
+</html>

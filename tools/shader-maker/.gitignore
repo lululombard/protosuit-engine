@@ -1,0 +1,3 @@
+# The shader maker keeps a copy of every file it replaces in backups/.
+# The copies of config.yaml hold your passwords, so they stay out of git.
+backups/

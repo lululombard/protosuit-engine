@@ -1,0 +1,116 @@
+/* Shader maker, the code panel under the fins. */
+
+/* ---- the tabs, with the buttons at their right */
+.sm-code-head {
+    flex: none;
+    display: flex; align-items: flex-end; gap: 8px;
+    border-bottom: 1px solid var(--sm-line);
+}
+.sm-code-head[hidden] { display: none; }
+.sm-code-head .sm-tabs { flex: 1; min-width: 0; border-bottom: 0; }
+.sm-code-head .sm-tab { white-space: nowrap; }
+.sm-code-head .sm-tab[disabled] { opacity: 0.4; cursor: default; }
+.sm-code-head .sm-tab[disabled]:hover { color: var(--sm-dim); }
+/* its "!" sits on the corner, so it comes and goes without moving the tabs */
+#sm-code-tab-layer { position: relative; }
+#sm-code-tab-layer .sm-tab-badge {
+    position: absolute; top: 1px; right: -3px;
+    min-width: 14px; padding: 0 3px; border-radius: 7px; font-size: 10.5px; line-height: 14px;
+}
+.sm-code-tools { flex: none; display: flex; gap: 4px; padding: 0 8px 5px 0; }
+.sm-code-tools .sm-btn { color: var(--sm-dim); }
+.sm-code-tools .sm-btn:hover { color: var(--sm-text); }
+.sm-code-tools .sm-btn[hidden] { display: none; }
+
+/* nothing is open */
+.sm-code-nothing[hidden] { display: none; }
+
+/* ---- one pane per tab: a line that says what it is, then the text.
+   The line always has the same height, so the code never jumps while typing. */
+.sm-code-pane { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.sm-code-pane[hidden] { display: none; }
+
+.sm-code-strip {
+    flex: none;
+    display: flex; align-items: center; gap: 10px;
+    height: 32px; padding: 0 12px;
+    font-size: 12.5px; white-space: nowrap;
+    border-bottom: 1px solid var(--sm-line);
+    container-type: inline-size;
+}
+.sm-code-strip[hidden] { display: none; }
+.sm-code-strip > * { flex: none; }
+.sm-code-strip > .sm-code-cut { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sm-code-strip > .sm-code-quiet { flex-shrink: 4; color: var(--sm-dim); }
+.sm-code-strip > .sm-icon { display: none; }
+.sm-code-strip-hold { box-shadow: inset 3px 0 0 var(--sm-warning); }
+.sm-code-strip-hold > .sm-icon { display: block; color: var(--sm-warning); }
+/* the reason also stands at the line itself, so it is the first to go */
+@container (max-width: 720px) { .sm-code-strip > .sm-code-why { display: none; } }
+/* for people who listen to the page, there is nothing to see */
+.sm-code-heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.sm-code-editor {
+    flex: 1; min-height: 0; min-width: 0;
+    position: relative; overflow: hidden;
+    background: var(--sm-bg);
+}
+
+.sm-code-entry {
+    flex: 1; min-height: 0;
+    margin: 0; padding: 10px 12px;
+    overflow: auto;
+    background: var(--sm-bg);
+    font: 12.5px/1.55 var(--sm-mono); white-space: pre;
+}
+.sm-code-entry:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: -2px; }
+
+/* text that can be clicked, like "line 57" */
+.sm-code-link {
+    flex: none;
+    padding: 2px 4px; background: none; border: 0; border-radius: 4px;
+    color: var(--sm-info); font-size: 12.5px; white-space: nowrap;
+    text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.sm-code-link:hover { color: var(--sm-text); }
+.sm-code-link:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 1px; }
+
+/* ---- the checks */
+#sm-code-pane-checks { overflow-y: auto; }
+.sm-code-good {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px;
+}
+.sm-code-good[hidden] { display: none; }
+.sm-code-good .sm-icon { color: var(--sm-live); }
+.sm-code-list { margin: 0; padding: 0; list-style: none; }
+.sm-code-check {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--sm-line);
+}
+.sm-code-check > .sm-btn { flex: none; }
+.sm-code-check-icon { flex: none; padding-top: 3px; line-height: 0; }
+.sm-code-check-error .sm-code-check-icon { color: var(--sm-error); }
+.sm-code-check-warning .sm-code-check-icon { color: var(--sm-warning); }
+.sm-code-check-info .sm-code-check-icon { color: var(--sm-info); }
+.sm-code-check-text { flex: 1; min-width: 0; padding-top: 1px; overflow-wrap: anywhere; }
+.sm-code-raw { margin-top: 2px; color: var(--sm-dim); font: 11.5px/1.45 var(--sm-mono); }
+
+/* only there for a moment while a text is copied */
+.sm-code-copybox { position: fixed; left: -100vw; top: 0; width: 1px; height: 1px; }
+
+/* not much room next to the tabs: the two buttons keep their icon only */
+@media (min-width: 1081px) and (max-width: 1240px), (min-width: 741px) and (max-width: 970px), (max-width: 620px) {
+    .sm-code-tools .sm-btn { width: 24px; padding: 0; }
+    .sm-code-tools .sm-btn span { display: none; }
+}
+
+/* one column: the page scrolls, so the text needs a height of its own */
+@media (max-width: 740px) {
+    .sm-code-editor, .sm-code-entry { flex: none; height: 320px; }
+}
+@media (min-width: 741px) and (max-width: 860px), (max-width: 620px) {
+    .sm-code-head .sm-tabs { overflow-x: auto; }
+    .sm-code-head .sm-tab { padding-left: 8px; padding-right: 8px; }
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Shader maker</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/layers.css">
+<link rel="stylesheet" href="css/inspector.css">
+<link rel="stylesheet" href="css/code.css">
+<link rel="stylesheet" href="css/library.css">
+</head>
+<body>
+<header class="sm-top" id="sm-top"></header>
+
+<main class="sm-work" id="sm-work">
+    <aside class="sm-pane sm-pane-layers" id="sm-layers" aria-label="Layers"></aside>
+    <section class="sm-pane sm-pane-stage" id="sm-stage" aria-label="Pretend suit"></section>
+    <section class="sm-pane sm-pane-code" id="sm-code" aria-label="Code"></section>
+    <aside class="sm-pane sm-pane-inspector" id="sm-inspector" aria-label="Sliders"></aside>
+</main>
+
+<div id="sm-dialogs"></div>
+<noscript><p class="sm-noscript">The shader maker needs JavaScript.</p></noscript>
+
+<!-- the base, then the parts with no page in them, then the panels, then the start -->
+<script src="js/core.js"></script>
+<script src="js/yaml-lite.js"></script>
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/suit-state.js"></script>
+<script src="js/suit-gl.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/doc.js"></script>
+<script src="js/starters.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui-common.js"></script>
+<script src="js/pictures.js"></script>
+<script src="js/files.js"></script>
+<script src="js/ui-preview.js"></script>
+<script src="js/ui-layers.js"></script>
+<script src="js/ui-inspector.js"></script>
+<script src="js/ui-code.js"></script>
+<script src="js/ui-library.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
