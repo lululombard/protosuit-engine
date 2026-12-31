@@ -1,0 +1,930 @@
+{
+ "version": 3,
+ "genre": "rave",
+ "id": "flotte",
+ "nom": "flotte : calme ; un jeu par cadence. Mesure : les côtés gonflent, une grande vague part du milieu. 2 temps : flash complet et vague qui part sur le 1, oreilles et vague qui revient sur le 3. Temps : le même geste à chaque temps (fins + vague courte), le 1 en flash complet. Demi-temps : un balancier, la vague part sur le temps et revient sur le « et »",
+ "court": "flotte",
+ "sections": [
+  {
+   "id": "normal",
+   "nom": "flotte",
+   "mode": "bloc",
+   "fondu": {
+    "du": 1200,
+    "cb": 49
+   },
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1s",
+     "B": "c2",
+     "i": 140,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 1
+     },
+     "mod": [
+      {
+       "c": 8,
+       "f": 0,
+       "pe": 768,
+       "de": 50,
+       "a": 100
+      }
+     ]
+    },
+    {
+     "so": 30,
+     "ci": 0,
+     "br": 1,
+     "A": "c1s",
+     "i": 70,
+     "me": 0
+    },
+    {
+     "so": 24,
+     "ci": 1,
+     "br": 1,
+     "A": "c1",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 6,
+     "ci": 1,
+     "br": 1,
+     "A": "c2",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 1,
+     "ci": 1,
+     "br": 1,
+     "A": "ffffff",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 30,
+     "ci": 2,
+     "br": 1,
+     "A": "c2",
+     "i": 0,
+     "me": 1
+    }
+   ]
+  },
+  {
+   "id": "repos",
+   "nom": "repos",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1s",
+     "B": "c2",
+     "i": 110,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 1
+     },
+     "mod": [
+      {
+       "c": 8,
+       "f": 0,
+       "pe": 1536,
+       "de": 40,
+       "a": 100
+      }
+     ]
+    },
+    {
+     "so": 30,
+     "ci": 0,
+     "br": 1,
+     "A": "c1s",
+     "i": 40,
+     "me": 0,
+     "mod": [
+      {
+       "c": 8,
+       "f": 0,
+       "pe": 1536,
+       "de": 30,
+       "a": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key",
+   "nom": "key time",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1",
+     "B": "c2",
+     "i": 200,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 2
+     },
+     "mod": [
+      {
+       "c": 2,
+       "f": 2,
+       "pe": 192,
+       "de": 0,
+       "a": 1000
+      }
+     ]
+    },
+    {
+     "so": 30,
+     "ci": 0,
+     "br": 1,
+     "A": "c1",
+     "i": 90,
+     "me": 0
+    }
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "normal-4-4",
+   "nom": "mesure · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 230
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 700,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "c2",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 10,
+      "1": 30,
+      "2": 288,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "normal-2-4",
+   "nom": "2 temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 230
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 600,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "c2",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 6,
+      "1": 20,
+      "2": 134,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "normal-2-2",
+   "nom": "2 temps · demi-mesure",
+   "couleur": "#ffb02e",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 6,
+     "ci": 1,
+     "i": 170
+    },
+    {
+     "dt": 0.02,
+     "so": 6,
+     "ci": 1,
+     "i": 0,
+     "du": 450,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "c1",
+     "B": "000000",
+     "me": 1,
+     "le": 3,
+     "re": {
+      "0": 4,
+      "1": 12,
+      "2": 96,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "normal-1-4",
+   "nom": "temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 230
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 400,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "c2",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 5,
+      "1": 14,
+      "2": 77,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "normal-1-1",
+   "nom": "temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 24,
+     "ci": 1,
+     "i": 170
+    },
+    {
+     "dt": 0.02,
+     "so": 24,
+     "ci": 1,
+     "i": 0,
+     "du": 300,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "c1",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 3,
+      "1": 9,
+      "2": 67,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-4",
+   "nom": "demi-temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 230
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 350,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "c2",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 4,
+      "1": 10,
+      "2": 43,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-1",
+   "nom": "demi-temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 24,
+     "ci": 1,
+     "i": 170
+    },
+    {
+     "dt": 0.02,
+     "so": 24,
+     "ci": 1,
+     "i": 0,
+     "du": 220,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "c1",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 3,
+      "1": 8,
+      "2": 43,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-0_5",
+   "nom": "demi-temps · « et »",
+   "couleur": "#3fd0b0",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 3,
+     "br": 4,
+     "A": "c1",
+     "B": "000000",
+     "me": 1,
+     "le": 3,
+     "re": {
+      "0": 3,
+      "1": 8,
+      "2": 43,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-4-4",
+   "nom": "key · mesure · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 230
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 700,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 10,
+      "1": 30,
+      "2": 288,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-2-4",
+   "nom": "key · 2 temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 230
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 600,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 6,
+      "1": 20,
+      "2": 134,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-2-2",
+   "nom": "key · 2 temps · demi-mesure",
+   "couleur": "#ffb02e",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 6,
+     "ci": 1,
+     "i": 170
+    },
+    {
+     "dt": 0.02,
+     "so": 6,
+     "ci": 1,
+     "i": 0,
+     "du": 450,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 3,
+     "re": {
+      "0": 4,
+      "1": 12,
+      "2": 96,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-1-4",
+   "nom": "key · temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 230
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 400,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 5,
+      "1": 14,
+      "2": 77,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-1-1",
+   "nom": "key · temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 24,
+     "ci": 1,
+     "i": 170
+    },
+    {
+     "dt": 0.02,
+     "so": 24,
+     "ci": 1,
+     "i": 0,
+     "du": 300,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 3,
+      "1": 9,
+      "2": 67,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-0_5-4",
+   "nom": "key · demi-temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 230
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 350,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 4,
+      "1": 10,
+      "2": 43,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-0_5-1",
+   "nom": "key · demi-temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 24,
+     "ci": 1,
+     "i": 170
+    },
+    {
+     "dt": 0.02,
+     "so": 24,
+     "ci": 1,
+     "i": 0,
+     "du": 220,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 3,
+      "1": 8,
+      "2": 43,
+      "3": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "key-0_5-0_5",
+   "nom": "key · demi-temps · « et »",
+   "couleur": "#3fd0b0",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 3,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 3,
+     "re": {
+      "0": 3,
+      "1": 8,
+      "2": 43,
+      "3": 0
+     }
+    }
+   ]
+  }
+ ],
+ "rave": {
+  "normal": {
+   "palette": {
+    "c1": "14c8b4",
+    "c2": "7a4cff"
+   },
+   "couleur": {
+    "mouvement": "roue",
+    "niveau": 4,
+    "pas": 20
+   },
+   "tete": {
+    "face": 0,
+    "palette": "c1,c2",
+    "face_micro": 7
+   },
+   "ecran": {
+    "shader": "galaxy_of_dreams"
+   },
+   "boucles": {
+    "1": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-1-4"
+      },
+      {
+       "b": 1,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 2,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 3,
+       "preset": "normal-1-1"
+      }
+     ]
+    },
+    "2": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-2-4"
+      },
+      {
+       "b": 2,
+       "preset": "normal-2-2"
+      }
+     ]
+    },
+    "4": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-4-4"
+      }
+     ]
+    },
+    "0.5": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-0_5-4"
+      },
+      {
+       "b": 0.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 1,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 1.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 2,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 2.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 3,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 3.5,
+       "preset": "normal-0_5-0_5"
+      }
+     ]
+    }
+   }
+  },
+  "key": {
+   "couleur": {
+    "mouvement": "roue",
+    "niveau": 1,
+    "pas": 30
+   },
+   "tete": {
+    "face": 4,
+    "couleur": null
+   },
+   "boucles": {
+    "0": {
+     "mesures": 2
+    },
+    "1": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "key-1-4"
+      },
+      {
+       "b": 1,
+       "preset": "key-1-1"
+      },
+      {
+       "b": 2,
+       "preset": "key-1-1"
+      },
+      {
+       "b": 3,
+       "preset": "key-1-1"
+      }
+     ]
+    },
+    "2": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "key-2-4"
+      },
+      {
+       "b": 2,
+       "preset": "key-2-2"
+      }
+     ]
+    },
+    "4": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "key-4-4"
+      }
+     ]
+    },
+    "0.5": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "key-0_5-4"
+      },
+      {
+       "b": 0.5,
+       "preset": "key-0_5-0_5"
+      },
+      {
+       "b": 1,
+       "preset": "key-0_5-1"
+      },
+      {
+       "b": 1.5,
+       "preset": "key-0_5-0_5"
+      },
+      {
+       "b": 2,
+       "preset": "key-0_5-1"
+      },
+      {
+       "b": 2.5,
+       "preset": "key-0_5-0_5"
+      },
+      {
+       "b": 3,
+       "preset": "key-0_5-1"
+      },
+      {
+       "b": 3.5,
+       "preset": "key-0_5-0_5"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

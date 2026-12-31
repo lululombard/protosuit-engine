@@ -1,0 +1,834 @@
+{
+ "version": 3,
+ "genre": "rave",
+ "id": "noir",
+ "nom": "noir : tout est allumé et s'éteint ; tout sur le 1, l'arche sur le temps, les côtés sur le « et » ; plus la cadence est fine, plus le retour est court",
+ "court": "noir",
+ "sections": [
+  {
+   "id": "normal",
+   "nom": "noir",
+   "mode": "bloc",
+   "fondu": {
+    "du": 300,
+    "cb": 49
+   },
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1",
+     "B": "c2",
+     "i": 255,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 2
+     }
+    },
+    {
+     "so": 24,
+     "ci": 0,
+     "br": 1,
+     "A": "c1",
+     "i": 255,
+     "me": 0
+    },
+    {
+     "so": 6,
+     "ci": 0,
+     "br": 1,
+     "A": "c2",
+     "i": 255,
+     "me": 0
+    },
+    {
+     "so": 31,
+     "ci": 4,
+     "br": 1,
+     "A": "000000",
+     "i": 0,
+     "me": 3
+    }
+   ]
+  },
+  {
+   "id": "repos",
+   "nom": "repos",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1",
+     "B": "c2",
+     "i": 120,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 2
+     },
+     "mod": [
+      {
+       "c": 8,
+       "f": 0,
+       "pe": 768,
+       "de": 30,
+       "a": 100
+      }
+     ]
+    },
+    {
+     "so": 24,
+     "ci": 0,
+     "br": 1,
+     "A": "c1",
+     "i": 100,
+     "me": 0,
+     "mod": [
+      {
+       "c": 8,
+       "f": 0,
+       "pe": 768,
+       "de": 30,
+       "a": 100
+      }
+     ]
+    },
+    {
+     "so": 6,
+     "ci": 0,
+     "br": 1,
+     "A": "c2",
+     "i": 100,
+     "me": 0,
+     "mod": [
+      {
+       "c": 8,
+       "f": 0,
+       "pe": 768,
+       "de": 30,
+       "a": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key",
+   "nom": "key time",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1",
+     "B": "c2",
+     "i": 25,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 2
+     }
+    },
+    {
+     "so": 24,
+     "ci": 0,
+     "br": 1,
+     "A": "c1",
+     "i": 25,
+     "me": 0
+    },
+    {
+     "so": 6,
+     "ci": 0,
+     "br": 1,
+     "A": "c2",
+     "i": 25,
+     "me": 0
+    },
+    {
+     "so": 24,
+     "ci": 1,
+     "br": 1,
+     "A": "c1",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 6,
+     "ci": 1,
+     "br": 1,
+     "A": "c2",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 1,
+     "ci": 1,
+     "br": 1,
+     "A": "c2",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 30,
+     "ci": 2,
+     "br": 1,
+     "A": "ffffff",
+     "i": 0,
+     "me": 1
+    }
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "normal-4-4",
+   "nom": "mesure · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 31,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 31,
+     "ci": 4,
+     "i": 0,
+     "du": 600,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-2-4",
+   "nom": "2 temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 31,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 31,
+     "ci": 4,
+     "i": 0,
+     "du": 400,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-2-2",
+   "nom": "2 temps · demi-mesure",
+   "couleur": "#ffb02e",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 4,
+     "i": 0,
+     "du": 350,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-1-4",
+   "nom": "temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 31,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 31,
+     "ci": 4,
+     "i": 0,
+     "du": 260,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-1-1",
+   "nom": "temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 180,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-4",
+   "nom": "demi-temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 31,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 31,
+     "ci": 4,
+     "i": 0,
+     "du": 130,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-1",
+   "nom": "demi-temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 4,
+     "i": 200
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 120,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-0_5",
+   "nom": "demi-temps · « et »",
+   "couleur": "#3fd0b0",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 4,
+     "i": 120
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 4,
+     "i": 0,
+     "du": 90,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "key-4-4",
+   "nom": "key · mesure · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 600,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 1,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 1,
+     "i": 0,
+     "du": 600,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "key-2-4",
+   "nom": "key · 2 temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 400,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 1,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 1,
+     "i": 0,
+     "du": 400,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "key-2-2",
+   "nom": "key · 2 temps · demi-mesure",
+   "couleur": "#ffb02e",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 1,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 1,
+     "i": 0,
+     "du": 350,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "key-1-4",
+   "nom": "key · temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 260,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 1,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 1,
+     "i": 0,
+     "du": 260,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "key-1-1",
+   "nom": "key · temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 1,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 1,
+     "i": 0,
+     "du": 180,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "key-0_5-4",
+   "nom": "key · demi-temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 130,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 1,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 1,
+     "i": 0,
+     "du": 130,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "key-0_5-1",
+   "nom": "key · demi-temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 1,
+     "i": 200
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 1,
+     "i": 0,
+     "du": 120,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "key-0_5-0_5",
+   "nom": "key · demi-temps · « et »",
+   "couleur": "#3fd0b0",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 1,
+     "i": 150
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 1,
+     "i": 0,
+     "du": 90,
+     "cb": 3
+    }
+   ]
+  }
+ ],
+ "rave": {
+  "normal": {
+   "palette": {
+    "c1": "c0102a",
+    "c2": "ff5a1a"
+   },
+   "couleur": {
+    "mouvement": "echange",
+    "niveau": 4
+   },
+   "tete": {
+    "face": 4,
+    "palette": "c1,c2"
+   },
+   "ecran": {
+    "shader": "dnb_envol"
+   },
+   "boucles": {
+    "1": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-1-4"
+      },
+      {
+       "b": 1,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 2,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 3,
+       "preset": "normal-1-1"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 11
+      }
+     ]
+    },
+    "2": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-2-4"
+      },
+      {
+       "b": 2,
+       "preset": "normal-2-2"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 11
+      }
+     ]
+    },
+    "4": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-4-4"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 11
+      }
+     ]
+    },
+    "0.5": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-0_5-4"
+      },
+      {
+       "b": 0.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 1,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 1.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 2,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 2.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 3,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 3.5,
+       "preset": "normal-0_5-0_5"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 11
+      }
+     ]
+    }
+   }
+  },
+  "key": {
+   "couleur": {
+    "mouvement": "echange",
+    "niveau": 2
+   },
+   "tete": {
+    "face": 4,
+    "couleur": null
+   },
+   "boucles": {
+    "0": {
+     "mesures": 2
+    },
+    "1": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "key-1-4"
+      },
+      {
+       "b": 1,
+       "preset": "key-1-1"
+      },
+      {
+       "b": 2,
+       "preset": "key-1-1"
+      },
+      {
+       "b": 3,
+       "preset": "key-1-1"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 11
+      }
+     ]
+    },
+    "2": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "key-2-4"
+      },
+      {
+       "b": 2,
+       "preset": "key-2-2"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 11
+      }
+     ]
+    },
+    "4": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "key-4-4"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 11
+      }
+     ]
+    },
+    "0.5": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "key-0_5-4"
+      },
+      {
+       "b": 0.5,
+       "preset": "key-0_5-0_5"
+      },
+      {
+       "b": 1,
+       "preset": "key-0_5-1"
+      },
+      {
+       "b": 1.5,
+       "preset": "key-0_5-0_5"
+      },
+      {
+       "b": 2,
+       "preset": "key-0_5-1"
+      },
+      {
+       "b": 2.5,
+       "preset": "key-0_5-0_5"
+      },
+      {
+       "b": 3,
+       "preset": "key-0_5-1"
+      },
+      {
+       "b": 3.5,
+       "preset": "key-0_5-0_5"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 11
+      }
+     ]
+    }
+   }
+  }
+ }
+}

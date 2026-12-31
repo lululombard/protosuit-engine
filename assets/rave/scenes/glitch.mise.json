@@ -1,0 +1,550 @@
+{
+ "version": 3,
+ "genre": "rave",
+ "id": "glitch",
+ "nom": "glitch : côtés noirs qui crachent des éclairs blancs sur les coupures, l'arche se troue et coupe net ; le 1 en double ; au demi-temps les trous jaillissent sur les « et » ; la tête se dérègle",
+ "court": "glitch",
+ "sections": [
+  {
+   "id": "normal",
+   "nom": "glitch",
+   "mode": "bloc",
+   "fondu": {
+    "du": 300,
+    "cb": 49
+   },
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1",
+     "B": "c2",
+     "i": 220,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 1
+     }
+    },
+    {
+     "so": 1,
+     "ci": 3,
+     "br": 16,
+     "A": "000000",
+     "i": 0,
+     "me": 3,
+     "re": {
+      "0": 3,
+      "1": 110,
+      "2": 32788,
+      "3": 32858,
+      "5": 24
+     }
+    },
+    {
+     "so": 24,
+     "ci": 1,
+     "br": 1,
+     "A": "ffffff",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 6,
+     "ci": 1,
+     "br": 1,
+     "A": "ffffff",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 1,
+     "ci": 1,
+     "br": 1,
+     "A": "ffffff",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 30,
+     "ci": 2,
+     "br": 1,
+     "A": "ffffff",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 1,
+     "ci": 4,
+     "br": 1,
+     "A": "000000",
+     "i": 0,
+     "me": 3
+    }
+   ]
+  },
+  {
+   "id": "repos",
+   "nom": "repos",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1",
+     "B": "c2",
+     "i": 110,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "key",
+   "nom": "key time",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 5,
+     "i": 220,
+     "me": 0,
+     "le": 2,
+     "re": {
+      "0": 1
+     },
+     "mod": [
+      {
+       "c": 1,
+       "f": 2,
+       "pe": 192,
+       "de": 0,
+       "a": 1000
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "normal-4-4",
+   "nom": "mesure · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 160,
+     "cb": 3
+    },
+    {
+     "dt": 0.25,
+     "so": 1,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.27,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 120,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 90,
+     "cb": 3
+    },
+    {
+     "dt": 0.25,
+     "so": 30,
+     "ci": 2,
+     "i": 200
+    },
+    {
+     "dt": 0.27,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 70,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-2-2",
+   "nom": "2 temps · demi-mesure",
+   "couleur": "#ffb02e",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 120,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 1,
+     "i": 180
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 1,
+     "i": 0,
+     "du": 70,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-1-4",
+   "nom": "temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 140,
+     "cb": 3
+    },
+    {
+     "dt": 0.25,
+     "so": 1,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.27,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 100,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 90,
+     "cb": 3
+    },
+    {
+     "dt": 0.25,
+     "so": 30,
+     "ci": 2,
+     "i": 200
+    },
+    {
+     "dt": 0.27,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 70,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-1-1",
+   "nom": "temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 110,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 24,
+     "ci": 1,
+     "i": 220
+    },
+    {
+     "dt": 0.02,
+     "so": 24,
+     "ci": 1,
+     "i": 0,
+     "du": 90,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-4",
+   "nom": "demi-temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 4,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 4,
+     "i": 0,
+     "du": 120,
+     "cb": 3
+    },
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 90,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-1",
+   "nom": "demi-temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 1,
+     "i": 220
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 1,
+     "i": 0,
+     "du": 80,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-0_5",
+   "nom": "demi-temps · « et »",
+   "couleur": "#3fd0b0",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 3,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 1,
+     "ci": 3,
+     "i": 0,
+     "du": 100,
+     "cb": 3
+    }
+   ]
+  }
+ ],
+ "rave": {
+  "normal": {
+   "palette": {
+    "c1": "00e5ff",
+    "c2": "e8f4ff"
+   },
+   "couleur": {
+    "mouvement": "echange",
+    "niveau": 2
+   },
+   "tete": {
+    "face": 8,
+    "palette": "c1,c2"
+   },
+   "ecran": {
+    "shader": "rave_nuee"
+   },
+   "boucles": {
+    "1": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-1-4"
+      },
+      {
+       "b": 1,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 2,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 3,
+       "preset": "normal-1-1"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 4
+      }
+     ]
+    },
+    "2": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-4-4"
+      },
+      {
+       "b": 2,
+       "preset": "normal-2-2"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 4
+      }
+     ]
+    },
+    "4": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-4-4"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 4
+      }
+     ]
+    },
+    "0.5": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-0_5-4"
+      },
+      {
+       "b": 0.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 1,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 1.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 2,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 2.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 3,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 3.5,
+       "preset": "normal-0_5-0_5"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 4
+      }
+     ]
+    }
+   }
+  },
+  "key": {
+   "couleur": {
+    "mouvement": "roue",
+    "niveau": 1,
+    "pas": 60
+   },
+   "tete": {
+    "face": null,
+    "couleur": 9
+   }
+  }
+ }
+}

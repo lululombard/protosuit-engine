@@ -1,0 +1,455 @@
+{
+ "version": 3,
+ "genre": "rave",
+ "id": "nuit",
+ "nom": "nuit : presque noir, étincelles blanches ; un trait d'une LED part du milieu sur le 1 (et sur les « et » au demi-temps), les côtés respirent doucement",
+ "court": "nuit",
+ "sections": [
+  {
+   "id": "normal",
+   "nom": "nuit",
+   "mode": "bloc",
+   "fondu": {
+    "du": 300,
+    "cb": 49
+   },
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 3,
+     "br": 16,
+     "A": "ffffff",
+     "i": 255,
+     "me": 1,
+     "re": {
+      "0": 1,
+      "1": 25,
+      "2": 32788,
+      "3": 33268,
+      "5": 48
+     }
+    },
+    {
+     "so": 30,
+     "ci": 0,
+     "br": 1,
+     "A": "c1s",
+     "i": 40,
+     "me": 0
+    },
+    {
+     "so": 24,
+     "ci": 1,
+     "br": 1,
+     "A": "c1",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 6,
+     "ci": 1,
+     "br": 1,
+     "A": "c1",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 1,
+     "ci": 1,
+     "br": 1,
+     "A": "ffffff",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 30,
+     "ci": 2,
+     "br": 1,
+     "A": "c1",
+     "i": 0,
+     "me": 1
+    }
+   ]
+  },
+  {
+   "id": "key",
+   "nom": "key time",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 3,
+     "br": 16,
+     "A": "c2",
+     "i": 255,
+     "me": 1,
+     "re": {
+      "0": 1,
+      "1": 70,
+      "2": 32788,
+      "3": 33268,
+      "5": 48
+     }
+    },
+    {
+     "so": 30,
+     "ci": 0,
+     "br": 1,
+     "A": "c1s",
+     "i": 60,
+     "me": 0
+    }
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "normal-4-4",
+   "nom": "mesure · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 1,
+      "1": 6,
+      "2": 72,
+      "3": 0
+     }
+    },
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 140
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 600,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-2-4",
+   "nom": "2 temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 1,
+      "1": 6,
+      "2": 72,
+      "3": 0
+     }
+    },
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 140
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 450,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-2-2",
+   "nom": "2 temps · demi-mesure",
+   "couleur": "#ffb02e",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 6,
+     "ci": 1,
+     "i": 100
+    },
+    {
+     "dt": 0.02,
+     "so": 6,
+     "ci": 1,
+     "i": 0,
+     "du": 300,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-1-4",
+   "nom": "temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 1,
+      "1": 6,
+      "2": 48,
+      "3": 0
+     }
+    },
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 140
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 300,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-1-1",
+   "nom": "temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 24,
+     "ci": 1,
+     "i": 90
+    },
+    {
+     "dt": 0.02,
+     "so": 24,
+     "ci": 1,
+     "i": 0,
+     "du": 200,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-4",
+   "nom": "demi-temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 1,
+      "1": 5,
+      "2": 43,
+      "3": 0
+     }
+    },
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 140
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 220,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-1",
+   "nom": "demi-temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 24,
+     "ci": 1,
+     "i": 90
+    },
+    {
+     "dt": 0.02,
+     "so": 24,
+     "ci": 1,
+     "i": 0,
+     "du": 150,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-0_5",
+   "nom": "demi-temps · « et »",
+   "couleur": "#3fd0b0",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 2,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 1,
+      "1": 4,
+      "2": 43,
+      "3": 0
+     }
+    }
+   ]
+  }
+ ],
+ "rave": {
+  "normal": {
+   "palette": {
+    "c1": "1a2aff",
+    "c2": "ffffff"
+   },
+   "couleur": null,
+   "tete": {
+    "face": 0,
+    "palette": "c1,c2",
+    "face_micro": 7
+   },
+   "ecran": {
+    "shader": "rave_nuee"
+   },
+   "boucles": {
+    "1": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-1-4"
+      },
+      {
+       "b": 1,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 2,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 3,
+       "preset": "normal-1-1"
+      }
+     ]
+    },
+    "2": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-2-4"
+      },
+      {
+       "b": 2,
+       "preset": "normal-2-2"
+      }
+     ]
+    },
+    "4": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-4-4"
+      }
+     ]
+    },
+    "0.5": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-0_5-4"
+      },
+      {
+       "b": 0.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 1,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 1.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 2,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 2.5,
+       "preset": "normal-0_5-0_5"
+      },
+      {
+       "b": 3,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 3.5,
+       "preset": "normal-0_5-0_5"
+      }
+     ]
+    }
+   }
+  },
+  "key": {
+   "couleur": {
+    "mouvement": "roue",
+    "niveau": 1,
+    "pas": 40
+   },
+   "tete": {
+    "face": null,
+    "couleur": null
+   },
+   "palette": {
+    "c1": "1a2aff",
+    "c2": "ff4ad0"
+   }
+  }
+ }
+}

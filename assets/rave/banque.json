@@ -1,0 +1,194 @@
+{
+ "version": 3,
+ "tempo": 174,
+ "palette": {
+  "c1": "1060ff",
+  "c2": "8fd0ff"
+ },
+ "micros": false,
+ "attente": "attente",
+ "strobe": {
+  "pe": 24,
+  "r": 38,
+  "blanc": 200
+ },
+ "boutons": {
+  "jeu": [
+   {
+    "HAUT": "flotte",
+    "DROITE": "groove",
+    "BAS": "rebond",
+    "GAUCHE": "chaleur",
+    "TRIANGLE": "montee",
+    "ROND": "noir",
+    "CROIX": "drop",
+    "CARRE": "glitch"
+   },
+   {
+    "HAUT": "chenille",
+    "DROITE": "contre",
+    "BAS": "rideau",
+    "GAUCHE": "alterne",
+    "TRIANGLE": "eclair",
+    "ROND": "noir_doux",
+    "CROIX": "fete",
+    "CARRE": "nuit"
+   }
+  ],
+  "tempo": {
+   "CROIX": "tap",
+   "CARRE": "trou",
+   "TRIANGLE": "vague",
+   "ROND": "pluie"
+  }
+ },
+ "reactions": {
+  "tap": {
+   "nom": "tap : un éclair blanc",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 31,
+     "ci": 5,
+     "br": 1,
+     "A": "ffffff",
+     "i": 200,
+     "me": 1
+    },
+    {
+     "dt": 0.02,
+     "so": 31,
+     "ci": 5,
+     "i": 0,
+     "du": 180,
+     "cb": 3
+    }
+   ]
+  },
+  "trou": {
+   "nom": "trou : tout s'éteint un instant",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 31,
+     "ci": 5,
+     "br": 1,
+     "A": "000000",
+     "i": 255,
+     "me": 3
+    },
+    {
+     "dt": 0.02,
+     "so": 31,
+     "ci": 5,
+     "i": 0,
+     "du": 250,
+     "cb": 3
+    }
+   ]
+  },
+  "vague": {
+   "nom": "vague : un paquet blanc du milieu, les côtés",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 1,
+     "ci": 5,
+     "br": 4,
+     "A": "ffffff",
+     "B": "000000",
+     "me": 1,
+     "le": 2,
+     "re": {
+      "0": 6,
+      "1": 18,
+      "2": 72,
+      "3": 0
+     }
+    }
+   ],
+   "tete": 5
+  },
+  "pluie": {
+   "nom": "pluie : une gerbe d'étincelles",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 31,
+     "ci": 5,
+     "br": 16,
+     "A": "ffffff",
+     "i": 255,
+     "me": 1,
+     "re": {
+      "0": 1,
+      "1": 120,
+      "2": 32788,
+      "3": 33068,
+      "5": 24
+     }
+    },
+    {
+     "dt": 1,
+     "so": 31,
+     "ci": 5,
+     "i": 0,
+     "du": 300,
+     "cb": 3
+    }
+   ],
+   "tete": 9
+  }
+ },
+ "key": {
+  "fond": [
+   {
+    "so": 1,
+    "ci": 0,
+    "br": 5,
+    "i": 95,
+    "me": 0,
+    "le": 2,
+    "re": {
+     "0": 1
+    },
+    "mod": [
+     {
+      "c": 1,
+      "f": 2,
+      "pe": 384,
+      "de": 0,
+      "a": 1000
+     }
+    ]
+   },
+   {
+    "so": 30,
+    "ci": 0,
+    "br": 5,
+    "i": 40,
+    "me": 0,
+    "le": 2,
+    "re": {
+     "0": 1
+    },
+    "mod": [
+     {
+      "c": 1,
+      "f": 2,
+      "pe": 384,
+      "de": 0,
+      "a": 1000
+     }
+    ]
+   }
+  ],
+  "couleur": {
+   "mouvement": "roue",
+   "niveau": 1,
+   "pas": 60
+  },
+  "couleur_tete": 8,
+  "face": null
+ }
+}

@@ -1,0 +1,391 @@
+{
+ "version": 3,
+ "genre": "rave",
+ "id": "chenille",
+ "nom": "chenille : des blocs défilent sur du noir depuis le milieu, côtés noirs ; fins et oreilles seulement sur le 1, les oreilles comptent le temps",
+ "court": "chenille",
+ "sections": [
+  {
+   "id": "normal",
+   "nom": "chenille",
+   "mode": "bloc",
+   "fondu": {
+    "du": 300,
+    "cb": 49
+   },
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 3,
+     "A": "c1",
+     "B": "000000",
+     "i": 220,
+     "le": 2,
+     "re": {
+      "0": 6,
+      "1": 48,
+      "2": 128
+     }
+    },
+    {
+     "so": 24,
+     "ci": 1,
+     "br": 1,
+     "A": "c2",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 6,
+     "ci": 1,
+     "br": 1,
+     "A": "c2",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 1,
+     "ci": 1,
+     "br": 1,
+     "A": "ffffff",
+     "i": 0,
+     "me": 1
+    },
+    {
+     "so": 30,
+     "ci": 2,
+     "br": 1,
+     "A": "c2",
+     "i": 0,
+     "me": 1
+    }
+   ]
+  },
+  {
+   "id": "repos",
+   "nom": "repos",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 2,
+     "A": "c1",
+     "B": "000000",
+     "i": 160,
+     "le": 2,
+     "re": {
+      "0": 3,
+      "1": 1
+     },
+     "mod": [
+      {
+       "c": 2,
+       "f": 2,
+       "pe": 1536,
+       "de": 0,
+       "a": 1000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key",
+   "nom": "key time",
+   "mode": "remplace",
+   "defauts": [
+    {
+     "so": 1,
+     "ci": 0,
+     "br": 3,
+     "A": "c1",
+     "B": "c2",
+     "i": 230,
+     "le": 2,
+     "re": {
+      "0": 4,
+      "1": 24,
+      "2": 128
+     }
+    }
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "normal-4-4",
+   "nom": "mesure · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 600,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-2-4",
+   "nom": "2 temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 450,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-2-2",
+   "nom": "2 temps · demi-mesure",
+   "couleur": "#ffb02e",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 6,
+     "ci": 1,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 6,
+     "ci": 1,
+     "i": 0,
+     "du": 300,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-1-4",
+   "nom": "temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 300,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-1-1",
+   "nom": "temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 6,
+     "ci": 1,
+     "i": 170
+    },
+    {
+     "dt": 0.02,
+     "so": 6,
+     "ci": 1,
+     "i": 0,
+     "du": 180,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-4",
+   "nom": "demi-temps · mesure",
+   "couleur": "#ff4d6d",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 30,
+     "ci": 2,
+     "i": 255
+    },
+    {
+     "dt": 0.02,
+     "so": 30,
+     "ci": 2,
+     "i": 0,
+     "du": 220,
+     "cb": 3
+    }
+   ]
+  },
+  {
+   "id": "normal-0_5-1",
+   "nom": "demi-temps · temps",
+   "couleur": "#3fa7ff",
+   "marques": [
+    {
+     "dt": 0,
+     "so": 6,
+     "ci": 1,
+     "i": 170
+    },
+    {
+     "dt": 0.02,
+     "so": 6,
+     "ci": 1,
+     "i": 0,
+     "du": 140,
+     "cb": 3
+    }
+   ]
+  }
+ ],
+ "rave": {
+  "normal": {
+   "palette": {
+    "c1": "7a4cff",
+    "c2": "20e0ff"
+   },
+   "couleur": {
+    "mouvement": "roue",
+    "niveau": 4,
+    "pas": 45
+   },
+   "tete": {
+    "face": 0,
+    "palette": "c1,c2",
+    "face_micro": 7
+   },
+   "ecran": {
+    "shader": "dnb_tunnel"
+   },
+   "boucles": {
+    "1": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-1-4"
+      },
+      {
+       "b": 1,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 2,
+       "preset": "normal-1-1"
+      },
+      {
+       "b": 3,
+       "preset": "normal-1-1"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 6
+      }
+     ]
+    },
+    "2": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-2-4"
+      },
+      {
+       "b": 2,
+       "preset": "normal-2-2"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 6
+      }
+     ]
+    },
+    "4": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-4-4"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 6
+      }
+     ]
+    },
+    "0.5": {
+     "mesures": 1,
+     "poses": [
+      {
+       "b": 0,
+       "preset": "normal-0_5-4"
+      },
+      {
+       "b": 1,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 2,
+       "preset": "normal-0_5-1"
+      },
+      {
+       "b": 3,
+       "preset": "normal-0_5-1"
+      }
+     ],
+     "tete": [
+      {
+       "b": 0,
+       "p": "effect",
+       "v": 6
+      }
+     ]
+    }
+   }
+  },
+  "key": {
+   "couleur": {
+    "mouvement": "roue",
+    "niveau": 1,
+    "pas": 45
+   },
+   "tete": {
+    "face": null,
+    "couleur": null
+   }
+  }
+ }
+}
