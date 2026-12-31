@@ -558,6 +558,7 @@ class Launcher:
             preset.setdefault("uniforms", {})
             preset.setdefault("teensy", {})
             preset.setdefault("esp", {})
+            preset.setdefault("followExternalColor", False)
             preset.setdefault("launcher_action", None)
             preset.setdefault("gamepad_combo", None)
 
@@ -641,8 +642,11 @@ class Launcher:
                         "protogen/fins/renderer/set/shader/uniform", uniform_cmd
                     )
 
-            # Apply teensy params
+            # Apply teensy params - brightness is a global setting, not preset-
+            # scoped, so skip it even for older presets that still have it saved.
             for param, value in preset.get("teensy", {}).items():
+                if param == "bright":
+                    continue
                 if self.mqtt_client:
                     teensy_cmd = json.dumps({"param": param, "value": value})
                     self.mqtt_client.publish(
@@ -658,6 +662,13 @@ class Launcher:
                 })
                 self.mqtt_client.publish(
                     "protogen/visor/esp/set/hue", hue_cmd
+                )
+
+            # Apply Follow External Color mode (missing/absent -> off)
+            if self.mqtt_client:
+                self.mqtt_client.publish(
+                    "protogen/visor/esp/set/external_color_mode",
+                    "1" if preset.get("followExternalColor", False) else "0"
                 )
 
             # Kill running launcher actions, then start new one (in background
@@ -721,6 +732,8 @@ class Launcher:
             if renderer.is_active():
                 print("[Launcher] Renderer is active, waiting for it to initialize...")
                 time.sleep(3)
+                if not self._play_boot_preset():
+                    return                  # the user chose a preset during the boot sequence
                 print("[Launcher] Applying default preset")
                 self.handle_preset_activate(
                     json.dumps({"name": self.default_preset})
@@ -731,6 +744,20 @@ class Launcher:
         self.handle_preset_activate(
             json.dumps({"name": self.default_preset})
         )
+
+    def _play_boot_preset(self):
+        """config.yaml launcher.boot_preset (2026-11-30): a preset played first at start-up (the visor's boot
+        sequence, Hex Boot), for launcher.boot_hold seconds, before the default preset. Skipped if the user
+        picks another preset meanwhile (then the default is not forced either: not applied)."""
+        import time
+        cfg = (self.config_loader.config.get("launcher") or {})
+        boot = cfg.get("boot_preset")
+        if not boot or boot == self.default_preset or not any(p.get("name") == boot for p in self.presets):
+            return True
+        print(f"[Launcher] Boot preset: {boot}")
+        self.handle_preset_activate(json.dumps({"name": boot}), skip_launcher_action=True)
+        time.sleep(float(cfg.get("boot_hold", 7.5)))
+        return self.active_preset == boot
 
     def _apply_default_preset(self):
         """Apply the default preset (skip launcher action to avoid loops)."""

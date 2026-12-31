@@ -15,6 +15,7 @@ The `engine/` directory contains all Python services, shared utilities, and conf
 | [CastBridge](castbridge/) | `castbridge/` | AirPlay, Spotify, lyrics | D-Bus, systemd, lrclib.net |
 | [NetworkingBridge](networkingbridge/) | `networkingbridge/` | Wi-Fi client/AP, NAT routing | D-Bus, systemd, NetworkManager |
 | [ESPBridge](espbridge/) | `espbridge/` | ESP32 serial bridge | pyserial (CRC-8/SMBUS) |
+| [TeensyBridge](teensybridge/) | `teensybridge/` | Teensy USB serial relay (boop state) | pyserial |
 | [SystemBridge](systembridge/) | `systembridge/` | System metrics, fan/thermal, power | psutil, D-Bus (logind) |
 
 **Supporting services** (not in engine/): X11 (`xserver`), MQTT broker (`mosquitto`), audio server (`pulseaudio`)
@@ -69,6 +70,9 @@ cast:                               # AirPlay/Spotify + lyrics
 
 espbridge:                          # ESP32 serial config
   serial: {port: "/dev/ttyUSB0", baud: 921600}
+
+teensy:                             # Teensy USB serial config (boop relay)
+  serial: {port: "/dev/ttyACM0", baud: 115200, usb_vid_pid: "16c0:0483"}
 ```
 
 **Asset directories** (auto-scanned): `assets/shaders/`, `assets/audio/`, `assets/video/`, `assets/executables/`
@@ -183,6 +187,25 @@ All inter-service communication in the Protosuit Engine uses MQTT via the local 
     "step": 0.1
   }
 }
+```
+
+### Boop-reactive uniforms (`rainbow: true`)
+
+Any `vec3` or `float` uniform in `config.yaml` can be flagged `rainbow: true` to react to boop state (relayed from the Teensy via `protogen/visor/teensy/status/booped`, see TeensyBridge under ESPBridge). While boop is active, the flagged uniform is overridden every frame; when boop clears, it reverts to its normal (config/transition) value. `vec3` cycles through hue at a fixed rate; `float` is pinned to its configured `max`. Other types are left untouched (no rainbow behavior). The switch fades smoothly (0.5s, both directions) rather than snapping. Config-only — not settable via `set/shader/uniform`.
+
+```yaml
+uniforms:
+  apertureColor: {type: "vec3", value: [1.0, 0.6, 0.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true}
+```
+
+### Follow External Color uniforms (`externalColor: true` / `externalColorAnalogous: true`)
+
+Only applies to `vec3` uniforms — any other type is silently ignored. Driven by the ESP32's "Follow External Color" toggle (`protogen/visor/esp/status/external_color_mode`, same one that drives the ESP LED strips and Teensy face — see the LED Strip Hue Override web UI section) plus the sensed color itself (`protogen/visor/teensy/status/color`). `externalColor: true` follows the sensed color as-is; `externalColorAnalogous: true` follows it shifted by ~30 degrees of hue (matching the ESP32's own analogous offset). Same 0.5s fade in/out as boop-reactive uniforms, independent of it (a uniform could react to both, though usually you'd pick one).
+
+```yaml
+uniforms:
+  sunColor: {type: "vec3", value: [1.0, 0.4, 0.6], min: 0.0, max: 1.0, step: 0.01, externalColor: true}
+  gridColor: {type: "vec3", value: [1.0, 0.5, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
 ```
 
 ---
@@ -1011,7 +1034,11 @@ Controls the CPU thermal throttle temperature via `temp_limit` in `/boot/firmwar
 
 **Topic prefix:** `protogen/visor/`
 
-Communicates with the ESP32 (fan/sensor controller) and Teensy (LED matrix controller) over serial, bridged to MQTT. The ESPBridge filters and strips large payloads before forwarding to the ESP32 (512-byte serial buffer limit). Forwarded topics include system metrics, renderer performance, launcher status, shader state, device list, and notifications.
+Communicates with the ESP32 (fan/sensor controller) and Teensy (LED matrix controller) over serial, bridged to MQTT. The ESPBridge filters and strips large payloads before forwarding to the ESP32 (512-byte serial buffer limit). Forwarded topics include system metrics, renderer performance, launcher status, shader state, device list, and notifications. It also forwards `teensy/status/booped` (see TeensyBridge below) to the ESP32.
+
+### TeensyBridge
+
+The direct Teensy<->ESP32 UART link is physically broken (Teensy TX side), so the Teensy's boop state can no longer reach the ESP32 over that wire. [TeensyBridge](teensybridge/) reads the Teensy's USB serial port instead (already wired to the Pi, previously used only for firmware uploads) and publishes `teensy/status/booped` to MQTT; ESPBridge then forwards it on to the ESP32. Read-only — it never writes to the Teensy.
 
 ### ESP32 Commands
 
@@ -1111,6 +1138,8 @@ Communicates with the ESP32 (fan/sensor controller) and Teensy (LED matrix contr
 | `teensy/menu/saved` | string | | `"true"` on save confirmation |
 | `teensy/menu/error` | JSON | | Error details |
 | `teensy/raw` | string | | Raw serial messages from Teensy |
+| `teensy/status/booped` | string | **R** | `"0"`/`"1"` boop state, published by TeensyBridge (see below) |
+| `teensy/status/usb_alive` | string | **R** | `"true"`/`"false"`, Teensy USB link status, published by TeensyBridge |
 
 #### `teensy/menu/status/{param}`
 

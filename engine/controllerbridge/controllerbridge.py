@@ -73,6 +73,14 @@ class ControllerBridge:
         self.preset_combos: Dict = {}       # {frozenset(btn_names): preset_name}
         self.combo_cooldown: Dict[str, float] = {}  # {mac: last_combo_time}
 
+        # Live combo capture ("Listen" button in the web UI) - lets a user hold
+        # a combo on the physical gamepad instead of clicking checkboxes.
+        self.combo_listen_active = False
+        self.combo_listen_mac: Optional[str] = None
+        self.combo_listen_peak: set = set()
+        self.combo_listen_started_at = 0.0
+        self.COMBO_LISTEN_TIMEOUT = 15.0
+
         # Assignment combo keys (e.g. PS+L1 -> left display)
         self.assignment_combos: Dict[str, frozenset] = {}
         self.assignment_colors: Dict[str, tuple] = {}
@@ -82,9 +90,18 @@ class ControllerBridge:
         self.action_combos: Dict[str, frozenset] = {}  # {action_id: frozenset(buttons)}
         self._pending_dangerous: Dict[str, float] = {}  # {action: timestamp} for double-tap safety
 
+        # Face brightness: a global setting (not preset-scoped), tracked from the
+        # Teensy's own status so brightness_up/down actions can step from it.
+        self._current_brightness = 128
+
         # State tracking for toggle actions
         self.service_states = {"airplay": False, "spotify": False, "ap": False}
         self._current_volume = 50  # Tracked from audiobridge status
+
+        # Rave mode (protogen/mode/rave, retained, published by the choreo régie): while it is on, every
+        # controller drives the rave only (buttons forwarded as protogen/rave/input; preset, action and
+        # assignment combos and launcher forwarding are off). PS held RAVE_EXIT_S leaves it.
+        self.rave_on = False
 
         print("[ControllerBridge] Initialized")
 
@@ -206,6 +223,8 @@ class ControllerBridge:
                 client.subscribe("protogen/fins/controllerbridge/status/color_config")
                 client.subscribe("protogen/fins/controllerbridge/status/action_combo_config")
                 client.subscribe("protogen/fins/launcher/status/presets")
+                client.subscribe("protogen/fins/controllerbridge/combo/listen_start")
+                client.subscribe("protogen/fins/controllerbridge/combo/listen_cancel")
                 client.subscribe("protogen/fins/config/reload")
                 client.subscribe("protogen/fins/controllerbridge/config/reload")
                 # Service state topics for toggle actions
@@ -213,6 +232,8 @@ class ControllerBridge:
                 client.subscribe("protogen/fins/castbridge/status/spotify/health")
                 client.subscribe("protogen/fins/networkingbridge/status/ap")
                 client.subscribe("protogen/fins/audiobridge/status/volume")
+                client.subscribe("protogen/visor/teensy/menu/status/bright")
+                client.subscribe("protogen/mode/rave")
             else:
                 print(f"[ControllerBridge] Failed to connect to MQTT: {rc}")
 
@@ -253,6 +274,10 @@ class ControllerBridge:
                 self._restore_action_combos(payload)
             elif topic == "protogen/fins/launcher/status/presets":
                 self._update_preset_combos(payload)
+            elif topic == "protogen/fins/controllerbridge/combo/listen_start":
+                self._handle_combo_listen_start(payload)
+            elif topic == "protogen/fins/controllerbridge/combo/listen_cancel":
+                self._handle_combo_listen_cancel()
             elif topic == "protogen/fins/castbridge/status/airplay/health":
                 self._update_service_state("airplay", payload)
             elif topic == "protogen/fins/castbridge/status/spotify/health":
@@ -261,6 +286,13 @@ class ControllerBridge:
                 self._update_service_state("ap", payload)
             elif topic == "protogen/fins/audiobridge/status/volume":
                 self._update_volume_state(payload)
+            elif topic == "protogen/visor/teensy/menu/status/bright":
+                self._update_brightness_state(payload)
+            elif topic == "protogen/mode/rave":
+                on = payload.strip().lower() == "on"
+                if on != self.rave_on:
+                    print(f"[ControllerBridge] Rave mode {'on' if on else 'off'}")
+                self.rave_on = on
             elif topic in ("protogen/fins/config/reload", "protogen/fins/controllerbridge/config/reload"):
                 self.handle_config_reload()
         except Exception as e:
@@ -505,9 +537,41 @@ class ControllerBridge:
         if mac in self.input_stop_events:
             del self.input_stop_events[mac]
 
-    def _update_pressed_buttons(self, pressed_buttons: set, events) -> bool:
+    def _detect_trigger_axes(self, device) -> Dict[int, tuple]:
+        """Map this device's actual LT/RT trigger event codes to the logical
+        combo names ('ABS_Z' = LT, 'ABS_RZ' = RT) with a per-axis midpoint
+        threshold, instead of assuming a fixed 0-255 ABS_Z/ABS_RZ scale.
+
+        Different controllers/drivers disagree on which axis codes are the
+        triggers: DS4 reports them as ABS_Z/ABS_RZ (0-255), while this Xbox
+        pad's driver reuses ABS_Z/ABS_RZ for the right stick instead (0-65535,
+        resting near the centered midpoint - which is why it looked like LT
+        was permanently held) and exposes the real triggers as ABS_GAS/ABS_BRAKE
+        (0-1023, resting at 0). Prefer GAS/BRAKE when present; fall back to
+        Z/RZ for controllers (like the DS4) that don't have them.
+        """
+        caps = dict(device.capabilities().get(ecodes.EV_ABS, []))
+        axis_map = {}
+
+        def threshold_for(info):
+            return info.min + (info.max - info.min) / 2
+
+        if ecodes.ABS_BRAKE in caps:
+            axis_map[ecodes.ABS_BRAKE] = ("ABS_Z", threshold_for(caps[ecodes.ABS_BRAKE]))
+        elif ecodes.ABS_Z in caps:
+            axis_map[ecodes.ABS_Z] = ("ABS_Z", threshold_for(caps[ecodes.ABS_Z]))
+
+        if ecodes.ABS_GAS in caps:
+            axis_map[ecodes.ABS_GAS] = ("ABS_RZ", threshold_for(caps[ecodes.ABS_GAS]))
+        elif ecodes.ABS_RZ in caps:
+            axis_map[ecodes.ABS_RZ] = ("ABS_RZ", threshold_for(caps[ecodes.ABS_RZ]))
+
+        return axis_map
+
+    def _update_pressed_buttons(self, pressed_buttons: set, events, trigger_axes: Optional[Dict[int, tuple]] = None) -> bool:
         """Update pressed button set from evdev events. Returns True if any button was pressed."""
         changed = False
+        trigger_axes = trigger_axes or {}
         for event in events:
             if event.type == ecodes.EV_KEY:
                 btn_names = ecodes.BTN.get(event.code)
@@ -522,6 +586,16 @@ class ControllerBridge:
                             pressed_buttons.discard(btn_name)
 
             elif event.type == ecodes.EV_ABS:
+                if event.code in trigger_axes:
+                    logical_name, threshold = trigger_axes[event.code]
+                    if event.value > threshold:
+                        if logical_name not in pressed_buttons:
+                            pressed_buttons.add(logical_name)
+                            changed = True
+                    else:
+                        pressed_buttons.discard(logical_name)
+                    continue
+
                 abs_names = ecodes.ABS.get(event.code)
                 if isinstance(abs_names, tuple):
                     abs_name = abs_names[0]
@@ -548,20 +622,6 @@ class ControllerBridge:
                     elif event.value == 1:
                         pressed_buttons.add("DPAD_DOWN")
                         changed = True
-                elif abs_name == "ABS_Z":
-                    if event.value > 128:
-                        if "ABS_Z" not in pressed_buttons:
-                            pressed_buttons.add("ABS_Z")
-                            changed = True
-                    else:
-                        pressed_buttons.discard("ABS_Z")
-                elif abs_name == "ABS_RZ":
-                    if event.value > 128:
-                        if "ABS_RZ" not in pressed_buttons:
-                            pressed_buttons.add("ABS_RZ")
-                            changed = True
-                    else:
-                        pressed_buttons.discard("ABS_RZ")
         return changed
 
     def _input_reading_worker(self, mac: str, evdev_path: str, stop_event: threading.Event):
@@ -570,13 +630,36 @@ class ControllerBridge:
             device = evdev.InputDevice(evdev_path)
             print(f"[ControllerBridge] Reading from {device.name} at {evdev_path}")
 
+            trigger_axes = self._detect_trigger_axes(device)
+
             dpad_x_state = 0
             dpad_y_state = 0
             was_assigned = False
             pressed_buttons = set()  # Raw button names for combo detection
             first_read = True  # Discard first batch of buffered events
+            rave_local = False     # this worker's view of the rave mode
+            rave_prev = set()      # rave buttons held at the last event
+            ps_since = None        # PS pressed at (rave exit by holding it)
 
             while not stop_event.is_set():
+                if self.rave_on != rave_local:
+                    rave_local = self.rave_on
+                    # buttons already held when the mode changes (the entry combo) are not presses
+                    rave_prev = self._rave_buttons(pressed_buttons)
+                    ps_since = None
+                if rave_local and ps_since and time.time() - ps_since >= self.RAVE_EXIT_S:
+                    ps_since = None
+                    print("[ControllerBridge] PS held: leaving rave mode")
+                    self.mqtt_client.publish("protogen/mode/rave/set", "off")
+                    publish_notification(self.mqtt_client, "controller", "action", "gamepad", "Rave off")
+
+                if (self.combo_listen_active and self.combo_listen_mac == mac
+                        and time.time() - self.combo_listen_started_at > self.COMBO_LISTEN_TIMEOUT):
+                    print(f"[ControllerBridge] Combo listen timed out for {mac}")
+                    self.combo_listen_active = False
+                    self.combo_listen_mac = None
+                    self._publish_combo_listen_result(None)
+
                 r, _, _ = select.select([device.fd], [], [], 0.01)
                 if not r:
                     continue
@@ -596,7 +679,38 @@ class ControllerBridge:
                     continue
 
                 # Always track pressed buttons (for assignment combos)
-                combo_changed = self._update_pressed_buttons(pressed_buttons, events)
+                combo_changed = self._update_pressed_buttons(pressed_buttons, events, trigger_axes)
+
+                # Live combo capture ("Listen" button in the preset editor) - track
+                # the largest simultaneous button set, report it once released.
+                if self.combo_listen_active and self.combo_listen_mac == mac:
+                    if len(pressed_buttons) > len(self.combo_listen_peak):
+                        self.combo_listen_peak = set(pressed_buttons)
+                    if combo_changed:
+                        self._publish_combo_listen_status(
+                            listening=True, current=pressed_buttons, peak=self.combo_listen_peak
+                        )
+                    if not pressed_buttons and self.combo_listen_peak:
+                        captured = self.combo_listen_peak
+                        self.combo_listen_active = False
+                        self.combo_listen_mac = None
+                        self.combo_listen_peak = set()
+                        print(f"[ControllerBridge] Combo captured: {sorted(captured)}")
+                        self._publish_combo_listen_result(captured)
+
+                # Rave mode: the controller drives the rave only
+                if rave_local:
+                    cur = self._rave_buttons(pressed_buttons)
+                    for b in sorted(cur - rave_prev):
+                        self.mqtt_client.publish("protogen/rave/input", json.dumps({"b": b, "v": 1}), qos=0)
+                        if b == "PS":
+                            ps_since = time.time()
+                    for b in sorted(rave_prev - cur):
+                        self.mqtt_client.publish("protogen/rave/input", json.dumps({"b": b, "v": 0}), qos=0)
+                        if b == "PS":
+                            ps_since = None
+                    rave_prev = cur
+                    continue
 
                 # Check assignment combos (works regardless of current slot)
                 if combo_changed and self.assignment_combos:
@@ -637,7 +751,21 @@ class ControllerBridge:
 
                 # Presets controller: preset combo + action combo detection, no input forwarding
                 if assigned_slot == "presets":
-                    if combo_changed and self.preset_combos:
+                    # System action combos first: when one matches, no preset fires with it
+                    # (PS + Triangle starts the rave; Triangle alone is a preset)
+                    action_matched = False
+                    if combo_changed and self.action_combos:
+                        for action_id, buttons in sorted(
+                            self.action_combos.items(),
+                            key=lambda x: len(x[1]),
+                            reverse=True
+                        ):
+                            if buttons.issubset(pressed_buttons):
+                                print(f"[ControllerBridge] Action combo matched: {action_id}")
+                                self._execute_action(action_id)
+                                action_matched = True
+                                break
+                    if combo_changed and self.preset_combos and not action_matched and "BTN_MODE" not in pressed_buttons:
                         now = time.time()
                         cooldown = self.combo_cooldown.get(mac, 0)
                         if now - cooldown >= 1.0:
@@ -656,17 +784,6 @@ class ControllerBridge:
                                         qos=0
                                     )
                                     break
-                    # Check system action combos
-                    if combo_changed and self.action_combos:
-                        for action_id, buttons in sorted(
-                            self.action_combos.items(),
-                            key=lambda x: len(x[1]),
-                            reverse=True
-                        ):
-                            if buttons.issubset(pressed_buttons):
-                                print(f"[ControllerBridge] Action combo matched: {action_id}")
-                                self._execute_action(action_id)
-                                break
                     continue
 
                 # Left/right display: forward input to launcher
@@ -725,6 +842,20 @@ class ControllerBridge:
 
         except Exception as e:
             print(f"[ControllerBridge] Input reading error for {mac}: {e}")
+
+    # Rave buttons: raw evdev names (DS4) -> the names protogen/rave/input carries. The triggers come from
+    # their analog axes (ABS_Z / ABS_RZ past half travel), not BTN_TL2/TR2, so they are not counted twice.
+    RAVE_BUTTONS = {
+        "BTN_SOUTH": "CROIX", "BTN_EAST": "ROND", "BTN_NORTH": "TRIANGLE", "BTN_WEST": "CARRE",
+        "BTN_TL": "L1", "BTN_TR": "R1", "ABS_Z": "L2", "ABS_RZ": "R2",
+        "DPAD_UP": "HAUT", "DPAD_DOWN": "BAS", "DPAD_LEFT": "GAUCHE", "DPAD_RIGHT": "DROITE",
+        "BTN_START": "OPTIONS", "BTN_SELECT": "SHARE", "BTN_MODE": "PS",
+        "BTN_THUMBL": "L3", "BTN_THUMBR": "R3",
+    }
+    RAVE_EXIT_S = 3.0
+
+    def _rave_buttons(self, pressed_buttons: set) -> set:
+        return {self.RAVE_BUTTONS[n] for n in pressed_buttons if n in self.RAVE_BUTTONS}
 
     def _send_input(self, key: str, action: str, display: str):
         """Send input to launcher via MQTT (QoS 0 for low latency)."""
@@ -822,6 +953,58 @@ class ControllerBridge:
                 print(f"[ControllerBridge] Loaded {len(combos)} preset combos")
         except Exception as e:
             print(f"[ControllerBridge] Error updating preset combos: {e}")
+
+    # ======== Live Combo Capture ("Listen" button) ========
+
+    def _handle_combo_listen_start(self, payload: str):
+        """Arm live combo capture on the controller assigned to 'presets'.
+
+        The web UI calls this, then the user holds their desired combo on the
+        physical gamepad; _input_reading_worker reports back the largest
+        simultaneous button set it saw once everything is released.
+        """
+        mac = self.assignments.get("presets")
+        if not mac:
+            self._publish_combo_listen_status(listening=False, error="no_presets_controller")
+            return
+
+        self.combo_listen_mac = mac
+        self.combo_listen_peak = set()
+        self.combo_listen_started_at = time.time()
+        self.combo_listen_active = True
+        self._publish_combo_listen_status(listening=True)
+
+    def _handle_combo_listen_cancel(self):
+        """Cancel an in-progress combo capture (e.g. user closed the editor)."""
+        self.combo_listen_active = False
+        self.combo_listen_mac = None
+        self.combo_listen_peak = set()
+        self._publish_combo_listen_status(listening=False, cancelled=True)
+
+    def _publish_combo_listen_status(self, listening: bool, current=None, peak=None, error=None, cancelled=False):
+        if not self.mqtt_client:
+            return
+        status = {"listening": listening}
+        if current is not None:
+            status["current"] = sorted(current)
+        if peak is not None:
+            status["peak"] = sorted(peak)
+        if error:
+            status["error"] = error
+        if cancelled:
+            status["cancelled"] = True
+        self.mqtt_client.publish(
+            "protogen/fins/controllerbridge/combo/listen_status",
+            json.dumps(status), qos=0
+        )
+
+    def _publish_combo_listen_result(self, combo):
+        if not self.mqtt_client:
+            return
+        self.mqtt_client.publish(
+            "protogen/fins/controllerbridge/combo/listen_result",
+            json.dumps({"combo": sorted(combo) if combo else None}), qos=0
+        )
 
     # ======== Assignment Combo Config ========
 
@@ -945,13 +1128,24 @@ class ControllerBridge:
         "shutdown":       ("protogen/fins/systembridge/power/shutdown", None),
         "ap_toggle":      ("protogen/fins/networkingbridge/ap/enable", "ap"),
         "esp_restart":    ("protogen/visor/esp/restart", None),
+        "rave_on":        ("protogen/mode/rave/set", None),
     }
+
+    # One-shot actions whose payload is not empty
+    ACTION_PAYLOADS = {"rave_on": "on"}
 
     # Volume actions: action_id -> step delta
     VOLUME_ACTIONS = {
         "volume_up_1":   1,  "volume_down_1":   -1,
         "volume_up_5":   5,  "volume_down_5":   -5,
         "volume_up_10":  10, "volume_down_10":  -10,
+    }
+
+    # Face brightness actions: action_id -> step delta (raw 0-254 units, same
+    # scale as the Teensy's "bright" menu param)
+    BRIGHTNESS_ACTIONS = {
+        "brightness_up_10":   10, "brightness_down_10":   -10,
+        "brightness_up_25":   25, "brightness_down_25":   -25,
     }
 
     DANGEROUS_ACTIONS = {"reboot", "shutdown"}
@@ -974,6 +1168,14 @@ class ControllerBridge:
         except Exception:
             pass
 
+    def _update_brightness_state(self, payload: str):
+        """Track current face brightness from the Teensy's own menu status."""
+        try:
+            data = json.loads(payload)
+            self._current_brightness = int(data.get("value", self._current_brightness))
+        except Exception:
+            pass
+
     def _execute_action(self, action: str):
         """Execute a system action triggered by a gamepad combo."""
         if not self.mqtt_client:
@@ -988,6 +1190,17 @@ class ControllerBridge:
                 json.dumps({"volume": new_vol}),
             )
             print(f"[ControllerBridge] Volume {'+' if step > 0 else ''}{step}% -> {new_vol}%")
+            return
+
+        # Face brightness adjust actions
+        bright_step = self.BRIGHTNESS_ACTIONS.get(action)
+        if bright_step is not None:
+            new_bright = max(0, min(254, self._current_brightness + bright_step))
+            self.mqtt_client.publish(
+                "protogen/visor/teensy/menu/set",
+                json.dumps({"param": "bright", "value": new_bright}),
+            )
+            print(f"[ControllerBridge] Brightness {'+' if bright_step > 0 else ''}{bright_step} -> {new_bright}")
             return
 
         dispatch = self.ACTION_DISPATCH.get(action)
@@ -1031,7 +1244,7 @@ class ControllerBridge:
             print(f"[ControllerBridge] Action: {action}")
             publish_notification(self.mqtt_client, "controller", "action",
                                  "gamepad", f"{action.replace('_', ' ').title()}")
-            self.mqtt_client.publish(topic, "")
+            self.mqtt_client.publish(topic, self.ACTION_PAYLOADS.get(action, ""))
 
     def _handle_action_combo_set(self, payload: str):
         """Handle action combo config update from web UI."""

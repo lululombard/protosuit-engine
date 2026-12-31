@@ -67,6 +67,13 @@ class BluetoothBridge:
 
         # Bluetooth state
         self.scanning = False
+        # (2026-12-05) a scan stops by itself: discovery keeps the radio busy (it can cut the audio stream and the
+        # gamepads on the same adapter), so it must not run on and on if nobody stops it from the site
+        self._scan_timer: Optional[threading.Timer] = None
+        try:
+            self.scan_timeout_s = float(self.config_loader.config.get("bluetoothbridge", {}).get("scan_timeout_s", 90))
+        except Exception:
+            self.scan_timeout_s = 90.0
 
         # Device tracking
         self.discovered_devices: Dict[str, Dict] = {}  # gamepads: {mac: {name, paired, connected}}
@@ -411,6 +418,10 @@ class BluetoothBridge:
 
         self.scanning = True
         self.publish_scanning_status()
+        if self.scan_timeout_s > 0:
+            self._scan_timer = threading.Timer(self.scan_timeout_s, self._scan_timeout)
+            self._scan_timer.daemon = True
+            self._scan_timer.start()
 
         try:
             gamepad_adapter = self.bluez.get_adapter(self.gamepad_adapter)
@@ -428,8 +439,16 @@ class BluetoothBridge:
         publish_notification(self.mqtt_client, "bluetooth", "scan_started",
                              "bluetooth", "Bluetooth scan started")
 
+    def _scan_timeout(self):
+        if self.scanning:
+            print(f"[BluetoothBridge] Scan stopped after {self.scan_timeout_s:.0f} s")
+            self.stop_scan()
+
     def stop_scan(self):
         """Stop Bluetooth discovery on both adapters."""
+        if self._scan_timer is not None:
+            self._scan_timer.cancel()
+            self._scan_timer = None
         if not self.scanning:
             return
         print("[BluetoothBridge] Stopping scan...")
@@ -507,6 +526,9 @@ class BluetoothBridge:
 
             self.publish_connection_status(mac, "connected")
             print(f"[BluetoothBridge] Connected: {name} ({mac})")
+            # the device we were looking for is here: no need to keep the radio busy
+            if self.scanning:
+                self.stop_scan()
 
             publish_notification(self.mqtt_client, "bluetooth", "connected",
                                  "device", f"Connected: {name}")

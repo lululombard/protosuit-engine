@@ -21,6 +21,7 @@ from pydbus import SystemBus
 from config.loader import ConfigLoader
 from utils.mqtt_client import create_mqtt_client
 from utils.notifications import publish_notification
+from utils.service_controller import ServiceController
 
 
 class SystemBridge:
@@ -32,6 +33,7 @@ class SystemBridge:
         - protogen/fins/systembridge/throttle_temp/set
         - protogen/fins/systembridge/power/reboot
         - protogen/fins/systembridge/power/shutdown
+        - protogen/fins/systembridge/service/restart (payload: "renderer"|"espbridge"|"teensybridge")
 
     Publishes:
         - protogen/fins/systembridge/status/metrics
@@ -66,6 +68,15 @@ class SystemBridge:
 
         # Discover fan hwmon path (hwmon number can change across reboots)
         self._fan_hwmon_path = self._discover_fan_hwmon()
+
+        # Restartable protosuit services (web UI restart buttons). Keyed by
+        # the short alias used over MQTT, not the full unit name, so the
+        # topic can't be used to restart arbitrary units.
+        self._restartable_services = {
+            "renderer": ServiceController("protosuit-renderer"),
+            "espbridge": ServiceController("protosuit-espbridge"),
+            "teensybridge": ServiceController("protosuit-teensybridge"),
+        }
 
         print("[SystemBridge] Initialized")
 
@@ -375,6 +386,20 @@ class SystemBridge:
         except Exception as e:
             print(f"[SystemBridge] Shutdown failed: {e}")
 
+    def _do_service_restart(self, alias: str):
+        """Restart a protosuit service by its MQTT alias (see _restartable_services)."""
+        controller = self._restartable_services.get(alias)
+        if not controller:
+            print(f"[SystemBridge] Unknown service restart requested: {alias}")
+            return
+
+        print(f"[SystemBridge] Restarting {controller.unit_name}...")
+        ok = controller.restart()
+        publish_notification(
+            self.mqtt_client, "system", "service_restart", "power",
+            f"Restarted {alias}" if ok else f"Failed to restart {alias}"
+        )
+
     # ======== MQTT ========
 
     def init_mqtt(self):
@@ -388,6 +413,7 @@ class SystemBridge:
                 client.subscribe("protogen/fins/systembridge/throttle_temp/set")
                 client.subscribe("protogen/fins/systembridge/power/reboot")
                 client.subscribe("protogen/fins/systembridge/power/shutdown")
+                client.subscribe("protogen/fins/systembridge/service/restart")
                 client.subscribe("protogen/fins/config/reload")
                 client.subscribe("protogen/fins/systembridge/config/reload")
             else:
@@ -447,6 +473,11 @@ class SystemBridge:
             elif topic == "protogen/fins/systembridge/power/shutdown":
                 print("[SystemBridge] Shutdown requested")
                 threading.Thread(target=self._do_shutdown, daemon=True).start()
+
+            elif topic == "protogen/fins/systembridge/service/restart":
+                alias = payload.strip()
+                print(f"[SystemBridge] Restart requested: {alias}")
+                threading.Thread(target=self._do_service_restart, args=(alias,), daemon=True).start()
 
             elif topic in ("protogen/fins/config/reload", "protogen/fins/systembridge/config/reload"):
                 self._handle_config_reload()

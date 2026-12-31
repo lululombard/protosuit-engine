@@ -71,6 +71,7 @@ class VideoLauncher(BaseLauncher):
                     f"--geometry={total_width}x{total_height}+{self.display_config.left_x}+{self.display_config.y}",
                     f"--autofit={total_width}x{total_height}",
                     "--really-quiet",
+                    "--input-ipc-server=/tmp/mpv-video.sock",  # playback position for the choreography player
                     "--external-file="
                     + self.video_path,  # Load same video as external file
                     "--lavfi-complex=[vid1][vid2]hstack[vo]",  # Stack horizontally

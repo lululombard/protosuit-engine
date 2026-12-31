@@ -54,16 +54,17 @@ class AudioLauncher(BaseLauncher):
             env = os.environ.copy()
             env["DISPLAY"] = self.x_display
 
-            # Audio playback using ffplay (allows stacking multiple audio files)
+            # An audio with a show next to it (X.spectacle.json, 2026-12-03) is played by mpv, like the videos, so
+            # that the choreography player can follow its position (IPC socket); the others by ffplay (they can
+            # stack).
+            spectacle = os.path.splitext(self.audio_path)[0] + ".spectacle.json"
+            if os.path.exists(spectacle):
+                cmd = ["mpv", "--no-video", "--ao=alsa", "--really-quiet",
+                       "--input-ipc-server=/tmp/mpv-audio.sock", self.audio_path]
+            else:
+                cmd = ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", self.audio_path]
             ffplay_process = subprocess.Popen(
-                [
-                    "ffplay",
-                    "-nodisp",  # No video window
-                    "-autoexit",  # Exit when playback finishes
-                    "-loglevel",
-                    "quiet",  # Suppress output
-                    self.audio_path,
-                ],
+                cmd,
                 env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,

@@ -46,9 +46,12 @@ xhost +local:
 unclutter -idle 0.01 -root &
 
 # Start picom compositor for vsync (V3D driver needs a compositor for tear-free rendering)
+# Backend xrender: the glx backend crashes on the Pi 5 (GLX_BAD_FB_CONFIG, no GLX context) and egl
+# fails too, so picom silently died and the rotated displays tore (fixed horizontal line).
 if command -v picom >/dev/null 2>&1; then
-    picom --backend glx --vsync --no-fading-openclose --no-fading-destroyed-argb -b &
-    echo "picom compositor started"
+    picom --backend xrender --vsync --no-fading-openclose --no-fading-destroyed-argb -b
+    sleep 1
+    if pgrep -x picom >/dev/null; then echo "picom compositor started"; else echo "WARNING: picom failed to start"; fi
 else
     echo "WARNING: picom not installed, vsync will not work"
 fi

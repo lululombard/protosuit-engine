@@ -9,7 +9,10 @@ polkit.addRule(function(action, subject) {
          action.lookup("unit") == "spotifyd.service" ||
          action.lookup("unit") == "bluetooth.service" ||
          action.lookup("unit") == "hostapd.service" ||
-         action.lookup("unit") == "dnsmasq.service")) {
+         action.lookup("unit") == "dnsmasq.service" ||
+         action.lookup("unit") == "protosuit-renderer.service" ||
+         action.lookup("unit") == "protosuit-espbridge.service" ||
+         action.lookup("unit") == "protosuit-teensybridge.service")) {
         return polkit.Result.YES;
     }
 
