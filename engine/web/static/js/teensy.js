@@ -205,6 +205,18 @@ function buildEspHueControls() {
     container.innerHTML = `
         <div class="teensy-param">
             <div class="teensy-param-header">
+                <span class="teensy-param-label">Follow External Color</span>
+                <span id="externalColorSwatch" style="display: inline-block; width: 14px; height: 14px;
+                    border-radius: 3px; border: 1px solid #666; vertical-align: middle;"></span>
+            </div>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 0.85em; cursor: pointer;">
+                <input type="checkbox" id="externalColorMode"
+                    onchange="toggleExternalColorMode(this.checked)">
+                Drive hue front/back from visor's hidden color sensor (+ analogous hue)
+            </label>
+        </div>
+        <div class="teensy-param">
+            <div class="teensy-param-header">
                 <span class="teensy-param-label">ESP Hue Front</span>
                 <span class="teensy-param-value" id="espHueFValue">Follow Teensy</span>
             </div>
@@ -263,15 +275,37 @@ function updateEspHueUI() {
     });
 }
 
-function sendEspHue() {
-    sendCommand('protogen/visor/esp/set/hue',
-        JSON.stringify({ hueF: espHueValues.hueF, hueB: espHueValues.hueB }), true);
+function toggleExternalColorMode(checked) {
+    sendCommand('protogen/visor/esp/set/external_color_mode', checked ? '1' : '0', true);
+}
+
+function handleExternalColorModeStatus(payload) {
+    const toggle = document.getElementById('externalColorMode');
+    if (toggle) toggle.checked = (payload === '1' || payload === 'true');
+}
+
+function handleTeensyColorStatus(payload) {
+    try {
+        const { r, g, b } = JSON.parse(payload);
+        const swatch = document.getElementById('externalColorSwatch');
+        if (swatch) {
+            swatch.style.backgroundColor = `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`;
+        }
+    } catch (e) {
+        console.error('Error parsing teensy color status:', e);
+    }
+}
+
+function sendEspHue(param) {
+    const payload = {};
+    payload[param] = espHueValues[param];
+    sendCommand('protogen/visor/esp/set/hue', JSON.stringify(payload), true);
 }
 
 function toggleEspHueFollow(param, checked) {
     espHueValues[param] = checked ? -1 : 0;
     updateEspHueUI();
-    sendEspHue();
+    sendEspHue(param);
 }
 
 function espHueSliderInput(param, value) {
@@ -281,13 +315,13 @@ function espHueSliderInput(param, value) {
 
     if (espHueSliderTimers[param]) return;
     espHueValues[param] = value;
-    sendEspHue();
+    sendEspHue(param);
     espHueSliderTimers[param] = setTimeout(() => {
         espHueSliderTimers[param] = null;
         const slider = document.getElementById(`espHue${suffix}Slider`);
         if (slider) {
             espHueValues[param] = parseInt(slider.value);
-            sendEspHue();
+            sendEspHue(param);
         }
     }, 100);
 }

@@ -26,3 +26,19 @@ window.addEventListener('pageshow', function (event) {
         setTimeout(connectMQTT, 100);
     }
 });
+
+// ======== Rave mode ========
+
+let raveOn = false;
+
+function handleRaveState(payload) {
+    raveOn = payload.trim().toLowerCase() === 'on';
+    const state = document.getElementById('raveState');
+    const btn = document.getElementById('raveToggle');
+    if (state) state.textContent = raveOn ? 'on' : 'off';
+    if (btn) btn.textContent = raveOn ? 'Stop rave' : 'Start rave';
+}
+
+function toggleRave() {
+    sendCommand('protogen/mode/rave/set', raveOn ? 'off' : 'on');
+}

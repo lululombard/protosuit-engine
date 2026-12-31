@@ -120,17 +120,17 @@ function populatePiFanCurveTable() {
         const row = document.createElement('tr');
         row.style.marginBottom = '8px';
         row.innerHTML = `
-            <td style="padding: 4px 0;">
+            <td class="curve-value-cell">
                 <input type="number" value="${temp}" data-key="${key}"
-                       style="width: 70px; padding: 4px; font-size: 14px;"
+                       class="curve-num-input"
                        min="30" max="100" step="0.5"
                        onchange="updatePiFanCurvePoint('${key}', this.value)">
             </td>
-            <td style="display: flex; align-items: center; gap: 10px; padding: 4px 0;">
+            <td class="curve-range-cell">
                 <input type="range" min="0" max="100" value="${fanPct}"
-                       style="width: 150px; height: 20px; opacity: 0.5;"
+                       class="curve-range-input" style="opacity: 0.5;"
                        disabled>
-                <span style="width: 45px; font-size: 14px;">${fanPct}%</span>
+                <span class="curve-fan-label">${fanPct}%</span>
             </td>
         `;
         tbody.appendChild(row);
@@ -217,6 +217,15 @@ function systemShutdown() {
 function firmwareRestart() {
     if (confirm('Restart Teensy and ESP32 firmware?')) {
         sendCommand('protogen/visor/esp/restart', '');
+    }
+}
+
+const SERVICE_LABELS = { renderer: 'Renderer', espbridge: 'ESP Bridge', teensybridge: 'Teensy Bridge' };
+
+function restartService(alias) {
+    const label = SERVICE_LABELS[alias] || alias;
+    if (confirm(`Restart ${label}?`)) {
+        sendCommand('protogen/fins/systembridge/service/restart', alias);
     }
 }
 

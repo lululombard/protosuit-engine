@@ -847,12 +847,17 @@ const ACTION_LABELS = {
     'shutdown': 'Shutdown',
     'ap_toggle': 'AP Toggle',
     'esp_restart': 'Restart ESP32',
+    'rave_on': 'Rave Mode On',
     'volume_up_1': 'Volume Up 1%',
     'volume_down_1': 'Volume Down 1%',
     'volume_up_5': 'Volume Up 5%',
     'volume_down_5': 'Volume Down 5%',
     'volume_up_10': 'Volume Up 10%',
     'volume_down_10': 'Volume Down 10%',
+    'brightness_up_10': 'Brightness Up 10',
+    'brightness_down_10': 'Brightness Down 10',
+    'brightness_up_25': 'Brightness Up 25',
+    'brightness_down_25': 'Brightness Down 25',
 };
 
 function updateActionComboList() {

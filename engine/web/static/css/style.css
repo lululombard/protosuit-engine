@@ -52,9 +52,9 @@
     --bg-primary: #0a0a0a;
     --bg-secondary: #141414;
     --bg-panel: #1a1a1a;
-    --accent-primary: #f39c12;
-    /* Amber/Gold */
-    --accent-secondary: #e67e22;
+    --accent-primary: #00F0FF;
+    /* Cyan */
+    --accent-secondary: #00B8C4;
     --accent-neon: #00ff88;
     /* Cyan accent */
     --text-primary: #e0e0e0;
@@ -79,8 +79,8 @@ body {
     padding: 0;
     line-height: 1.6;
     background-image:
-        linear-gradient(rgba(243, 156, 18, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(243, 156, 18, 0.02) 1px, transparent 1px);
+        linear-gradient(rgba(0, 240, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.02) 1px, transparent 1px);
     background-size: 20px 20px;
     position: relative;
     overflow-x: hidden;
@@ -93,7 +93,7 @@ body::before {
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(135deg, transparent 0%, rgba(243, 156, 18, 0.03) 100%);
+    background: linear-gradient(135deg, transparent 0%, rgba(0, 240, 255, 0.03) 100%);
     pointer-events: none;
     z-index: 0;
 }
@@ -118,12 +118,12 @@ h1 {
     text-transform: uppercase;
     margin: 0;
     color: var(--accent-primary);
-    text-shadow: 0 0 20px rgba(243, 156, 18, 0.3);
+    text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
 }
 
 .title-slash svg {
     display: block;
-    filter: drop-shadow(0 0 10px rgba(243, 156, 18, 0.4));
+    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.4));
 }
 
 /* Grid layout */
@@ -163,10 +163,10 @@ h2::after {
     left: -10px;
     width: 15%;
     height: 7px;
-    background-image: url("data:image/svg+xml,%3Csvg width='560' height='14' xmlns='http://www.w3.org/2000/svg'%3E%3Cg transform='skewX(-45)'%3E%3Crect x='0' y='0' width='320' height='14' fill='%23f39c12'/%3E%3Crect x='350' y='0' width='30' height='14' fill='%23f39c12'/%3E%3Crect x='410' y='0' width='30' height='14' fill='%23f39c12'/%3E%3Crect x='470' y='0' width='30' height='14' fill='%23f39c12'/%3E%3Crect x='530' y='0' width='30' height='14' fill='%23f39c12'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='560' height='14' xmlns='http://www.w3.org/2000/svg'%3E%3Cg transform='skewX(-45)'%3E%3Crect x='0' y='0' width='320' height='14' fill='%2300F0FF'/%3E%3Crect x='350' y='0' width='30' height='14' fill='%2300F0FF'/%3E%3Crect x='410' y='0' width='30' height='14' fill='%2300F0FF'/%3E%3Crect x='470' y='0' width='30' height='14' fill='%2300F0FF'/%3E%3Crect x='530' y='0' width='30' height='14' fill='%2300F0FF'/%3E%3C/g%3E%3C/svg%3E");
     background-size: 100%;
     background-repeat: no-repeat;
-    filter: drop-shadow(0 0 5px rgba(243, 156, 18, 0.4));
+    filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.4));
 }
 
 /* Status grid */
@@ -305,7 +305,7 @@ button::before {
     height: 100%;
     background: linear-gradient(90deg,
             transparent,
-            rgba(243, 156, 18, 0.2),
+            rgba(0, 240, 255, 0.2),
             transparent);
     transition: left 0.5s ease;
 }
@@ -314,7 +314,7 @@ button:hover {
     background: var(--accent-primary);
     color: var(--bg-primary);
     border-color: var(--accent-secondary);
-    box-shadow: 0 0 15px rgba(243, 156, 18, 0.5);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
     transform: translateY(-2px);
 }
 
@@ -358,7 +358,7 @@ button:active {
 }
 
 .display-selector label:hover {
-    background: rgba(243, 156, 18, 0.1);
+    background: rgba(0, 240, 255, 0.1);
     border-color: var(--accent-primary);
     color: var(--text-primary);
 }
@@ -367,7 +367,7 @@ button:active {
     background: var(--accent-primary);
     color: var(--bg-primary);
     border-color: var(--accent-secondary);
-    box-shadow: 0 0 15px rgba(243, 156, 18, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 /* Sliders */
@@ -407,7 +407,7 @@ input[type="range"]::-webkit-slider-thumb {
     cursor: pointer;
     border: 2px solid var(--accent-secondary);
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
     transition: all 0.2s ease;
 }
 
@@ -418,18 +418,18 @@ input[type="range"]::-moz-range-thumb {
     cursor: pointer;
     border: 2px solid var(--accent-secondary);
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
     transition: all 0.2s ease;
 }
 
 input[type="range"]:hover::-webkit-slider-thumb {
     background: var(--accent-secondary);
-    box-shadow: 0 0 15px rgba(243, 156, 18, 0.8);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.8);
     transform: scale(1.2);
 }
 
 input[type="range"]:active::-webkit-slider-thumb {
-    box-shadow: 0 0 20px rgba(243, 156, 18, 1);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 1);
 }
 
 /* Value displays */
@@ -452,6 +452,25 @@ input[type="range"]:active::-webkit-slider-thumb {
     border-color: var(--accent-neon);
     box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
     animation: pulse 0.3s ease;
+}
+
+/* Editable value-display inputs (slider value typed directly instead of only dragging) */
+input.value-display.value-input {
+    color: var(--accent-primary);
+    padding: 5px 10px;
+    -moz-appearance: textfield;
+}
+
+input.value-display.value-input::-webkit-inner-spin-button,
+input.value-display.value-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input.value-display.value-input:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
 }
 
 @keyframes pulse {
@@ -508,7 +527,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 /* Color preview */
 #uniformControls [id^="color_preview_"] {
     border: 2px solid var(--border-color) !important;
-    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5), 0 0 10px rgba(243, 156, 18, 0.2) !important;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 240, 255, 0.2) !important;
     clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px) !important;
     min-height: 40px !important;
 }
@@ -543,7 +562,7 @@ input[type="number"] {
 input[type="text"]:focus,
 input[type="number"]:focus {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.3);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
 }
 
 /* Shader panel - taller */
@@ -585,7 +604,7 @@ input[type="number"]:focus {
 #previewImage {
     width: 100%;
     border: 1px solid var(--border-color);
-    box-shadow: 0 0 30px rgba(243, 156, 18, 0.2);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
     clip-path: polygon(0 0,
             calc(100% - 10px) 0,
             100% 10px,
@@ -609,7 +628,7 @@ input[type="number"]:focus {
     letter-spacing: 0.1em;
     z-index: 1000;
     clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
-    box-shadow: 0 0 20px rgba(243, 156, 18, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(10px);
 }
 
@@ -642,7 +661,7 @@ label:has(input[type="checkbox"]) {
 input[type="checkbox"]:checked {
     background: var(--accent-primary);
     border-color: var(--accent-secondary);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
 }
 
 input[type="checkbox"]:checked::after {
@@ -887,7 +906,7 @@ small {
     background: var(--accent-primary);
     color: var(--bg-primary);
     border-color: var(--accent-secondary);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.4);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
 }
 
 .teensy-select-grid {
@@ -909,7 +928,7 @@ small {
     background: var(--accent-primary);
     color: var(--bg-primary);
     border-color: var(--accent-secondary);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.4);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
 }
 
 /* Preset cards */
@@ -1049,7 +1068,7 @@ small {
 
 .preset-combo-btn:has(input:checked) {
     border-color: var(--accent-primary);
-    background: rgba(243, 156, 18, 0.1);
+    background: rgba(0, 240, 255, 0.1);
 }
 
 .preset-combo-btn input[type="checkbox"] {
@@ -1088,4 +1107,317 @@ small {
 
 .notification-info {
     background: #2196F3;
+}
+
+/* ============================================================
+   Nav Drawer (hamburger menu, injected on every page)
+   ============================================================ */
+
+#navDrawerToggle {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 2100;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 1.3em;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(6px);
+}
+
+#navDrawerOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+#navDrawerOverlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#navDrawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+    max-width: 80vw;
+    z-index: 2050;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-color);
+    padding: 70px 20px 20px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#navDrawer.open {
+    transform: translateX(0);
+}
+
+.nav-drawer-title {
+    color: var(--accent-primary);
+    font-size: 1.2em;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0 0 15px 0;
+}
+
+.nav-drawer-link {
+    display: block;
+    padding: 12px 10px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-left: 3px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.nav-drawer-link:hover {
+    background: rgba(0, 240, 255, 0.1);
+    border-left-color: var(--accent-primary);
+}
+
+.nav-drawer-link.active {
+    color: var(--accent-primary);
+    border-left-color: var(--accent-primary);
+    background: rgba(0, 240, 255, 0.1);
+}
+
+/* ============================================================
+   View Mode toggle (mobile <-> desktop layout fallback)
+   ============================================================ */
+
+.view-mode-toggle {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 2100;
+    margin: 0;
+    font-size: 0.85em;
+    background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(6px);
+}
+
+/* ============================================================
+   Mobile view — dashboard bottom tab bar and layout adjustments
+   ============================================================ */
+
+.mobile-tab-bar {
+    display: none;
+}
+
+body.mobile-view {
+    padding-bottom: 64px;
+    /* clear space for the fixed tab bar */
+}
+
+body.mobile-view .mobile-tab-bar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1500;
+    background: rgba(10, 10, 10, 0.95);
+    border-top: 2px solid var(--accent-primary);
+    backdrop-filter: blur(10px);
+}
+
+body.mobile-view .mobile-tab-bar button {
+    flex: 1;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    clip-path: none;
+    padding: 14px 10px;
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+body.mobile-view .mobile-tab-bar button:hover {
+    background: transparent;
+    color: var(--text-primary);
+    box-shadow: none;
+    transform: none;
+}
+
+body.mobile-view .mobile-tab-bar button.active {
+    color: var(--accent-primary);
+    box-shadow: inset 0 3px 0 var(--accent-primary);
+}
+
+/* Collapsible panels — tap a panel's <h2> to fold its contents away */
+body.mobile-view .panel[data-tab] > h2 {
+    cursor: pointer;
+    user-select: none;
+    padding-right: 28px;
+}
+
+body.mobile-view .panel[data-tab] > h2::before {
+    content: '▾';
+    position: absolute;
+    right: 0;
+    top: 0;
+    color: var(--accent-primary);
+    font-size: 0.8em;
+    transition: transform 0.2s ease;
+}
+
+body.mobile-view .panel[data-tab].collapsed > h2::before {
+    transform: rotate(-90deg);
+}
+
+body.mobile-view .panel[data-tab].collapsed > *:not(h2) {
+    display: none !important;
+}
+
+/* Header: leave room for the hamburger button (dashboard uses <header>, other pages use .header) */
+body.mobile-view header,
+body.mobile-view .header {
+    padding-left: 70px;
+}
+
+/* MQTT rate monitor: sit above the tab bar instead of overlapping it */
+body.mobile-view #mqttRate {
+    bottom: 74px;
+    right: 10px;
+    font-size: 0.8em;
+    padding: 8px 12px;
+}
+
+/* View toggle button sits above the tab bar too */
+body.mobile-view .view-mode-toggle {
+    bottom: 74px;
+}
+
+/* Slider Physics collapsible section */
+.physics-details {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.physics-details summary {
+    list-style: none;
+    font-weight: 600;
+}
+
+.physics-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.physics-details summary::before {
+    content: '▶ ';
+    font-size: 0.7em;
+}
+
+.physics-details[open] summary::before {
+    content: '▼ ';
+}
+
+/* Larger touch targets in mobile view */
+body.mobile-view button,
+body.mobile-view .display-selector label {
+    min-height: 44px;
+}
+
+body.mobile-view input[type="checkbox"] {
+    width: 26px;
+    height: 26px;
+}
+
+body.mobile-view input[type="range"]::-webkit-slider-thumb,
+body.mobile-view input[type="range"]::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+}
+
+/* ============================================================
+   Fan curve table rows (Pi fan curve + visor temp/humidity curves)
+   Shared by ui.js (populateCurveTable) and system.js (populatePiFanCurveTable)
+   ============================================================ */
+
+.curve-value-cell,
+.curve-action-cell {
+    padding: 4px 0;
+}
+
+.curve-range-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+}
+
+.curve-num-input {
+    width: 70px;
+    padding: 4px;
+    font-size: 14px;
+}
+
+.curve-range-input {
+    width: 150px;
+    height: 20px;
+}
+
+.curve-fan-label {
+    width: 45px;
+    font-size: 14px;
+    display: inline-block;
+}
+
+.curve-delete-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    color: #ff6b6b;
+    background: transparent;
+    border: 1px solid #ff6b6b;
+    min-height: auto;
+}
+
+/* On mobile, stack each curve row instead of squeezing a 3-column table into a narrow screen */
+body.mobile-view #piFanCurveTable tr,
+body.mobile-view #tempCurveTable tr,
+body.mobile-view #humCurveTable tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+body.mobile-view #piFanCurveTable td,
+body.mobile-view #tempCurveTable td,
+body.mobile-view #humCurveTable td {
+    padding: 0;
+}
+
+body.mobile-view .curve-range-cell {
+    flex: 1;
+    min-width: 140px;
+}
+
+body.mobile-view .curve-range-input {
+    flex: 1;
+    width: auto;
+    min-width: 80px;
 }

@@ -21,6 +21,15 @@
     <!-- Shared MQTT connection utility -->
     <script src="{{ url_for('static', filename='js/mqtt.js') }}"></script>
 
+    <!-- Shared page-to-page navigation (hamburger drawer) -->
+    <script src="{{ url_for('static', filename='js/nav-drawer.js') }}"></script>
+
+    {% if not touch_optimized %}
+    <!-- Mobile/desktop view toggle (not needed on the already touch-built controller page) -->
+    <button id="viewModeToggle" class="view-mode-toggle" onclick="toggleViewMode()">📱 Mobile View</button>
+    <script src="{{ url_for('static', filename='js/view-mode.js') }}"></script>
+    {% endif %}
+
     {% block scripts %}{% endblock %}
 </body>
 

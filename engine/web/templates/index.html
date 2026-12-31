@@ -19,11 +19,11 @@
                 <!-- Half-filled diagonal hazard stripes (ending diagonally, not squared) -->
                 <g transform="skewX(-45)">
                     <!-- Amber stripes -->
-                    <rect x="0" y="0" width="320" height="14" fill="#f39c12" />
-                    <rect x="350" y="0" width="30" height="14" fill="#f39c12" />
-                    <rect x="410" y="0" width="30" height="14" fill="#f39c12" />
-                    <rect x="470" y="0" width="30" height="14" fill="#f39c12" />
-                    <rect x="530" y="0" width="30" height="14" fill="#f39c12" />
+                    <rect x="0" y="0" width="320" height="14" fill="#00F0FF" />
+                    <rect x="350" y="0" width="30" height="14" fill="#00F0FF" />
+                    <rect x="410" y="0" width="30" height="14" fill="#00F0FF" />
+                    <rect x="470" y="0" width="30" height="14" fill="#00F0FF" />
+                    <rect x="530" y="0" width="30" height="14" fill="#00F0FF" />
                 </g>
             </svg>
         </div>
@@ -33,7 +33,7 @@
         <!-- LEFT COLUMN -->
         <div class="left-column">
             <!-- Status -->
-            <section class="panel">
+            <section class="panel" data-tab="system">
                 <h2>Status</h2>
                 <div class="status-grid">
                     <div class="status-item">
@@ -57,16 +57,22 @@
                         <span id="rightRes" class="value">--</span>
                     </div>
                 </div>
+            </section>
+
+            <!-- Rave mode (the choreo régie drives strips, head and screens from the gamepad) -->
+            <section class="panel" data-tab="control">
+                <h2>Rave Mode</h2>
                 <div class="button-group">
-                    <button onclick="window.location.href='/bluetooth'">BT</button>
-                    <button onclick="window.location.href='/networking'">Network</button>
-                    <button onclick="window.location.href='/cast'">Cast</button>
-                    <button onclick="window.location.href='/controller'">Controller</button>
+                    <button id="raveToggle" onclick="toggleRave()">Start rave</button>
+                    <span id="raveState" style="margin-left: 10px; color: var(--text-secondary);">off</span>
                 </div>
+                <p style="font-size: 0.85em; color: var(--text-secondary); margin-top: 8px;">
+                    Gamepad: action combo "Rave mode on" to start, hold PS 3 s to leave.
+                </p>
             </section>
 
             <!-- Animation Control -->
-            <section class="panel">
+            <section class="panel" data-tab="control">
                 <h2>Animation Control</h2>
                 <div id="animationButtons" class="button-grid">
                     <p><em>Waiting for renderer...</em></p>
@@ -74,7 +80,7 @@
             </section>
 
             <!-- Transition Config -->
-            <section class="panel">
+            <section class="panel" data-tab="control">
                 <h2>Transition</h2>
                 <div class="input-group">
                     <div>
@@ -92,8 +98,25 @@
                 </div>
             </section>
 
+            <!-- Audio Gain -->
+            <section class="panel" data-tab="control">
+                <h2>Audio Gain</h2>
+                <div class="input-group">
+                    <div>
+                        <label style="display:block; font-size:0.85em; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Mic Gain (audio-reactive shaders)</label>
+                        <input type="number" id="audioGain" min="0.1" max="30" step="0.5" value="10.0"
+                            onchange="sendAudioGainConfig()" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.85em; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Bar Damping (0=instant/jumpy, near 1=heavily smoothed)</label>
+                        <input type="number" id="audioDamping" min="0" max="0.95" step="0.05" value="0.4"
+                            onchange="sendAudioDampingConfig()" style="width:100%;">
+                    </div>
+                </div>
+            </section>
+
             <!-- Presets -->
-            <section class="panel">
+            <section class="panel" data-tab="control">
                 <h2>Presets</h2>
                 <div id="presetsList">
                     <p><em>No presets saved</em></p>
@@ -105,7 +128,7 @@
             </section>
 
             <!-- File Browser -->
-            <section class="panel">
+            <section class="panel" data-tab="media">
                 <h2>File Browser</h2>
                 <div class="file-controls">
                     <div class="button-group">
@@ -118,7 +141,10 @@
                 <div class="volume-control"
                     style="margin: 10px 0; padding: 10px; border: 1px solid #444; border-radius: 5px;">
                     <label for="volumeSlider" style="display: block; margin-bottom: 5px;">
-                        🔊 Volume: <span id="volumeValue">50</span>%
+                        🔊 Volume:
+                        <input type="number" id="volumeValue" class="value-display value-input" style="width: 60px;"
+                            min="0" max="100" step="1" value="50"
+                            onchange="syncSliderFromValueInput('volumeSlider', this.value)">%
                     </label>
                     <input type="range" id="volumeSlider" min="0" max="100" step="1" value="50" style="width: 100%;"
                         oninput="setVolume(this.value)" onmousedown="isVolumeSliderDragging = true"
@@ -131,7 +157,7 @@
             </section>
 
             <!-- Custom Command -->
-            <section class="panel">
+            <section class="panel" data-tab="media">
                 <h2>Custom Command</h2>
                 <div class="input-group">
                     <input type="text" id="customTopic" placeholder="protogen/fins/launcher/start/video">
@@ -146,7 +172,7 @@
         <!-- RIGHT COLUMN -->
         <div class="right-column">
             <!-- System Status (RPi metrics from systembridge) -->
-            <section class="panel">
+            <section class="panel" data-tab="system">
                 <h2>System</h2>
                 <div class="status-grid">
                     <div class="status-item">
@@ -225,10 +251,18 @@
                     <button onclick="systemReboot()" style="border-color: #ff6b6b; color: #ff6b6b;">Reboot</button>
                     <button onclick="systemShutdown()" style="border-color: #ff6b6b; color: #ff6b6b;">Shutdown</button>
                 </div>
+
+                <!-- Service Restarts -->
+                <h3 style="margin-top: 15px;">Restart Service</h3>
+                <div class="button-group" style="margin-top: 5px;">
+                    <button onclick="restartService('renderer')">Renderer</button>
+                    <button onclick="restartService('espbridge')">ESP Bridge</button>
+                    <button onclick="restartService('teensybridge')">Teensy Bridge</button>
+                </div>
             </section>
 
             <!-- Visor Status (ESP32 sensors) -->
-            <section class="panel">
+            <section class="panel" data-tab="system">
                 <h2>Visor Status</h2>
                 <div class="status-grid">
                     <div class="status-item">
@@ -251,7 +285,10 @@
                 <div class="fan-control" style="margin-top: 15px; padding: 10px; border: 1px solid #444; border-radius: 5px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <label for="fanSlider">
-                            Fan Speed: <span id="fanSpeedValue">50</span>%
+                            Fan Speed:
+                            <input type="number" id="fanSpeedValue" class="value-display value-input" style="width: 60px;"
+                                min="0" max="100" step="5" value="50"
+                                onchange="syncSliderFromValueInput('fanSlider', this.value)">%
                         </label>
                         <label style="display: flex; align-items: center; gap: 5px;">
                             <input type="checkbox" id="fanAutoMode" onchange="setFanMode(this.checked)">
@@ -304,7 +341,7 @@
             </section>
 
             <!-- Teensy Menu -->
-            <section class="panel">
+            <section class="panel" data-tab="control">
                 <h2>Teensy Menu</h2>
                 <div id="teensyMenuControls">
                     <p><em>Waiting for schema...</em></p>
@@ -318,7 +355,7 @@
             </section>
 
             <!-- Display Preview -->
-            <section class="panel">
+            <section class="panel" data-tab="media">
                 <h2>Display Preview</h2>
                 <div class="preview-controls">
                     <label>
@@ -334,34 +371,41 @@
             </section>
 
             <!-- Shader Parameters -->
-            <section class="panel shader-panel">
+            <section class="panel shader-panel" data-tab="control">
                 <h2>Shader Parameters</h2>
                 <p class="hint">Select animation to adjust parameters</p>
 
                 <!-- Slider Physics Controls -->
-                <div
-                    style="margin-bottom: 20px; padding: 15px; background: var(--bg-secondary); border: 1px solid var(--border-color);">
-                    <h3 style="margin: 0 0 15px 0; color: var(--accent-primary); font-size: 1.1em;">Slider Physics</h3>
-                    <div class="input-group">
+                <details class="physics-details">
+                    <summary style="color: var(--accent-primary); font-size: 1.1em; cursor: pointer;">Slider Physics</summary>
+                    <div class="input-group" style="margin-top: 15px;">
                         <label>
-                            <input type="checkbox" id="physicsEnabled" checked onchange="togglePhysics(this.checked)">
+                            <input type="checkbox" id="physicsEnabled" onchange="togglePhysics(this.checked)">
                             <span>Enable Slider Physics</span>
                         </label>
                         <small>Toggle momentum and damping effects</small>
                     </div>
                     <div class="input-group">
-                        <label for="dampingSlider">Damping: <span id="dampingValue">8.0</span></label>
+                        <label for="dampingSlider">Damping:
+                            <input type="number" id="dampingValue" class="value-display value-input" style="width: 60px;"
+                                min="0" max="20" step="0.5" value="8.0"
+                                onchange="syncSliderFromValueInput('dampingSlider', this.value)">
+                        </label>
                         <input type="range" id="dampingSlider" min="0" max="20" step="0.5" value="8"
                             oninput="updateDamping(this.value)">
                         <small>Higher values = more resistance to movement</small>
                     </div>
                     <div class="input-group">
-                        <label for="springSlider">Spring Force: <span id="springValue">15.0</span></label>
+                        <label for="springSlider">Spring Force:
+                            <input type="number" id="springValue" class="value-display value-input" style="width: 60px;"
+                                min="5" max="50" step="1" value="15.0"
+                                onchange="syncSliderFromValueInput('springSlider', this.value)">
+                        </label>
                         <input type="range" id="springSlider" min="5" max="50" step="1" value="15"
                             oninput="updateSpring(this.value)">
                         <small>Higher values = stronger pull toward target</small>
                     </div>
-                </div>
+                </details>
 
                 <div id="uniformControls">
                     <p><em>No animation selected...</em></p>
@@ -372,6 +416,20 @@
 
     <!-- MQTT Rate Monitor -->
     <div id="mqttRate">MQTT: 0 msg/s</div>
+
+    <!-- Mobile view toggle -->
+    <button id="viewModeToggle" class="view-mode-toggle" onclick="toggleViewMode()">📱 Mobile View</button>
+
+    <!-- Mobile bottom tab bar (dashboard sections) -->
+    <nav id="mobileTabBar" class="mobile-tab-bar">
+        <button data-tab-target="control">Control</button>
+        <button data-tab-target="system">System</button>
+        <button data-tab-target="media">Media</button>
+    </nav>
+
+    <!-- Shared page navigation and mobile/desktop view toggle -->
+    <script src="{{ url_for('static', filename='js/nav-drawer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/view-mode.js') }}"></script>
 
     <!-- JavaScript Modules (loaded in dependency order) -->
     <script src="{{ url_for('static', filename='js/ui.js') }}"></script>

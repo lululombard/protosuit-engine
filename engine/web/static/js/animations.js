@@ -3,6 +3,7 @@
 let currentAnimation = null;
 let animationsData = {};
 let availableAnimations = [];
+let availableImages = [];
 
 function sendTransitionConfig() {
     const duration = parseFloat(document.getElementById('transitionDuration').value);
@@ -24,11 +25,44 @@ function handleTransitionConfig(payload) {
     }
 }
 
+function sendAudioGainConfig() {
+    const gain = parseFloat(document.getElementById('audioGain').value);
+    if (isNaN(gain)) return;
+    sendCommand('protogen/fins/renderer/set/audio_gain', JSON.stringify({ gain }), false, true);
+}
+
+function handleAudioGainConfig(payload) {
+    try {
+        const data = JSON.parse(payload);
+        if (data.gain !== undefined)
+            document.getElementById('audioGain').value = data.gain;
+    } catch (e) {
+        console.error('Error parsing audio gain config:', e);
+    }
+}
+
+function sendAudioDampingConfig() {
+    const damping = parseFloat(document.getElementById('audioDamping').value);
+    if (isNaN(damping)) return;
+    sendCommand('protogen/fins/renderer/set/audio_damping', JSON.stringify({ damping }), false, true);
+}
+
+function handleAudioDampingConfig(payload) {
+    try {
+        const data = JSON.parse(payload);
+        if (data.damping !== undefined)
+            document.getElementById('audioDamping').value = data.damping;
+    } catch (e) {
+        console.error('Error parsing audio damping config:', e);
+    }
+}
+
 // Handle renderer shader status updates from MQTT
 function handleRendererShaderStatus(payload) {
     try {
         const data = JSON.parse(payload);
         availableAnimations = data.available || [];
+        availableImages = data.available_images || [];
 
         // Populate transition shader dropdown
         const select = document.getElementById('transitionShader');

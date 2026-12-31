@@ -25,6 +25,7 @@ function connectMQTT() {
         client.subscribe('protogen/fins/#');
         client.subscribe('protogen/visor/#');
         client.subscribe('protogen/global/#');
+        client.subscribe('protogen/mode/rave');
     });
 
     client.on('message', (topic, message) => {
@@ -45,6 +46,8 @@ function connectMQTT() {
                 handleRendererShaderStatus(payload);
             } else if (topic === 'protogen/fins/renderer/status/uniform') {
                 handleRendererUniformStatus(payload);
+            } else if (topic === 'protogen/fins/renderer/status/resource') {
+                handleRendererResourceStatus(payload);
             } else if (topic === 'protogen/fins/renderer/status/performance') {
                 handleFpsMessage(topic, payload);
             } else if (topic === 'protogen/fins/launcher/status/audio') {
@@ -69,6 +72,10 @@ function connectMQTT() {
                 handleFanCurveStatus(payload);
             } else if (topic === 'protogen/visor/esp/status/hue') {
                 handleEspHueStatus(payload);
+            } else if (topic === 'protogen/visor/esp/status/external_color_mode') {
+                handleExternalColorModeStatus(payload);
+            } else if (topic === 'protogen/visor/teensy/status/color') {
+                handleTeensyColorStatus(payload);
             } else if (topic === 'protogen/visor/teensy/menu/schema') {
                 handleTeensySchema(payload);
             } else if (topic.startsWith('protogen/visor/teensy/menu/status/')) {
@@ -78,8 +85,22 @@ function connectMQTT() {
                 handleTeensySaved();
             } else if (topic === 'protogen/fins/renderer/status/transition') {
                 handleTransitionConfig(payload);
+            } else if (topic === 'protogen/fins/renderer/status/audio_gain') {
+                handleAudioGainConfig(payload);
+            } else if (topic === 'protogen/fins/renderer/status/audio_damping') {
+                handleAudioDampingConfig(payload);
             } else if (topic === 'protogen/fins/launcher/status/presets') {
                 handlePresetsStatus(payload);
+            } else if (topic === 'protogen/fins/controllerbridge/status/combo_config') {
+                handleComboConfigStatus(payload);
+            } else if (topic === 'protogen/fins/controllerbridge/status/action_combo_config') {
+                handleActionComboConfigStatus(payload);
+            } else if (topic === 'protogen/fins/controllerbridge/combo/listen_status') {
+                handleComboListenStatus(payload);
+            } else if (topic === 'protogen/fins/controllerbridge/combo/listen_result') {
+                handleComboListenResult(payload);
+            } else if (topic === 'protogen/mode/rave') {
+                if (typeof handleRaveState === 'function') handleRaveState(payload);
             } else if (topic === 'protogen/global/notifications') {
                 handleMqttNotification(payload);
             }

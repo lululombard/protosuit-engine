@@ -34,7 +34,9 @@ class Slider {
                 onmouseup="${onmouseupFunc}"
                 ontouchstart="${onmousedownFunc}"
                 ontouchend="${onmouseupFunc}">
-            <span id="${valueDisplayId}" class="value-display" style="margin-left: 10px;">${displayValue}</span>
+            <input type="number" id="${valueDisplayId}" class="value-display value-input" style="margin-left: 10px;"
+                value="${displayValue}" min="${this.min}" max="${this.max}" step="${this.step}"
+                onchange="syncSliderFromValueInput('${sliderId}', this.value)">
         `;
 
         if (wrapper) {
@@ -51,7 +53,7 @@ class Slider {
         if (this.element && this.valueDisplay) {
             this.element.addEventListener('input', (e) => {
                 this.value = parseFloat(e.target.value);
-                this.valueDisplay.textContent = this.value.toFixed(3);
+                this.valueDisplay.value = this.value.toFixed(3);
                 if (this.callbacks.onInput) {
                     this.callbacks.onInput(this.value);
                 }
@@ -65,7 +67,7 @@ class Slider {
             this.element.value = newValue;
         }
         if (this.valueDisplay) {
-            this.valueDisplay.textContent = newValue.toFixed(3);
+            this.valueDisplay.value = newValue.toFixed(3);
         }
     }
 }
@@ -188,7 +190,31 @@ function createVec3Sliders(name, min, max, step, values, callbacks = {}) {
     return new Vec3Slider(name, min, max, step, values, callbacks);
 }
 
+// Wire a value-display <input type="number"> back into its paired <input type="range">.
+// Clamps to the range's min/max, then dispatches real 'input' and 'change' events so
+// whatever the range slider already does on drag/release (setUniformRealtimeSmooth,
+// setUniformImmediate, vec3 variants, or a plain oninput/onchange pair like the fan
+// speed slider) runs exactly as if the user had dragged it — same code path, no
+// duplicated logic. Dispatching 'change' is a no-op for sliders that don't listen for it.
+function syncSliderFromValueInput(sliderId, rawValue) {
+    const slider = document.getElementById(sliderId);
+    if (!slider) return;
+
+    let val = parseFloat(rawValue);
+    if (isNaN(val)) return;
+
+    const min = parseFloat(slider.min);
+    const max = parseFloat(slider.max);
+    if (!isNaN(min)) val = Math.max(min, val);
+    if (!isNaN(max)) val = Math.min(max, val);
+
+    slider.value = val;
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    slider.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 // Export for global access
 window.Slider = Slider;
 window.Vec3Slider = Vec3Slider;
 window.createVec3Sliders = createVec3Sliders;
+window.syncSliderFromValueInput = syncSliderFromValueInput;

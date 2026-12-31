@@ -6,6 +6,12 @@ const uniformTargets = {};
 // Track current uniform values (synced from engine via MQTT)
 const currentUniformValues = {};
 
+// Track current display target for each image resource
+const resourceTargets = {};
+
+// Track current image file for each resource (synced from engine via MQTT)
+const currentResourceValues = {};
+
 // Slider damping/smoothing
 let sliderMomentum = {}; // Track momentum for each slider
 let sliderAnimationFrames = {}; // Track animation frames for smooth movement
@@ -13,12 +19,12 @@ let sliderAnimationFrames = {}; // Track animation frames for smooth movement
 // Physics parameters (adjustable via UI)
 let dampingCoefficient = 8; // Default damping
 let springConstant = 15; // Default spring force
-let physicsEnabled = true; // Physics toggle
+let physicsEnabled = false; // Physics toggle (off by default)
 
 // Update damping coefficient
 function updateDamping(value) {
     dampingCoefficient = parseFloat(value);
-    document.getElementById('dampingValue').textContent = value;
+    document.getElementById('dampingValue').value = value;
 
     // Reset all momentum to prevent unrealistic jumps
     resetAllMomentum();
@@ -27,7 +33,7 @@ function updateDamping(value) {
 // Update spring constant
 function updateSpring(value) {
     springConstant = parseFloat(value);
-    document.getElementById('springValue').textContent = value;
+    document.getElementById('springValue').value = value;
 
     // Reset all momentum to prevent unrealistic jumps
     resetAllMomentum();
@@ -109,12 +115,52 @@ function updateUniformControls(animationId) {
     // Clear all momentum when switching animations to prevent bugs
     clearAllMomentum();
 
-    if (!animation || !animation.uniforms || animation.uniforms.length === 0) {
+    const hasUniforms = animation && animation.uniforms && animation.uniforms.length > 0;
+    const hasResources = animation && animation.resources && animation.resources.length > 0;
+
+    if (!hasUniforms && !hasResources) {
         controlsDiv.innerHTML = '<p><em>No controllable parameters for this animation</em></p>';
         return;
     }
 
     let html = '<p><strong>' + animation.name + ' Parameters:</strong></p>';
+
+    if (hasResources) {
+        animation.resources.forEach(resource => {
+            const currentFile = currentResourceValues[resource.name] !== undefined
+                ? currentResourceValues[resource.name] : resource.file;
+
+            html += `<div style="margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 5px;">`;
+            html += `<div style="margin-bottom: 10px;"><strong>${resource.name}</strong> (image)</div>`;
+            html += `<div class="display-selector">
+                <label>
+                    <input type="radio" name="restarget_${resource.name}" value="both" checked onchange="updateResourceTarget('${resource.name}', 'both')">
+                    <span>Both</span>
+                </label>
+                <label>
+                    <input type="radio" name="restarget_${resource.name}" value="left" onchange="updateResourceTarget('${resource.name}', 'left')">
+                    <span>Left</span>
+                </label>
+                <label>
+                    <input type="radio" name="restarget_${resource.name}" value="right" onchange="updateResourceTarget('${resource.name}', 'right')">
+                    <span>Right</span>
+                </label>
+            </div>`;
+            html += `<select id="resource_${resource.name}" onchange="setResourceImage('${resource.name}')">`;
+            availableImages.forEach(file => {
+                const selected = file === currentFile ? ' selected' : '';
+                html += `<option value="${file}"${selected}>${file}</option>`;
+            });
+            html += `</select>`;
+            html += `</div>`;
+        });
+    }
+
+    if (!hasUniforms) {
+        controlsDiv.innerHTML = html;
+        return;
+    }
+
     console.log('Rendering', animation.uniforms.length, 'uniforms');
 
     animation.uniforms.forEach(uniform => {
@@ -193,6 +239,45 @@ function updateUniformControls(animationId) {
 function updateUniformTarget(uniformName, target) {
     uniformTargets[uniformName] = target;
     console.log(`Target for ${uniformName}: ${target}`);
+}
+
+function updateResourceTarget(resourceName, target) {
+    resourceTargets[resourceName] = target;
+    console.log(`Target for ${resourceName}: ${target}`);
+}
+
+// Send the selected image for a resource dropdown to the engine
+function setResourceImage(resourceName) {
+    const select = document.getElementById(`resource_${resourceName}`);
+    if (!select) return;
+    const file = select.value;
+
+    currentResourceValues[resourceName] = file;
+
+    const target = resourceTargets[resourceName] || 'both';
+    const payload = JSON.stringify({ display: target, name: resourceName, file });
+    sendCommand('protogen/fins/renderer/set/shader/resource', payload);
+}
+
+// Handle renderer resource status updates from MQTT
+function handleRendererResourceStatus(payload) {
+    try {
+        const status = JSON.parse(payload);
+
+        for (const [resourceName, info] of Object.entries(status)) {
+            const file = info.left !== undefined ? info.left : info.right;
+            if (file === undefined) continue;
+
+            currentResourceValues[resourceName] = file;
+
+            const select = document.getElementById(`resource_${resourceName}`);
+            if (select && select.value !== file) {
+                select.value = file;
+            }
+        }
+    } catch (e) {
+        console.error('Failed to parse renderer resource status:', e);
+    }
 }
 
 // Slider interaction tracking with momentum
@@ -287,7 +372,7 @@ function animateSlider(name, uniformType = 'float') {
 
     if (slider && valueSpan) {
         slider.value = momentum.currentValue;
-        valueSpan.textContent = momentum.currentValue.toFixed(3);
+        valueSpan.value = momentum.currentValue.toFixed(3);
 
         // Visual feedback
         valueSpan.classList.add('updating');
@@ -318,7 +403,7 @@ function setUniformRealtimeSmooth(uniformName, uniformType) {
     setTimeout(() => valueSpan.classList.remove('updating'), 50);
 
     // Update displayed value
-    valueSpan.textContent = value.toFixed(3);
+    valueSpan.value = value.toFixed(3);
 
     // Track locally for UI consistency
     currentUniformValues[uniformName] = value;
@@ -365,7 +450,7 @@ function setUniformImmediate(uniformName, uniformType) {
     setTimeout(() => valueSpan.classList.remove('updating'), 50);
 
     // Update displayed value (no decimals for int)
-    valueSpan.textContent = uniformType === 'int' ? value.toString() : value.toFixed(3);
+    valueSpan.value = uniformType === 'int' ? value.toString() : value.toFixed(3);
 
     // Track locally
     currentUniformValues[uniformName] = value;
@@ -385,9 +470,9 @@ function setVec3UniformRealtimeSmooth(uniformName) {
     const gSpan = document.getElementById(`value_${uniformName}_g`);
     const bSpan = document.getElementById(`value_${uniformName}_b`);
 
-    rSpan.textContent = r.toFixed(3);
-    gSpan.textContent = g.toFixed(3);
-    bSpan.textContent = b.toFixed(3);
+    rSpan.value = r.toFixed(3);
+    gSpan.value = g.toFixed(3);
+    bSpan.value = b.toFixed(3);
 
     rSpan.classList.add('updating');
     gSpan.classList.add('updating');
@@ -487,9 +572,9 @@ function animateVec3Slider(uniformName) {
         gSlider.value = newG;
         bSlider.value = newB;
 
-        if (rSpan) rSpan.textContent = newR.toFixed(3);
-        if (gSpan) gSpan.textContent = newG.toFixed(3);
-        if (bSpan) bSpan.textContent = newB.toFixed(3);
+        if (rSpan) rSpan.value = newR.toFixed(3);
+        if (gSpan) gSpan.value = newG.toFixed(3);
+        if (bSpan) bSpan.value = newB.toFixed(3);
 
         // Visual feedback
         [rSpan, gSpan, bSpan].forEach(span => {
@@ -554,14 +639,14 @@ function handleRendererUniformStatus(payload) {
                 const valueSpan = document.getElementById(`value_${uniformName}`);
                 if (slider && valueSpan) {
                     slider.value = actualValue;
-                    valueSpan.textContent = Number(actualValue).toFixed(3);
+                    valueSpan.value = Number(actualValue).toFixed(3);
                 }
             } else if (uniformType === 'int') {
                 const slider = document.getElementById(`uniform_${uniformName}`);
                 const valueSpan = document.getElementById(`value_${uniformName}`);
                 if (slider && valueSpan) {
                     slider.value = actualValue;
-                    valueSpan.textContent = Number(actualValue).toString();
+                    valueSpan.value = Number(actualValue).toString();
                 }
             } else if (uniformType === 'vec3' && Array.isArray(actualValue)) {
                 const sliderR = document.getElementById(`uniform_${uniformName}_r`);
@@ -576,9 +661,9 @@ function handleRendererUniformStatus(payload) {
                     sliderR.value = actualValue[0];
                     sliderG.value = actualValue[1];
                     sliderB.value = actualValue[2];
-                    if (valueR) valueR.textContent = actualValue[0].toFixed(3);
-                    if (valueG) valueG.textContent = actualValue[1].toFixed(3);
-                    if (valueB) valueB.textContent = actualValue[2].toFixed(3);
+                    if (valueR) valueR.value = actualValue[0].toFixed(3);
+                    if (valueG) valueG.value = actualValue[1].toFixed(3);
+                    if (valueB) valueB.value = actualValue[2].toFixed(3);
                     if (preview) {
                         preview.style.background = `rgb(${actualValue[0] * 255}, ${actualValue[1] * 255}, ${actualValue[2] * 255})`;
                     }

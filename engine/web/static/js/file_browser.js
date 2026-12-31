@@ -225,7 +225,7 @@ function refreshFiles() {
  */
 function setVolume(value) {
     const volume = parseInt(value);
-    document.getElementById('volumeValue').textContent = volume;
+    document.getElementById('volumeValue').value = volume;
 
     if (mqttClient && mqttClient.connected) {
         const payload = JSON.stringify({ volume: volume });
@@ -253,9 +253,10 @@ function updateVolumeSlider(volume, min, max) {
         if (max !== undefined) slider.max = max;
     }
 
-    // Always update the display value (even while dragging, it shows what user selected)
-    if (display && !isVolumeSliderDragging) {
-        display.textContent = volume;
+    // Always update the display value (even while dragging, it shows what user selected),
+    // but don't clobber it while the user is actively typing in it
+    if (display && !isVolumeSliderDragging && document.activeElement !== display) {
+        display.value = volume;
     }
 }
 

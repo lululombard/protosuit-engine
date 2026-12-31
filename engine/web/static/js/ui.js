@@ -90,10 +90,10 @@ function handleEspSensorStatus(payload) {
         const fanSlider = document.getElementById('fanSlider');
         const fanValue = document.getElementById('fanSpeedValue');
         if (fanSlider && fanValue && data.fan !== undefined) {
-            // Only update if slider isn't being dragged
-            if (document.activeElement !== fanSlider) {
+            // Only update if slider isn't being dragged and the text input isn't being edited
+            if (document.activeElement !== fanSlider && document.activeElement !== fanValue) {
                 fanSlider.value = data.fan;
-                fanValue.textContent = data.fan;
+                fanValue.value = data.fan;
             }
         }
 
@@ -121,7 +121,7 @@ function handleEspAliveStatus(payload) {
 function updateFanSpeedDisplay(value) {
     const fanValue = document.getElementById('fanSpeedValue');
     if (fanValue) {
-        fanValue.textContent = value;
+        fanValue.value = value;
     }
 }
 
@@ -172,21 +172,21 @@ function populateCurveTable(tableId, points, valueKey) {
         const row = document.createElement('tr');
         row.style.marginBottom = '8px';
         row.innerHTML = `
-            <td style="padding: 4px 0;">
+            <td class="curve-value-cell">
                 <input type="number" value="${point[valueKey]}" data-index="${index}" data-key="${valueKey}"
-                       style="width: 70px; padding: 4px; font-size: 14px;"
+                       class="curve-num-input"
                        onchange="updateCurvePoint('${tableId}', ${index}, '${valueKey}', this.value)">
             </td>
-            <td style="display: flex; align-items: center; gap: 10px; padding: 4px 0;">
+            <td class="curve-range-cell">
                 <input type="range" min="0" max="100" value="${point.fan}" data-index="${index}"
-                       style="width: 150px; height: 20px;"
+                       class="curve-range-input"
                        oninput="this.nextElementSibling.textContent=this.value+'%'"
                        onchange="updateCurvePoint('${tableId}', ${index}, 'fan', this.value)">
-                <span style="width: 45px; font-size: 14px;">${point.fan}%</span>
+                <span class="curve-fan-label">${point.fan}%</span>
             </td>
-            <td style="padding: 4px 0;">
+            <td class="curve-action-cell">
                 <button onclick="removeCurvePoint('${tableId}', ${index})"
-                        style="padding: 4px 8px; font-size: 12px; color: #ff6b6b; background: transparent; border: 1px solid #ff6b6b;">Delete</button>
+                        class="curve-delete-btn">Delete</button>
             </td>
         `;
         tbody.appendChild(row);

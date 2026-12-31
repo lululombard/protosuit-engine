@@ -96,7 +96,7 @@
 .btn:hover {
     background: var(--accent-primary);
     color: var(--bg-primary);
-    box-shadow: 0 0 20px rgba(243, 156, 18, 0.3);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
 }
 
 .btn:active {
@@ -149,8 +149,8 @@
 }
 
 @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 10px rgba(243, 156, 18, 0.3); }
-    50% { box-shadow: 0 0 30px rgba(243, 156, 18, 0.6); }
+    0%, 100% { box-shadow: 0 0 10px rgba(0, 240, 255, 0.3); }
+    50% { box-shadow: 0 0 30px rgba(0, 240, 255, 0.6); }
 }
 
 .spinner {
@@ -214,7 +214,7 @@
 
 .device-card.connected {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.2);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
 }
 
 .device-info {
@@ -334,7 +334,7 @@
 
 .assignment-panel.active {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 15px rgba(243, 156, 18, 0.2);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
 }
 
 .panel-title {
@@ -369,7 +369,7 @@
 .controller-display.assigned {
     border-style: solid;
     border-color: var(--accent-primary);
-    background: rgba(243, 156, 18, 0.05);
+    background: rgba(0, 240, 255, 0.05);
 }
 
 .controller-display.assigned.disconnected {
@@ -383,8 +383,8 @@
 }
 
 @keyframes input-flash {
-    0%, 100% { background: rgba(243, 156, 18, 0.05); }
-    50% { background: rgba(243, 156, 18, 0.2); }
+    0%, 100% { background: rgba(0, 240, 255, 0.05); }
+    50% { background: rgba(0, 240, 255, 0.2); }
 }
 
 .no-assignment {
@@ -432,7 +432,7 @@
 .controller-select:focus {
     outline: none;
     border-color: var(--accent-primary);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.2);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
 }
 
 /* Audio Output */
@@ -520,7 +520,7 @@
 .audio-device-select:focus {
     outline: none;
     border-color: var(--accent-primary);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.2);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
 }
 
 /* Assignment Shortcuts / Combo Config */
@@ -567,7 +567,7 @@
 .combo-tag {
     display: inline-block;
     padding: 3px 10px;
-    background: var(--accent-primary, #f39c12);
+    background: var(--accent-primary, #00F0FF);
     color: #000;
     border-radius: 4px;
     font-size: 12px;
@@ -601,7 +601,7 @@
 }
 
 .color-picker:hover {
-    border-color: var(--accent-primary, #f39c12);
+    border-color: var(--accent-primary, #00F0FF);
 }
 
 .combo-none {
@@ -622,15 +622,15 @@
 }
 
 .combo-edit-btn:hover {
-    border-color: var(--accent-primary, #f39c12);
-    color: var(--accent-primary, #f39c12);
+    border-color: var(--accent-primary, #00F0FF);
+    color: var(--accent-primary, #00F0FF);
 }
 
 .combo-editor {
     margin-top: 16px;
     padding: 16px;
     background: var(--bg-primary, #1a1a2e);
-    border: 1px solid var(--accent-primary, #f39c12);
+    border: 1px solid var(--accent-primary, #00F0FF);
     border-radius: 8px;
 }
 
@@ -662,13 +662,13 @@
 }
 
 .combo-editor-tag:hover {
-    border-color: var(--accent-primary, #f39c12);
+    border-color: var(--accent-primary, #00F0FF);
 }
 
 .combo-editor-tag.selected {
-    background: var(--accent-primary, #f39c12);
+    background: var(--accent-primary, #00F0FF);
     color: #000;
-    border-color: var(--accent-primary, #f39c12);
+    border-color: var(--accent-primary, #00F0FF);
     font-weight: 600;
 }
 
@@ -707,7 +707,7 @@
 
 .text-input:focus {
     outline: none;
-    border-color: var(--accent-primary, #f39c12);
+    border-color: var(--accent-primary, #00F0FF);
 }
 
 .text-input:disabled {
@@ -783,4 +783,17 @@
         min-width: auto;
         width: 100%;
     }
+}
+
+/* Mobile view: larger touch targets */
+body.mobile-view .btn-small,
+body.mobile-view .combo-edit-btn {
+    padding: 10px 16px;
+    font-size: 13px;
+    min-height: 40px;
+}
+
+body.mobile-view .color-picker {
+    width: 40px;
+    height: 40px;
 }
