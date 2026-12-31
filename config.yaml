@@ -27,6 +27,8 @@ display:
   right_x: 720 # X position of right display (left_x + width)
   y: 0         # Y position of both displays
   vsync: true   # Enable vertical sync (locks FPS to display refresh rate)
+  mirror_mode: auto  # auto: same shader + same settings on both displays -> rendered once, copied (or mirrored
+                     # if the shader uses mirrorX) to the other one; off: always render each display separately
 
 # Renderer monitoring configuration
 monitoring:
@@ -64,6 +66,8 @@ bluetoothbridge:
   adapters:
     gamepads: "hci1"    # Bluetooth adapter for gamepads (usually built-in)
     audio: "hci1"       # Bluetooth adapter for audio devices (usually USB dongle)
+  # a scan (pairing) stops by itself after this many seconds, or as soon as a device is connected; 0 = never
+  scan_timeout_s: 90
 
 # ControllerBridge configuration (gamepad input forwarding)
 controllerbridge:
@@ -89,6 +93,13 @@ controllerbridge:
 esp32:
   serial_port: "/dev/ttyUSB0"
   baud_rate: 921600
+
+# Teensy USB bridge configuration (relays isBoop/telemetry since the
+# direct Teensy->ESP32 UART is physically broken)
+teensy:
+  serial_port: "/dev/ttyACM0"
+  baud_rate: 115200
+  usb_vid_pid: "16c0:0483"
 
 # Cast configuration (AirPlay and Spotify Connect)
 cast:
@@ -146,98 +157,11 @@ animations:
         left: {type: "float", value: 1.0, min: -5.0, max: 5.0, step: 0.1}
         right: {type: "float", value: -1.0, min: -5.0, max: 5.0, step: 0.1}
       color1: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}    # White
-      color2: {type: "vec3", value: [0.8, 0.8, 0.8], min: 0.0, max: 1.0, step: 0.01}    # Gray
-      accentColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Black
+      color2: {type: "vec3", value: [0.8, 0.8, 0.8], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}    # Gray
+      accentColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}  # Black
       mirrorX:
         left: {type: "float", value: -1.0, min: -1.0, max: 1.0, step: 2.0}   # Left display: mirrored
         right: {type: "float", value: 1.0, min: -1.0, max: 1.0, step: 2.0}   # Right display: normal
-  portal:
-    type: base
-    name: "Portal"
-    emoji: "🌀"
-    left_shader: "portal.glsl"
-    right_shader: "portal.glsl"
-    render_scale: 0.5  # Render at half resolution (4x performance boost)
-    uniforms:
-      portalOrange:
-        type: vec3
-        value: [1.0, 0.5, 0.0]  # Orange color
-        min: 0.0
-        max: 1.0
-        step: 0.01
-      portalBlue:
-        type: vec3
-        value: [0.0, 0.5, 1.0]  # Blue color
-        min: 0.0
-        max: 1.0
-        step: 0.01
-      portalSpeed:
-        type: float
-        value: 1.0
-        min: 0.1
-        max: 3.0
-        step: 0.1
-      portalIntensity:
-        type: float
-        value: 1.0
-        min: 0.1
-        max: 2.0
-        step: 0.1
-      portalGlow:
-        type: float
-        value: 1.0
-        min: 0.0
-        max: 2.0
-        step: 0.1
-      portalSize:
-        type: float
-        value: 1.0
-        min: 0.5
-        max: 2.0
-        step: 0.1
-  spiral:
-    type: base
-    name: "Spiral"
-    emoji: "🌊"
-    left_shader: "spiral.glsl"
-    right_shader: "spiral.glsl"
-    uniforms:
-      spiralColor:
-        type: vec3
-        value: [1.0, 0.5, 0.2]  # Orange/amber color
-        min: 0.0
-        max: 1.0
-        step: 0.01
-      spiralSpeed:
-        type: float
-        value: 1.0
-        min: 0.1
-        max: 5.0
-        step: 0.1
-      spiralDirection:
-        type: float
-        value: 1.0
-        min: -1.0
-        max: 1.0
-        step: 0.1
-      spiralSize:
-        type: float
-        value: 25.0
-        min: 10.0
-        max: 100.0
-        step: 1.0
-      spiralIntensity:
-        type: float
-        value: 1.0
-        min: 0.1
-        max: 2.0
-        step: 0.1
-      spiralFade:
-        type: float
-        value: 1.0
-        min: 0.0
-        max: 2.0
-        step: 0.1
   aperture:
     type: base
     name: "Aperture"
@@ -249,64 +173,7 @@ animations:
         left: {type: "float", value: 0.5, min: -2.0, max: 2.0, step: 0.1}    # Clockwise rotation
         right: {type: "float", value: -0.5, min: -2.0, max: 2.0, step: 0.1}  # Counter-clockwise rotation
       focusSharpness: {type: "float", value: 360.0, min: 10.0, max: 1000.0, step: 10.0}  # Edge sharpness
-      apertureColor: {type: "vec3", value: [1.0, 0.6, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Orange (RGB sliders)
-  outer_wilds:
-    type: base
-    name: "Outer Wilds"
-    emoji: "🌌"
-    left_shader: "outer_wilds.glsl"
-    right_shader: "outer_wilds.glsl"
-    render_scale: 0.5  # Render at half resolution (4x performance boost)
-    uniforms:
-      cameraX:
-        type: float
-        value: 0.0
-        min: -3.14
-        max: 3.14
-        step: 0.1
-      cameraY:
-        type: float
-        value: 0.0
-        min: -3.14
-        max: 3.14
-        step: 0.1
-      cameraDistance:
-        type: float
-        value: 4.0
-        min: 2.0
-        max: 8.0
-        step: 0.1
-      timeSpeed:
-        type: float
-        value: 1.0
-        min: 0.1
-        max: 3.0
-        step: 0.1
-      sunIntensity:
-        type: float
-        value: 1.0
-        min: 0.1
-        max: 2.0
-        step: 0.1
-      backgroundStars:
-        type: float
-        value: 1.0
-        min: 0.0
-        max: 2.0
-        step: 0.1
-  waves:
-    type: base
-    name: "Waves"
-    emoji: "🌊"
-    left_shader: "waves.glsl"
-    right_shader: "waves.glsl"
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.0, max: 5.0, step: 0.1}
-      color1: {type: "vec3", value: [1.0, 0.5, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Orange
-      color2: {type: "vec3", value: [0.0, 0.5, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Blue
-      intensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
-      scale: {type: "float", value: 5.0, min: 1.0, max: 500.0, step: 0.5}
-
+      apertureColor: {type: "vec3", value: [1.0, 0.6, 0.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Orange (RGB sliders)
   retrowave:
     type: base
     name: "Retrowave"
@@ -317,40 +184,10 @@ animations:
       speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
       gridIntensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
       sunHeight: {type: "float", value: 0.0, min: -0.5, max: 0.5, step: 0.05}
-      sunColor: {type: "vec3", value: [1.0, 0.4, 0.6], min: 0.0, max: 1.0, step: 0.01}  # Pink/orange
-      gridColor: {type: "vec3", value: [1.0, 0.5, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Pink/purple
+      sunColor: {type: "vec3", value: [1.0, 0.4, 0.6], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}  # Pink/orange
+      gridColor: {type: "vec3", value: [1.0, 0.5, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Pink/purple
       skyColor: {type: "vec3", value: [0.0, 0.0, 0.2], min: 0.0, max: 1.0, step: 0.01}  # Dark blue
-      mountainColor: {type: "vec3", value: [0.5, 0.0, 0.5], min: 0.0, max: 1.0, step: 0.01}  # Purple
-
-  seascape:
-    type: base
-    name: "Seascape"
-    emoji: "🌊"
-    left_shader: "seascape.glsl"
-    right_shader: "seascape.glsl"
-    render_scale: 0.25  # Render at 25% resolution for better performance
-    uniforms:
-      seaSpeed: {type: "float", value: 0.8, min: 0.0, max: 3.0, step: 0.1}
-      seaHeight: {type: "float", value: 0.6, min: 0.1, max: 2.0, step: 0.1}
-      seaChoppy: {type: "float", value: 4.0, min: 1.0, max: 10.0, step: 0.5}
-      seaFreq: {type: "float", value: 0.16, min: 0.05, max: 0.5, step: 0.01}
-      seaBase: {type: "vec3", value: [0.0, 0.09, 0.18], min: 0.0, max: 1.0, step: 0.01}  # Deep water color
-      seaWater: {type: "vec3", value: [0.48, 0.54, 0.36], min: 0.0, max: 1.0, step: 0.01}  # Shallow water color (0.8*0.6, 0.9*0.6, 0.6*0.6)
-      skyColor: {type: "vec3", value: [1.0, 0.8, 0.6], min: 0.0, max: 1.0, step: 0.01}  # Sunset orange/yellow
-      cameraHeight: {type: "float", value: 3.5, min: 1.0, max: 10.0, step: 0.5}
-      timeScale: {type: "float", value: 0.3, min: 0.0, max: 1.0, step: 0.05}
-
-  optical_lens:
-    type: base
-    name: "Optical Lens"
-    emoji: "🔮"
-    left_shader: "optical_lens.glsl"
-    right_shader: "optical_lens.glsl"
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      intensity: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
-      scale: {type: "float", value: 9.0, min: 1.0, max: 20.0, step: 0.5}
-      lensColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # White (RGB sliders)
+      mountainColor: {type: "vec3", value: [0.5, 0.0, 0.5], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}  # Purple
 
   hypnosis_tunnel:
     type: base
@@ -362,7 +199,7 @@ animations:
       speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
       intensity: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
       darkness: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 0.05}  # Inverted: 0=bright, 1=dark
-      tunnelColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # White (foreground)
+      tunnelColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # White (foreground)
       backgroundColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Black (background)
 
   hypnosis_classic:
@@ -374,21 +211,8 @@ animations:
     uniforms:
       speed: {type: "float", value: 2.0, min: 0.0, max: 5.0, step: 0.1}
       spiralScale: {type: "float", value: 20.0, min: 5.0, max: 50.0, step: 1.0}
-      foregroundColor: {type: "vec3", value: [0.88, 0.0, 0.52], min: 0.0, max: 1.0, step: 0.01}  # Magenta
+      foregroundColor: {type: "vec3", value: [0.88, 0.0, 0.52], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Magenta
       backgroundColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Black
-
-  chromatic_waves:
-    type: base
-    name: "Chromatic Waves"
-    emoji: "🌊"
-    left_shader: "chromatic_waves.glsl"
-    right_shader: "chromatic_waves.glsl"
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      waveFrequency: {type: "float", value: 3.1415, min: 1.0, max: 10.0, step: 0.1}
-      rippleSpeed: {type: "float", value: 4.0, min: 1.0, max: 10.0, step: 0.5}
-      rippleScale: {type: "float", value: 8.0, min: 2.0, max: 20.0, step: 0.5}
-      colorIntensity: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
 
   hex_kaleidoscope:
     type: base
@@ -399,23 +223,8 @@ animations:
     uniforms:
       speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
       scale: {type: "float", value: 1.0, min: 0.5, max: 2.0, step: 0.1}
-      colorShift: {type: "float", value: 0.0, min: 0.0, max: 6.28, step: 0.1}
+      colorShift: {type: "float", value: 0.0, min: 0.0, max: 6.28, step: 0.1, rainbow: true}
       brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
-
-  infinite_cube:
-    type: base
-    name: "Infinite Cube"
-    emoji: "🔲"
-    left_shader: "infinite_cube.glsl"
-    right_shader: "infinite_cube.glsl"
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
-      cameraAngle: {type: "float", value: 0.0, min: -3.14, max: 3.14, step: 0.1}
-      cameraHeight: {type: "float", value: 1.5, min: 0.5, max: 3.0, step: 0.1}
-      colorX: {type: "vec3", value: [1.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Red (X-axis)
-      colorY: {type: "vec3", value: [0.0, 1.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Green (Y-axis)
-      colorZ: {type: "vec3", value: [0.0, 0.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Blue (Z-axis)
-      backgroundColor: {type: "vec3", value: [0.5, 0.5, 0.5], min: 0.0, max: 1.0, step: 0.01}  # Gray
 
   infinite_mirror:
     type: base
@@ -423,8 +232,9 @@ animations:
     emoji: "🪞"
     left_shader: "infinite_mirror.glsl"
     right_shader: "infinite_mirror.glsl"
-    render_scale: 0.66
     uniforms:
+      mirrorTint: {type: "float", value: 0.3, min: 0.0, max: 1.0, step: 0.05}
+      boopPulse: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
       ledCount: {type: "float", value: 53.0, min: 8.0, max: 100.0, step: 1.0}
       travelSpeed: {type: "float", value: 0.35, min: 0.0, max: 2.0, step: 0.05}
       rotateSpeed: {type: "float", value: 0.08, min: -0.5, max: 0.5, step: 0.01}
@@ -432,8 +242,8 @@ animations:
       depthCurve: {type: "float", value: 0.4, min: 0.3, max: 3.0, step: 0.1}
       glowStrength: {type: "float", value: 4.5, min: 0.0, max: 10.0, step: 0.1}
       brightness: {type: "float", value: 0.85, min: 0.1, max: 2.0, step: 0.05}
-      colorA: {type: "vec3", value: [0.00, 0.85, 1.00], min: 0.0, max: 1.0, step: 0.01}
-      colorB: {type: "vec3", value: [1.00, 0.20, 0.70], min: 0.0, max: 1.0, step: 0.01}
+      colorA: {type: "vec3", value: [0.00, 0.85, 1.00], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorB: {type: "vec3", value: [1.00, 0.20, 0.70], min: 0.0, max: 1.0, step: 0.01, rainbow: true,externalColorAnalogous: true}
       bgGlow: {type: "float", value: 0.18, min: 0.0, max: 1.0, step: 0.01}
       bgFadeCurve: {type: "float", value: 1.0, min: 0.1, max: 4.0, step: 0.1}
 
@@ -462,9 +272,9 @@ animations:
       innerRadius: {type: "float", value: 0.6, min: 0.1, max: 0.9, step: 0.05}
       noiseScale: {type: "float", value: 0.65, min: 0.1, max: 2.0, step: 0.05}
       glowIntensity: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
-      color1: {type: "vec3", value: [0.611765, 0.262745, 0.996078], min: 0.0, max: 1.0, step: 0.01}  # Purple
-      color2: {type: "vec3", value: [0.298039, 0.760784, 0.913725], min: 0.0, max: 1.0, step: 0.01}  # Cyan
-      color3: {type: "vec3", value: [0.062745, 0.078431, 0.600000], min: 0.0, max: 1.0, step: 0.01}  # Dark blue
+      color1: {type: "vec3", value: [0.611765, 0.262745, 0.996078], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Purple
+      color2: {type: "vec3", value: [0.298039, 0.760784, 0.913725], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}  # Cyan
+      color3: {type: "vec3", value: [0.062745, 0.078431, 0.600000], min: 0.0, max: 1.0, step: 0.01, rainbow: true}  # Dark blue
       backgroundColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}  # Black
 
   plasma_globe:
@@ -473,14 +283,15 @@ animations:
     emoji: "⚡"
     left_shader: "plasma_globe.glsl"
     right_shader: "plasma_globe.glsl"
-    render_scale: 0.25  # Complex volumetric raymarching shader, render at half resolution
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
     uniforms:
       speed: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
       numRays: {type: "float", value: 13.0, min: 5.0, max: 25.0, step: 1.0}
       squiggliness: {type: "float", value: 0.5, min: 0.0, max: 1.5, step: 0.1}  # Lower = smoother paths
       rotationSpeed: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
-      plasmaColor1: {type: "vec3", value: [0.2, 0.5, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Cyan/blue
-      plasmaColor2: {type: "vec3", value: [1.0, 0.2, 0.8], min: 0.0, max: 1.0, step: 0.01}  # Magenta/pink
+      plasmaColor1: {type: "vec3", value: [0.2, 0.5, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Cyan/blue
+      plasmaColor2: {type: "vec3", value: [1.0, 0.2, 0.8], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}  # Magenta/pink
       brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
 
   monster:
@@ -489,61 +300,14 @@ animations:
     emoji: "👾"
     left_shader: "monster.glsl"
     right_shader: "monster.glsl"
-    render_scale: 0.33  # Raymarching shader, render at half resolution for better performance
+    render_scale: 0.9  # v2 2026-11-30: 2D rebuild, 60 fps at 0.9
     uniforms:
       speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
       rotationSpeed: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
       iterations: {type: "float", value: 4.0, min: 1.0, max: 8.0, step: 1.0}
-      tunnelColor: {type: "vec3", value: [0.1, 0.7, 0.7], min: 0.0, max: 1.0, step: 0.01}  # Cyan
-      glowColor: {type: "vec3", value: [0.1, 1.0, 0.1], min: 0.0, max: 1.0, step: 0.01}  # Green
+      tunnelColor: {type: "vec3", value: [0.1, 0.7, 0.7], min: 0.0, max: 1.0, step: 0.01, rainbow: true,externalColor: true}  # Cyan
+      glowColor: {type: "vec3", value: [0.1, 1.0, 0.1], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}  # Green
       glowIntensity: {type: "float", value: 3.0, min: 0.0, max: 10.0, step: 0.5}
-      brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
-
-  sun:
-    type: base
-    name: "Sun"
-    emoji: "☀️"
-    left_shader: "sun.glsl"
-    right_shader: "sun.glsl"
-    render_scale: 0.5
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      brightness: {type: "float", value: 0.5, min: 0.0, max: 1.5, step: 0.05}
-      coronaScale: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      turbulence: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
-      sunColor: {type: "vec3", value: [0.8, 0.65, 0.3], min: 0.0, max: 1.0, step: 0.01}  # Orange
-      coronaColor: {type: "vec3", value: [0.8, 0.35, 0.1], min: 0.0, max: 1.0, step: 0.01}  # Orange-red
-
-  fractal_land:
-    type: base
-    name: "Fractal Land"
-    emoji: "🏔️"
-    left_shader: "fractal_land.glsl"
-    right_shader: "fractal_land.glsl"
-    render_scale: 0.25  # Complex raymarching shader
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      edgeIntensity: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      sunSize: {type: "float", value: 7.0, min: 3.0, max: 15.0, step: 0.5}
-      skyColor: {type: "vec3", value: [0.5, 0.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Purple
-      sunColor: {type: "vec3", value: [1.0, 0.9, 0.5], min: 0.0, max: 1.0, step: 0.01}  # Yellow
-      landColor: {type: "vec3", value: [1.0, 0.9, 0.3], min: 0.0, max: 1.0, step: 0.01}  # Yellow-white
-      brightness: {type: "float", value: 1.2, min: 0.1, max: 2.0, step: 0.1}
-      waves: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}  # Toggle waves
-
-  radar:
-    type: base
-    name: "Radar"
-    emoji: "📡"
-    left_shader: "radar.glsl"
-    right_shader: "radar.glsl"
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      scanSpeed: {type: "float", value: 1.0, min: 0.0, max: 5.0, step: 0.1}
-      color1: {type: "vec3", value: [0.74, 0.95, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Light blue
-      color2: {type: "vec3", value: [0.87, 0.98, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Pale blue
-      color3: {type: "vec3", value: [0.35, 0.76, 0.83], min: 0.0, max: 1.0, step: 0.01}  # Teal
-      targetColor: {type: "vec3", value: [1.0, 0.38, 0.227], min: 0.0, max: 1.0, step: 0.01}  # Red/orange
       brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
 
   mario:
@@ -558,21 +322,6 @@ animations:
       brightness: {type: "float", value: 1.0, min: 0.5, max: 2.0, step: 0.1}
       crtEffect: {type: "float", value: 0.844, min: 0.0, max: 2.0, step: 0.001}
 
-  protean_clouds:
-    type: base
-    name: "Protean Clouds"
-    emoji: "☁️"
-    left_shader: "protean_clouds.glsl"
-    right_shader: "protean_clouds.glsl"
-    render_scale: 0.1
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      density: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
-      turbulence: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      cloudColor1: {type: "vec3", value: [0.2, 0.4, 0.6], min: 0.0, max: 1.0, step: 0.01}
-      cloudColor2: {type: "vec3", value: [0.8, 0.9, 1.0], min: 0.0, max: 1.0, step: 0.01}
-      brightness: {type: "float", value: 1.0, min: 0.1, max: 2.0, step: 0.1}
-
   absolute_solver:
     type: base
     name: "Absolute Solver"
@@ -580,29 +329,18 @@ animations:
     left_shader: "absolute_solver.glsl"
     right_shader: "absolute_solver.glsl"
     uniforms:
-      gradBottom: {type: "vec3", value: [0.75, 0.2, 0.95], min: 0.0, max: 1.0, step: 0.01}  # Purple
-      gradTop: {type: "vec3", value: [0.95, 0.85, 0.2], min: 0.0, max: 1.0, step: 0.01}     # Yellow
-      gradPower: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}                  # Gradient curve
-      bgColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}       # Black background
-      glitchIntensity: {type: "float", value: 0.95, min: 0.0, max: 1.0, step: 0.05}         # Glitch strength
-      glitchRate: {type: "float", value: 5.9, min: 1.0, max: 15.0, step: 0.1}               # Glitch frequency
-      rotationSpeed: {type: "float", value: 0.0, min: -3.0, max: 3.0, step: 0.1}            # Logo rotation speed (0 = still)
-      headVariant: {type: "int", value: 0, min: 0, max: 1, step: 1}                          # 0 = arrow, 1 = hex
-
-  jax_abstraction:
-    type: base
-    name: "Jax Abstraction"
-    emoji: "🌈"
-    left_shader: "jax_abstraction.glsl"
-    right_shader: "jax_abstraction.glsl"
-    render_scale: 0.25  # Raymarching shader, render at half resolution for better performance
-    uniforms:
-      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      tunnelSpeed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
-      colorSpeed: {type: "float", value: 0.1, min: 0.0, max: 1.0, step: 0.01}
-      glowIntensity: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
-      corridorWidth: {type: "float", value: 2.0, min: 0.5, max: 4.0, step: 0.1}
-      gamma: {type: "float", value: 0.6, min: 0.1, max: 1.5, step: 0.05}
+      uziColor: {type: "vec3", value: [0.72, 0.3, 1.0], min: 0.0, max: 1.0, step: 0.01}       # Uzi's purple
+      cynColor: {type: "vec3", value: [1.0, 0.66, 0.12], min: 0.0, max: 1.0, step: 0.01}      # Cyn's yellow-orange
+      host: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}                       # 0 = Uzi, 1 = Cyn (boop = the other one takes over)
+      glyphCycle: {type: "float", value: 10.0, min: 0.0, max: 60.0, step: 1.0}               # seconds per glyph (0 = Translate only)
+      fixedGlyph: {type: "float", value: -1.0, min: -1.0, max: 3.0, step: 1.0}                      # -1 = cycle, 0 Translate, 1 Scale, 2 Rotate, 3 Edit
+      glitchIntensity: {type: "float", value: 0.8, min: 0.0, max: 1.0, step: 0.05}
+      glitchRate: {type: "float", value: 4.0, min: 0.5, max: 15.0, step: 0.5}
+      rotationSpeed: {type: "float", value: 0.0, min: -3.0, max: 3.0, step: 0.05}
+      codeAmount: {type: "float", value: 0.7, min: 0.0, max: 1.5, step: 0.05}
+      glyphSize: {type: "float", value: 0.42, min: 0.2, max: 0.47, step: 0.01}
+      nullOnBoop: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+      boopMode: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}                     # 0 = MISS ME? then [NULL], 1 = one of the two at random
 
   balatro:
     type: base
@@ -618,59 +356,240 @@ animations:
       contrast: {type: "float", value: 3.5, min: 1.0, max: 10.0, step: 0.1}
       lighting: {type: "float", value: 0.4, min: 0.0, max: 1.0, step: 0.05}
       pixelFilter: {type: "float", value: 745.0, min: 100.0, max: 2000.0, step: 10.0}
-      color1: {type: "vec3", value: [0.871, 0.267, 0.231], min: 0.0, max: 1.0, step: 0.01}  # Red
-      color2: {type: "vec3", value: [0.0, 0.42, 0.706], min: 0.0, max: 1.0, step: 0.01}    # Blue
+      color1: {type: "vec3", value: [0.871, 0.267, 0.231], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Red
+      color2: {type: "vec3", value: [0.0, 0.42, 0.706], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}    # Blue
       color3: {type: "vec3", value: [0.086, 0.137, 0.145], min: 0.0, max: 1.0, step: 0.01} # Dark
       isRotate: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}  # 0 = static, 1 = rotating
-
-  audio_fft:
-    type: base
-    name: "Audio FFT"
-    emoji: "🎵"
-    left_shader: "audio_fft.glsl"
-    right_shader: "audio_fft.glsl"
-    uniforms:
-      gain: {type: "float", value: 1.0, min: 0.1, max: 5.0, step: 0.1}
-
-  audio_lcd:
-    type: base
-    name: "Audio LCD"
-    emoji: "📟"
-    left_shader: "audio_lcd.glsl"
-    right_shader: "audio_lcd.glsl"
-    uniforms:
-      gain: {type: "float", value: 1.0, min: 0.1, max: 5.0, step: 0.1}
 
   audio_circle:
     type: base
     name: "Audio Circle"
     emoji: "🔮"
-    render_scale: 0.5
+    render_scale: 0.75  # was 0.5; v2 does the audio analysis once per frame (60 fps without picom)
     left_shader: "audio_circle.glsl"
     right_shader: "audio_circle.glsl"
+    resources:
+      iChannel0: {type: audio}
     uniforms:
       gain: {type: "float", value: 1.5, min: 0.1, max: 5.0, step: 0.1}
       speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
       ringRadius: {type: "float", value: 0.3, min: 0.1, max: 0.45, step: 0.01}
       barLength: {type: "float", value: 0.15, min: 0.05, max: 0.3, step: 0.01}
       glowIntensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
-      rainbow: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+      rainbow: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0, rainbow: true}
       baseColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}
 
   audio_circle_bars:
     type: base
     name: "Audio Circle Bars"
     emoji: "🎚️"
-    render_scale: 0.5
+    render_scale: 1.0
     left_shader: "audio_circle_bars.glsl"
     right_shader: "audio_circle_bars.glsl"
+    resources:
+      iChannel0: {type: audio}
+      uCenterImage: {type: image, file: "liquicity-white.png"}
+      #uCenterImage: {type: video, file: "bad_apple.mp4"}
     uniforms:
       speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
       ringRadius: {type: "float", value: 0.24, min: 0.1, max: 0.45, step: 0.01}
       barLength: {type: "float", value: 0.33, min: 0.05, max: 0.6, step: 0.01}
       barCount: {type: "float", value: 20.0, min: 5.0, max: 60.0, step: 1.0}
-      rainbow: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+      minBarLen: {type: "float", value: 0.02, min: 0.0, max: 0.1, step: 0.005}
+      freqMaxHz: {type: "float", value: 6000.0, min: 500.0, max: 6000.0, step: 250.0}  # Capped at audio_capture.max_freq_hz - texture has no data above that
+      rainbow: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0, rainbow: true}
       baseColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      rotSpeed: {type: "float", value: 5.0, min: -60.0, max: 60.0, step: 1.0}  # Bar ring rotation, degrees/sec
+      wobbleGain: {type: "float", value: 0.0035, min: 0.0, max: 0.02, step: 0.0005}  # Overall shake amount
+      boostFreqHz: {type: "float", value: 3000.0, min: 200.0, max: 6000.0, step: 100.0}  # Shelf boost starts here, ramps up to freqMaxHz
+      boostGain: {type: "float", value: 0.0, min: 0.0, max: 5.0, step: 0.1}  # Extra gain reached at freqMaxHz (0 = off)
+      barDamping: {type: "float", value: 0.0, min: 0.0, max: 0.95, step: 0.05}  # Shader-side smoothing via feedback texture (0 = instant, higher = smoother/slower)
+      imageTint: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Recolors uCenterImage by luminance; white = original colors
+
+  hexagone:
+    type: base
+    name: "Hexagone"
+    emoji: "⬡"
+    left_shader: "01_hexagone.glsl"
+    right_shader: "01_hexagone.glsl"
+    uniforms:
+      hexColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      bgColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}
+      rotSpeed: {type: "float", value: 0.04, min: -1.0, max: 1.0, step: 0.01}
+      size: {type: "float", value: 0.15, min: 0.05, max: 0.4, step: 0.01}
+
+  cube_3d:
+    type: base
+    name: "Cube 3D"
+    emoji: "🎲"
+    left_shader: "03_cube_3d.glsl"
+    right_shader: "03_cube_3d.glsl"
+    uniforms:
+      colorX: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorY: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      colorZ: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      bgColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}
+      rotSpeed: {type: "float", value: 0.1, min: -1.0, max: 1.0, step: 0.01}
+      size: {type: "float", value: 0.15, min: 0.05, max: 0.4, step: 0.01}
+
+  rainbow_hex:
+    type: base
+    name: "Rainbow Hex"
+    emoji: "🌈"
+    left_shader: "03_rainbow.glsl"
+    right_shader: "03_rainbow.glsl"
+    uniforms:
+      hexColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+      bgColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}
+      speed: {type: "float", value: -0.6, min: -3.0, max: 3.0, step: 0.1}
+      spread: {type: "float", value: 0.6, min: 0.0, max: 2.0, step: 0.05}
+      size: {type: "float", value: 0.15, min: 0.05, max: 0.4, step: 0.01}
+      transition: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 0.05, rainbow: true}
+      rotSpeed: {type: "float", value: 0.0, min: -1.0, max: 1.0, step: 0.01}
+
+  galaxy_of_dreams:
+    type: base
+    name: "Galaxy of Dreams"
+    emoji: "🌌"
+    left_shader: "04_galaxy_of_dreams.glsl"
+    right_shader: "04_galaxy_of_dreams.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      hexSize: {type: "float", value: 0.21, min: 0.1, max: 0.4, step: 0.01}
+      hexColor: {type: "vec3", value: [0.35, 0.75, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      bgColor: {type: "vec3", value: [0.01, 0.0, 0.04], min: 0.0, max: 1.0, step: 0.01}
+      colorB: {type: "vec3", value: [0.55, 0.12, 0.88], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorC: {type: "vec3", value: [0.05, 0.80, 0.72], min: 0.0, max: 1.0, step: 0.01, rainbow: true,externalColorAnalogous: true}
+      speed: {type: "float", value: 0.28, min: 0.0, max: 2.0, step: 0.05}
+      intensity: {type: "float", value: 0.9, min: 0.0, max: 2.0, step: 0.1}
+      transition: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 0.05}
+      starDensity: {type: "float", value: 7.0, min: 0.0, max: 20.0, step: 0.5}
+      glow: {type: "float", value: 0.04, min: 0.0, max: 0.3, step: 0.01}
+      rotSpeed: {type: "float", value: 0.04, min: -1.0, max: 1.0, step: 0.01}
+
+  dnb_tunnel:
+    type: base
+    name: "DnB Tunnel"
+    emoji: "🎵"
+    left_shader: "05_dnb_tunnel.glsl"
+    right_shader: "05_dnb_tunnel.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 0.05}
+      beatDiv: {type: "float", value: 2.0, min: 1.0, max: 8.0, step: 1.0}
+      hexColor: {type: "vec3", value: [0.15, 0.75, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      bgColor: {type: "vec3", value: [0.0, 0.0, 0.02], min: 0.0, max: 1.0, step: 0.01}
+      colorB: {type: "vec3", value: [0.85, 0.10, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorC: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      intensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      bpm: {type: "float", value: 174.0, min: 60.0, max: 200.0, step: 1.0}
+      transition: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 0.05}
+      rotSpeed: {type: "float", value: 0.0, min: -1.0, max: 1.0, step: 0.01}
+      coreSpin: {type: "float", value: 0.0, min: -2.0, max: 2.0, step: 0.05}
+
+  dnb_envol:
+    type: base
+    name: "DnB Envol"
+    emoji: "🕊️"
+    left_shader: "dnb_envol.glsl"
+    right_shader: "dnb_envol.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 0.05}
+      bgColor: {type: "vec3", value: [0.0, 0.0, 0.02], min: 0.0, max: 1.0, step: 0.01}
+      colorB: {type: "vec3", value: [1.0, 0.12, 0.56], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorC: {type: "vec3", value: [1.0, 0.55, 0.1], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      intensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      bpm: {type: "float", value: 174.0, min: 60.0, max: 200.0, step: 1.0}
+      beatOffset: {type: "float", value: 0.0, min: 0.0, max: 3.0, step: 1.0}
+
+  crystal_field:
+    type: base
+    name: "Crystal Field"
+    emoji: "💎"
+    left_shader: "07_crystal_field.glsl"
+    right_shader: "07_crystal_field.glsl"
+    uniforms:
+      size: {type: "float", value: 0.03, min: 0.01, max: 0.1, step: 0.005}
+      bgColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}
+      hexColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01,rainbow: true, externalColor: true}
+      colorB: {type: "vec3", value: [0.55, 0.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorC: {type: "vec3", value: [0.0, 0.8, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      speed: {type: "float", value: 1.5, min: 0.0, max: 4.0, step: 0.1}
+      density: {type: "float", value: 3.0, min: 0.5, max: 8.0, step: 0.1}
+      rotSpeed: {type: "float", value: 0.02, min: -1.0, max: 1.0, step: 0.01}
+
+  hex_pulse:
+    type: base
+    name: "Hex Pulse"
+    emoji: "🔆"
+    left_shader: "08_hex_pulse.glsl"
+    right_shader: "08_hex_pulse.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      rotSpeed: {type: "float", value: 0.1, min: -1.0, max: 1.0, step: 0.01}
+      bgColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}
+      hexColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      colorB: {type: "vec3", value: [0.55, 0.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorC: {type: "vec3", value: [0.0, 0.8, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      speed: {type: "float", value: 2.0, min: 0.0, max: 5.0, step: 0.1}
+      density: {type: "float", value: 6.0, min: 1.0, max: 15.0, step: 0.5}
+      orbRadius: {type: "float", value: 0.35, min: 0.0, max: 0.6, step: 0.01}
+
+  hex_corridor:
+    type: base
+    name: "Hex Corridor"
+    emoji: "🌀"
+    left_shader: "09_hex_corridor.glsl"
+    right_shader: "09_hex_corridor.glsl"
+    uniforms:
+      bgColor: {type: "vec3", value: [0.0, 0.0, 0.0], min: 0.0, max: 1.0, step: 0.01}
+      hexColor: {type: "vec3", value: [0.10, 0.72, 1.00], min: 0.0, max: 1.0, step: 0.01}
+      colorB: {type: "vec3", value: [0.55, 0.00, 1.00], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorC: {type: "vec3", value: [0.00, 0.20, 0.55], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      speed: {type: "float", value: 0.45, min: 0.0, max: 2.0, step: 0.05}
+      intensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      fov: {type: "float", value: 0.85, min: 0.3, max: 1.5, step: 0.05}
+      transition: {type: "float", value: 0.9, min: 0.0, max: 1.0, step: 0.05}
+      rotSpeed: {type: "float", value: 0.06, min: -1.0, max: 1.0, step: 0.01}
+
+  cube_orbital:
+    type: base
+    name: "Cube Orbital"
+    emoji: "🛸"
+    left_shader: "10_cube_orbital.glsl"
+    right_shader: "10_cube_orbital.glsl"
+    uniforms:
+      rotSpeed: {type: "float", value: 0.09, min: -1.0, max: 1.0, step: 0.01}
+      bgColor: {type: "vec3", value: [0.01, 0.01, 0.03], min: 0.0, max: 1.0, step: 0.01}
+      hexColor: {type: "vec3", value: [0.10, 0.72, 1.00], min: 0.0, max: 1.0, step: 0.01, externalColor: true ,rainbow: true}
+      colorB: {type: "vec3", value: [0.55, 0.00, 1.00], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorC: {type: "vec3", value: [1.00, 1.00, 1.00], min: 0.0, max: 1.0, step: 0.01, rainbow: true,externalColorAnalogous: true}
+      colorD: {type: "vec3", value: [1.00, 1.00, 1.00], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      intensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      camSpeed: {type: "float", value: 0.07, min: -0.5, max: 0.5, step: 0.01}
+      groundBase: {type: "vec3", value: [0.06, 0.07, 0.10], min: 0.0, max: 1.0, step: 0.01}
+      pulsePeriod: {type: "float", value: 2.7586, min: 0.5, max: 6.0, step: 0.05}
+      pulseCol: {type: "vec3", value: [0.12, 0.80, 1.00], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+
+  dvd_logo:
+    type: base
+    name: "DVD Logo"
+    emoji: "📀"
+    left_shader: "dvd_logo.glsl"
+    right_shader: "dvd_logo.glsl"
+    resources:
+      uLogo: {type: image, file: "liquicity-white.png"}
+    uniforms:
+      speed:    {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
+      logoSize: {type: "float", value: 0.15, min: 0.05, max: 0.30, step: 0.01}
+      logoTint: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Recolors uLogo by luminance; white = original colors
 
   french_baguette:
     name: "French Baguette"
@@ -691,15 +610,715 @@ animations:
         max: 0.6
         step: 0.05
 
+  liquicity_yearmix:
+    type: base
+    name: "Liquicity Yearmix"
+    emoji: "🌠"
+    left_shader: "liquicity_yearmix.glsl"
+    right_shader: "liquicity_yearmix.glsl"
+    resources:
+      uLogo: {type: image, file: "liquicity-colored.png"}
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      flightSpeed: {type: "float", value: 1.0, min: 0.1, max: 3.0, step: 0.1}
+      density: {type: "float", value: 1.0, min: 0.2, max: 2.0, step: 0.1}
+      colorSpeed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      horizonBand: {type: "float", value: 0.35, min: 0.1, max: 1.0, step: 0.05}
+      starDensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      logoScale: {type: "float", value: 1.0, min: 0.5, max: 2.0, step: 0.05}
+      glowIntensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      logoTint: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Recolors uLogo by luminance; white = original colors
+
+  liquicity_nebula_flight:
+    type: base
+    name: "Liquicity Nebula Flight"
+    emoji: "🚀"
+    left_shader: "liquicity_nebula_flight.glsl"
+    right_shader: "liquicity_nebula_flight.glsl"
+    resources:
+      uLogo: {type: image, file: "liquicity-colored.png"}
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      flightSpeed: {type: "float", value: 3.0, min: 0.1, max: 3.0, step: 0.1}
+      density: {type: "float", value: 1.012, min: 0.2, max: 2.0, step: 0.1}
+      cloudColor: {type: "vec3", value: [0.55, 0.35, 0.85], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      dustStrength: {type: "float", value: 0.95, min: 0.0, max: 1.0, step: 0.05}
+      horizonBand: {type: "float", value: 1.0, min: 0.1, max: 1.0, step: 0.05}
+      starDensity: {type: "float", value: 1.276, min: 0.0, max: 2.0, step: 0.1}
+      logoScale: {type: "float", value: 1.284, min: 0.5, max: 2.0, step: 0.05}
+      glowIntensity: {type: "float", value: 1.362, min: 0.0, max: 2.0, step: 0.1}
+      cloudSharpness: {type: "float", value: 2.5, min: 0.3, max: 2.5, step: 0.1}
+      logoTint: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Recolors uLogo by luminance; white = original colors
+
+  liquicity_deep_galaxy:
+    type: base
+    name: "Liquicity Deep Galaxy"
+    emoji: "🪼"
+    render_scale: 0.75  # Cheaper than nebula_flight but still layered noise + caustics + bubbles, keep headroom on Pi
+    left_shader: "liquicity_deep_galaxy.glsl"
+    right_shader: "liquicity_deep_galaxy.glsl"
+    resources:
+      uLogo: {type: image, file: "liquicity-colored.png"}
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      flowSpeed: {type: "float", value: 0.5, min: 0.1, max: 3.0, step: 0.1}
+      density: {type: "float", value: 1.0, min: 0.2, max: 2.0, step: 0.1}
+      deepColor: {type: "vec3", value: [0.05, 0.35, 0.95], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      glowColor: {type: "vec3", value: [0.0, 0.9, 0.75], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      accentColor: {type: "vec3", value: [0.75, 0.15, 0.95], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      causticStrength: {type: "float", value: 0.6, min: 0.0, max: 2.0, step: 0.05}
+      causticSpeed: {type: "float", value: 0.4, min: 0.0, max: 2.0, step: 0.05}
+      planktonDensity: {type: "float", value: 1.2, min: 0.0, max: 2.0, step: 0.1}
+      bubbleAmount: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      vignette: {type: "float", value: 0.5, min: 0.0, max: 1.0, step: 0.05}
+      logoScale: {type: "float", value: 1.0, min: 0.5, max: 2.0, step: 0.05}
+      glowIntensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.1}
+      logoOpacity: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 0.05}
+      logoTint: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}  # Recolors uLogo by luminance; white = original colors
+
+  heartbeat:
+    type: base
+    name: "Heartbeat"
+    emoji: "💓"
+    left_shader: "heartbeat.glsl"
+    right_shader: "heartbeat.glsl"
+    uniforms:
+      bpm: {type: "float", value: 174.0, min: 40.0, max: 220.0, step: 1.0}
+      heartColor: {type: "vec3", value: [1.0, 0.28, 0.62], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}  # Bubblegum pink
+      borderColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      borderThickness: {type: "float", value: 0.16, min: 0.02, max: 0.4, step: 0.01}  # Fraction of the heart's own shape, not screen units
+      bgColorA: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      bgColorB: {type: "vec3", value: [0.65, 0.85, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      size: {type: "float", value: 0.32, min: 0.15, max: 0.5, step: 0.01}
+      pulseStrength: {type: "float", value: 0.22, min: 0.0, max: 0.6, step: 0.02}
+      sweepSpread: {type: "float", value: 5.0, min: 0.5, max: 8.0, step: 0.1}  # How far the heart-shaped wipe grows each beat; high enough to cover the whole frame before the next beat
+
+  aurora_waves:
+    type: base
+    name: "Aurora Waves"
+    emoji: "〰️"
+    left_shader: "aurora_waves.glsl"
+    right_shader: "aurora_waves.glsl"
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.1}
+      color1: {type: "vec3", value: [0.05, 0.05, 0.3], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      color2: {type: "vec3", value: [0.1, 0.65, 0.85], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      waveColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      intensity: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
 # Audio FFT capture settings for audio-reactive shaders
+  # ---------------------------------------------------------------- proposals 2026-11-29 (Shader-Propositions)
+  noir_rain_window:
+    type: base
+    name: "Noir - Rain Window"
+    emoji: "🌧️"
+    left_shader: "noir_rain_window.glsl"
+    right_shader: "noir_rain_window.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      neonColor: {type: "vec3", value: [0.95, 0.08, 0.15], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      rainAmount: {type: "float", value: 0.75, min: 0.0, max: 1.0, step: 0.05}
+      bokehSize: {type: "float", value: 1.0, min: 0.4, max: 1.6, step: 0.05}
+      grain: {type: "float", value: 0.6, min: 0.0, max: 1.5, step: 0.05}
+      neonFlicker: {type: "float", value: 0.5, min: 0.0, max: 1.0, step: 0.05}
+
+  noir_office:
+    type: base
+    name: "Noir - Detective Office"
+    emoji: "🕵️"
+    left_shader: "noir_office.glsl"
+    right_shader: "noir_office.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      lightTint: {type: "vec3", value: [1.0, 0.93, 0.8], min: 0.0, max: 1.0, step: 0.01}
+      smokeAmount: {type: "float", value: 0.8, min: 0.0, max: 1.5, step: 0.05}
+      fanSpeed: {type: "float", value: 0.6, min: 0.0, max: 3.0, step: 0.05}
+      slatCount: {type: "float", value: 11.0, min: 4.0, max: 20.0, step: 1.0}
+      carPeriod: {type: "float", value: 14.0, min: 0.0, max: 60.0, step: 1.0}
+      grain: {type: "float", value: 0.6, min: 0.0, max: 1.5, step: 0.05}
+
+  noir_streetlamp:
+    type: base
+    name: "Noir - Streetlamp"
+    emoji: "🎩"
+    left_shader: "noir_streetlamp.glsl"
+    right_shader: "noir_streetlamp.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      filmTint: {type: "vec3", value: [1.0, 0.96, 0.88], min: 0.0, max: 1.0, step: 0.01}
+      emberColor: {type: "vec3", value: [1.0, 0.45, 0.1], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      rainAmount: {type: "float", value: 0.8, min: 0.0, max: 1.5, step: 0.05}
+      fogAmount: {type: "float", value: 0.7, min: 0.0, max: 1.0, step: 0.05}
+      irisPeriod: {type: "float", value: 30.0, min: 0.0, max: 120.0, step: 1.0}
+      filmDamage: {type: "float", value: 0.7, min: 0.0, max: 1.5, step: 0.05}
+
+  hex_hud:
+    type: base
+    name: "Hex - Proto HUD"
+    emoji: "🛰️"
+    left_shader: "hex_hud.glsl"
+    right_shader: "hex_hud.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      primaryColor: {type: "vec3", value: [0.0, 0.35, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      secondaryColor: {type: "vec3", value: [0.43, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      accentColor: {type: "vec3", value: [0.92, 0.96, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      scanSpeed: {type: "float", value: 0.9, min: -3.0, max: 3.0, step: 0.05}
+      gridScale: {type: "float", value: 14.0, min: 6.0, max: 30.0, step: 1.0}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
+  hex_circuit:
+    type: base
+    name: "Hex - Circuit"
+    emoji: "🔌"
+    left_shader: "hex_circuit.glsl"
+    right_shader: "hex_circuit.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      boardColor: {type: "vec3", value: [0.03, 0.06, 0.14], min: 0.0, max: 1.0, step: 0.01}
+      traceColor: {type: "vec3", value: [0.05, 0.25, 0.65], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      pulseColor: {type: "vec3", value: [0.5, 0.85, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      pulseSpeed: {type: "float", value: 0.35, min: 0.05, max: 2.0, step: 0.05}
+      density: {type: "float", value: 0.55, min: 0.1, max: 1.0, step: 0.05}
+      scale: {type: "float", value: 9.0, min: 4.0, max: 20.0, step: 0.5}
+
+  hex_shield:
+    type: base
+    name: "Hex - Shield"
+    emoji: "🛡️"
+    left_shader: "hex_shield.glsl"
+    right_shader: "hex_shield.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+      iChannel0: {type: audio}
+    uniforms:
+      shieldColor: {type: "vec3", value: [0.3, 0.7, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      impactColor: {type: "vec3", value: [0.95, 0.98, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      hexScale: {type: "float", value: 16.0, min: 6.0, max: 30.0, step: 1.0}
+      impactRate: {type: "float", value: 1.0, min: 0.1, max: 4.0, step: 0.1}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
+  rave_lasers:
+    type: base
+    name: "Rave - Laser Show"
+    emoji: "🟢"
+    left_shader: "rave_lasers.glsl"
+    right_shader: "rave_lasers.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+      iChannel0: {type: audio}
+    uniforms:
+      laserColor: {type: "vec3", value: [0.1, 1.0, 0.3], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      rainbowMix: {type: "float", value: 0.6, min: 0.0, max: 1.0, step: 0.05}
+      beamCount: {type: "float", value: 6.0, min: 1.0, max: 9.0, step: 1.0}
+      sweepSpeed: {type: "float", value: 0.7, min: 0.0, max: 3.0, step: 0.05}
+      hazeAmount: {type: "float", value: 0.8, min: 0.0, max: 1.0, step: 0.05}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      crowdAmount: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+
+  rave_vinyl:
+    type: base
+    name: "Rave - Vinyl"
+    emoji: "💿"
+    left_shader: "rave_vinyl.glsl"
+    right_shader: "rave_vinyl.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      labelColor: {type: "vec3", value: [0.0, 0.35, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      glowColor: {type: "vec3", value: [0.43, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      rpm: {type: "float", value: 33.3, min: 0.0, max: 78.0, step: 0.1}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
+  rave_echo:
+    type: base
+    name: "Rave - Kick Echo"
+    emoji: "💥"
+    left_shader: "rave_echo.glsl"
+    right_shader: "rave_echo.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      baseColor: {type: "vec3", value: [0.3, 0.6, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorSpeed: {type: "float", value: 0.6, min: 0.0, max: 3.0, step: 0.05}
+      zoom: {type: "float", value: 1.03, min: 1.0, max: 1.08, step: 0.005}
+      decay: {type: "float", value: 0.97, min: 0.8, max: 0.995, step: 0.005}
+      hueShift: {type: "float", value: 0.01, min: -0.1, max: 0.1, step: 0.005}
+      spin: {type: "float", value: 0.004, min: -0.05, max: 0.05, step: 0.001}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
+  # ---------------------------------------------------------------- proposals 2026-11-29, second batch
+  noir_fingerprint:
+    type: base
+    name: "Noir - Paw Prints"
+    emoji: "🔍"
+    left_shader: "noir_fingerprint.glsl"
+    right_shader: "noir_fingerprint.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      paperColor: {type: "vec3", value: [0.86, 0.8, 0.66], min: 0.0, max: 1.0, step: 0.01}
+      inkColor: {type: "vec3", value: [0.08, 0.07, 0.08], min: 0.0, max: 1.0, step: 0.01}
+      markColor: {type: "vec3", value: [0.8, 0.05, 0.05], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      lensSize: {type: "float", value: 0.15, min: 0.08, max: 0.3, step: 0.01}
+      zoom: {type: "float", value: 2.3, min: 1.2, max: 4.0, step: 0.1}
+      grain: {type: "float", value: 0.6, min: 0.0, max: 1.5, step: 0.05}
+
+  hex_aperture:
+    type: base
+    name: "Hex - Aperture (boop)"
+    emoji: "📷"
+    left_shader: "hex_aperture.glsl"
+    right_shader: "hex_aperture.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      bladeColor: {type: "vec3", value: [0.55, 0.6, 0.7], min: 0.0, max: 1.0, step: 0.01}
+      coreColor: {type: "vec3", value: [0.0, 0.35, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      glowColor: {type: "vec3", value: [0.43, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      openness: {type: "float", value: 0.35, min: 0.0, max: 1.0, step: 0.05}
+      breathe: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
+  hex_link:
+    type: base
+    name: "Hex - Link (2 screens)"
+    emoji: "🔗"
+    left_shader: "hex_link.glsl"
+    right_shader: "hex_link.glsl"
+    uniforms:
+      side:
+        left: {type: "float", value: -1.0, min: -1.0, max: 1.0, step: 2.0}
+        right: {type: "float", value: 1.0, min: -1.0, max: 1.0, step: 2.0}
+      lineColor: {type: "vec3", value: [0.0, 0.35, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      pulseColor: {type: "vec3", value: [0.6, 0.9, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      nodeColor: {type: "vec3", value: [0.43, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      pulseSpeed: {type: "float", value: 0.25, min: 0.05, max: 1.5, step: 0.05}
+      gap: {type: "float", value: 1.0, min: 0.0, max: 4.0, step: 0.1}
+
+  rave_drop:
+    type: base
+    name: "Rave - Drop"
+    emoji: "🔊"
+    left_shader: "rave_drop.glsl"
+    right_shader: "rave_drop.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      colorA: {type: "vec3", value: [0.0, 0.35, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      colorB: {type: "vec3", value: [0.6, 0.9, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      sensitivity: {type: "float", value: 1.0, min: 0.3, max: 3.0, step: 0.1}
+      strobe: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 0.05}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
+  # ---------------------------------------------------------------- proposals 2026-11-29, psychedelic
+  rave_trip:
+    type: base
+    name: "Rave - Trip"
+    emoji: "🌀"
+    left_shader: "rave_trip.glsl"
+    right_shader: "rave_trip.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+      iChannel0: {type: audio}
+    uniforms:
+      zoomSpeed: {type: "float", value: 0.25, min: -1.0, max: 1.0, step: 0.05}
+      warp: {type: "float", value: 1.0, min: 0.0, max: 2.5, step: 0.05}
+      colorSpeed: {type: "float", value: 1.0, min: 0.0, max: 5.0, step: 0.1}
+      symmetry: {type: "float", value: 6.0, min: 1.0, max: 12.0, step: 1.0}
+      paletteShift: {type: "vec3", value: [0.0, 0.33, 0.67], min: 0.0, max: 1.0, step: 0.01}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
+  rave_melt:
+    type: base
+    name: "Rave - Melt"
+    emoji: "🫠"
+    left_shader: "rave_melt.glsl"
+    right_shader: "rave_melt.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+      iChannel0: {type: audio}
+    uniforms:
+      flowStrength: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.05}
+      decay: {type: "float", value: 0.995, min: 0.9, max: 0.998, step: 0.001}
+      hueSpeed: {type: "float", value: 0.01, min: -0.1, max: 0.1, step: 0.002}
+      colorSpeed: {type: "float", value: 1.0, min: 0.0, max: 5.0, step: 0.1}
+      paletteShift: {type: "vec3", value: [0.0, 0.33, 0.67], min: 0.0, max: 1.0, step: 0.01}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+
+  # ---------------------------------------------------------------- proto core (default screen with life), 2026-11-30
+  proto_core:
+    type: base
+    name: "Proto Core"
+    emoji: "💠"
+    left_shader: "proto_core.glsl"
+    right_shader: "proto_core.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      hexColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+      accentColor: {type: "vec3", value: [0.43, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      dimColor: {type: "vec3", value: [0.05, 0.22, 0.55], min: 0.0, max: 1.0, step: 0.01}
+      warnColor: {type: "vec3", value: [1.0, 0.5, 0.1], min: 0.0, max: 1.0, step: 0.01}
+      size: {type: "float", value: 0.15, min: 0.05, max: 0.25, step: 0.01}
+      rotSpeed: {type: "float", value: 0.02, min: -1.0, max: 1.0, step: 0.01}
+      hudAmount: {type: "float", value: 1.0, min: 0.0, max: 1.5, step: 0.05}
+      tempWarn: {type: "float", value: 35.0, min: 20.0, max: 60.0, step: 1.0}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      eventRate: {type: "float", value: 1.0, min: 0.1, max: 4.0, step: 0.1}
+
+  # ---------------------------------------------------------------- hex morph (shape follows the expression), 2026-11-30
+  hex_morph:
+    type: base
+    name: "Hex Morph"
+    emoji: "🫧"
+    left_shader: "hex_morph.glsl"
+    right_shader: "hex_morph.glsl"
+    uniforms:
+      hexColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+      shapeColors: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+      size: {type: "float", value: 0.2, min: 0.08, max: 0.4, step: 0.01}
+      rotSpeed: {type: "float", value: 0.02, min: -1.0, max: 1.0, step: 0.01}
+      springiness: {type: "float", value: 0.2, min: 0.0, max: 2.0, step: 0.05}
+      glowAmount: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      rainbow: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 0.05}
+      rainbowSpread: {type: "float", value: 0.6, min: 0.05, max: 2.0, step: 0.05}
+      rainbowSpeed: {type: "float", value: -0.6, min: -3.0, max: 3.0, step: 0.1}
+      boopRainbow: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+      colHeart: {type: "vec3", value: [1.0, 0.31, 0.6], min: 0.0, max: 1.0, step: 0.01}
+      colBang: {type: "vec3", value: [1.0, 0.16, 0.16], min: 0.0, max: 1.0, step: 0.01}
+      colQuestion: {type: "vec3", value: [1.0, 0.82, 0.24], min: 0.0, max: 1.0, step: 0.01}
+      colTear: {type: "vec3", value: [0.24, 0.55, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      colNote: {type: "vec3", value: [0.24, 1.0, 0.82], min: 0.0, max: 1.0, step: 0.01}
+      colX: {type: "vec3", value: [1.0, 0.16, 0.16], min: 0.0, max: 1.0, step: 0.01}
+      colSparkle: {type: "vec3", value: [1.0, 0.85, 0.54], min: 0.0, max: 1.0, step: 0.01}
+
+  # ---------------------------------------------------------------- noir evidence board (NFC), 2026-11-30
+  noir_evidence_board:
+    type: base
+    name: "Noir - Evidence Board"
+    emoji: "📌"
+    left_shader: "noir_evidence_board.glsl"
+    right_shader: "noir_evidence_board.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      filmTint: {type: "vec3", value: [1.0, 0.96, 0.88], min: 0.0, max: 1.0, step: 0.01}
+      stringColor: {type: "vec3", value: [0.85, 0.08, 0.06], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      lightSize: {type: "float", value: 0.2, min: 0.08, max: 0.5, step: 0.01}
+      sweepSpeed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.05}
+      ambient: {type: "float", value: 0.1, min: 0.0, max: 1.0, step: 0.01}
+      filmDamage: {type: "float", value: 0.7, min: 0.0, max: 1.5, step: 0.05}
+  # ---------------------------------------------------------------- noir skyline (NFC), 2026-11-30
+  noir_skyline:
+    type: base
+    name: "Noir - Skyline"
+    emoji: "🌃"
+    left_shader: "noir_skyline.glsl"
+    right_shader: "noir_skyline.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+    uniforms:
+      filmTint: {type: "vec3", value: [1.0, 0.96, 0.88], min: 0.0, max: 1.0, step: 0.01}
+      neonColor: {type: "vec3", value: [1.0, 0.12, 0.1], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      rainAmount: {type: "float", value: 0.8, min: 0.0, max: 1.5, step: 0.05}
+      lightningRate: {type: "float", value: 4.0, min: 0.0, max: 30.0, step: 0.5}
+      searchlights: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      filmDamage: {type: "float", value: 0.7, min: 0.0, max: 1.5, step: 0.05}
+  # ---------------------------------------------------------------- proto: boot sequence + origami, 2026-11-30
+  hex_boot:
+    type: base
+    name: "Hex Boot"
+    emoji: "⏻"
+    left_shader: "hex_boot.glsl"
+    right_shader: "hex_boot.glsl"
+    uniforms:
+      hexColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+      accentColor: {type: "vec3", value: [0.45, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      dimColor: {type: "vec3", value: [0.06, 0.2, 0.55], min: 0.0, max: 1.0, step: 0.01}
+      size: {type: "float", value: 0.17, min: 0.08, max: 0.3, step: 0.01}
+      rotSpeed: {type: "float", value: 0.03, min: -0.5, max: 0.5, step: 0.01}
+      pulseEvery: {type: "float", value: 8.0, min: 2.0, max: 30.0, step: 0.5}
+  hex_origami:
+    type: base
+    name: "Hex Origami"
+    emoji: "🔷"
+    left_shader: "hex_origami.glsl"
+    right_shader: "hex_origami.glsl"
+    uniforms:
+      hexColor: {type: "vec3", value: [1.0, 1.0, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+      accentColor: {type: "vec3", value: [0.45, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      dimColor: {type: "vec3", value: [0.1, 0.3, 0.8], min: 0.0, max: 1.0, step: 0.01}
+      heartColor: {type: "vec3", value: [1.0, 0.35, 0.6], min: 0.0, max: 1.0, step: 0.01}
+      size: {type: "float", value: 0.36, min: 0.15, max: 0.48, step: 0.01}
+      rotSpeed: {type: "float", value: 0.01, min: -0.5, max: 0.5, step: 0.01}
+      holdTime: {type: "float", value: 3.5, min: 0.5, max: 20.0, step: 0.5}
+  # ---------------------------------------------------------------- NFC suspects (demo, attendee cards), 2026-11-30
+  noir_nfc_suspects:
+    type: base
+    name: "Noir - NFC Suspects"
+    emoji: "🕵️"
+    left_shader: "noir_nfc_suspects.glsl"
+    right_shader: "noir_nfc_suspects.glsl"
+    resources:
+      uNoise: {type: image, file: "noise256.png"}
+      uCards: {type: image, file: "nfc_cards.png"}
+      uCardData: {type: image, file: "nfc_cards_data.png"}
+      uPages: {type: image, file: "nfc_cards_pages.png"}
+    uniforms:
+      filmTint: {type: "vec3", value: [1.0, 0.96, 0.88], min: 0.0, max: 1.0, step: 0.01}
+      stringColor: {type: "vec3", value: [0.85, 0.08, 0.06], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      lightSize: {type: "float", value: 0.27, min: 0.08, max: 0.5, step: 0.01}
+      sweepSpeed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.05}
+      ambient: {type: "float", value: 0.22, min: 0.0, max: 1.0, step: 0.01}
+      filmDamage: {type: "float", value: 0.6, min: 0.0, max: 1.5, step: 0.05}
+      pageTime: {type: "float", value: 15.0, min: 3.0, max: 120.0, step: 1.0}
+      photoColor: {type: "float", value: 0.45, min: 0.0, max: 1.0, step: 0.05}
+  # ---------------------------------------------------------------- NFC attendee views (demo), 2026-11-30
+  nfc_trading_cards:
+    type: base
+    name: "NFC - Trading Cards"
+    emoji: "🃏"
+    left_shader: "nfc_trading_cards.glsl"
+    right_shader: "nfc_trading_cards.glsl"
+    resources:
+      uTcg: {type: image, file: "nfc_tcg.png"}
+      uTcgData: {type: image, file: "nfc_tcg_data.png"}
+    uniforms:
+      bgColor: {type: "vec3", value: [0.02, 0.03, 0.08], min: 0.0, max: 1.0, step: 0.01}
+      accentColor: {type: "vec3", value: [0.45, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      cardTime: {type: "float", value: 10.0, min: 3.0, max: 60.0, step: 1.0}
+      tiltAmount: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      holoStrength: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+  nfc_proto_scanner:
+    type: base
+    name: "NFC - Proto Scanner"
+    emoji: "📡"
+    left_shader: "nfc_proto_scanner.glsl"
+    right_shader: "nfc_proto_scanner.glsl"
+    resources:
+      uScan: {type: image, file: "nfc_scan.png"}
+      uScanInfo: {type: image, file: "nfc_scan_info.png"}
+      uLabels: {type: image, file: "nfc_scan_labels.png"}
+    uniforms:
+      accentColor: {type: "vec3", value: [0.45, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      dimColor: {type: "vec3", value: [0.06, 0.2, 0.5], min: 0.0, max: 1.0, step: 0.01}
+      alertColor: {type: "vec3", value: [1.0, 0.55, 0.15], min: 0.0, max: 1.0, step: 0.01}
+      scanTime: {type: "float", value: 14.0, min: 8.0, max: 60.0, step: 1.0}
+  nfc_hex_hive:
+    type: base
+    name: "NFC - Hex Hive"
+    emoji: "🐝"
+    left_shader: "nfc_hex_hive.glsl"
+    right_shader: "nfc_hex_hive.glsl"
+    resources:
+      uHive: {type: image, file: "nfc_hive.png"}
+      uNames: {type: image, file: "nfc_hive_names.png"}
+      uInfo: {type: image, file: "nfc_hive_info.png"}
+    uniforms:
+      bgColor: {type: "vec3", value: [0.02, 0.03, 0.08], min: 0.0, max: 1.0, step: 0.01}
+      accentColor: {type: "vec3", value: [0.45, 0.78, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      cellSize: {type: "float", value: 0.075, min: 0.03, max: 0.2, step: 0.005}
+      driftSpeed: {type: "float", value: 1.0, min: 0.0, max: 4.0, step: 0.05}
+      swapEvery: {type: "float", value: 25.0, min: 5.0, max: 120.0, step: 1.0}
+  # ---------------------------------------------------------------- terminal, 2026-12-01
+  term_shell:
+    type: base
+    name: "Terminal - Proto Shell"
+    emoji: "💻"
+    left_shader: "term_shell.glsl"
+    right_shader: "term_shell.glsl"
+    resources:
+      uFont: {type: image, file: "term_font.png"}
+      uScript: {type: image, file: "term_script.png"}
+    uniforms:
+      bgColor: {type: "vec3", value: [0.01, 0.025, 0.02], min: 0.0, max: 1.0, step: 0.01}
+      textColor: {type: "vec3", value: [0.55, 1.0, 0.7], min: 0.0, max: 1.0, step: 0.01, externalColor: true}
+      promptColor: {type: "vec3", value: [0.35, 0.85, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+      accentColor: {type: "vec3", value: [0.75, 0.55, 1.0], min: 0.0, max: 1.0, step: 0.01}
+      alertColor: {type: "vec3", value: [1.0, 0.35, 0.3], min: 0.0, max: 1.0, step: 0.01}
+      textSize: {type: "float", value: 1.0, min: 0.7, max: 1.5, step: 0.05}
+      glow: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      scanlines: {type: "float", value: 0.5, min: 0.0, max: 1.0, step: 0.05}
+      curvature: {type: "float", value: 0.5, min: 0.0, max: 1.0, step: 0.05}
+  # ---------------------------------------------------------------- ASCII art, 2026-12-01
+  ascii_bad_apple:
+    type: base
+    name: "ASCII - Bad Apple"
+    emoji: "🔣"
+    left_shader: "ascii_bad_apple.glsl"
+    right_shader: "ascii_bad_apple.glsl"
+    resources:
+      uImage: {type: video, file: "bad_apple.mp4"}
+      uFont: {type: image, file: "ascii_font.png"}
+      uRamp: {type: image, file: "ascii_ramp.png"}
+    uniforms:
+      inkColor: {type: "vec3", value: [0.55, 1.0, 0.7], min: 0.0, max: 1.0, step: 0.01, externalColor: true}
+      bgColor: {type: "vec3", value: [0.01, 0.02, 0.015], min: 0.0, max: 1.0, step: 0.01}
+      rows: {type: "float", value: 30.0, min: 12.0, max: 60.0, step: 1.0}
+      contrast: {type: "float", value: 1.0, min: 0.2, max: 3.0, step: 0.05}
+      brightness: {type: "float", value: 0.0, min: -0.5, max: 0.5, step: 0.01}
+      edges: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      glow: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      invert: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}
+      boopColor: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+      zoom: {type: "float", value: 1.0, min: 0.5, max: 3.0, step: 0.05}
+  ascii_liquicity:
+    type: base
+    name: "ASCII - Liquicity"
+    emoji: "🔣"
+    left_shader: "ascii_liquicity.glsl"
+    right_shader: "ascii_liquicity.glsl"
+    resources:
+      uImage: {type: image, file: "liquicity-colored.png"}
+      uFont: {type: image, file: "ascii_font.png"}
+      uRamp: {type: image, file: "ascii_ramp.png"}
+    uniforms:
+      inkColor: {type: "vec3", value: [0.55, 1.0, 0.7], min: 0.0, max: 1.0, step: 0.01, externalColor: true}
+      bgColor: {type: "vec3", value: [0.01, 0.02, 0.015], min: 0.0, max: 1.0, step: 0.01}
+      rows: {type: "float", value: 30.0, min: 12.0, max: 60.0, step: 1.0}
+      contrast: {type: "float", value: 1.2, min: 0.2, max: 3.0, step: 0.05}
+      brightness: {type: "float", value: 0.0, min: -0.5, max: 0.5, step: 0.01}
+      edges: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      glow: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      invert: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}
+      boopColor: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+      zoom: {type: "float", value: 1.0, min: 0.5, max: 3.0, step: 0.05}
+  # ---------------------------------------------------------------- ASCII art: Forever (AJ), 2026-12-01
+  ascii_forever:
+    type: base
+    name: "ASCII - Forever"
+    emoji: "🔣"
+    left_shader: "ascii_forever.glsl"
+    right_shader: "ascii_forever.glsl"
+    resources:
+      uImage: {type: video, file: "forever.mp4"}
+      uFont: {type: image, file: "ascii_font.png"}
+      uRamp: {type: image, file: "ascii_ramp.png"}
+    uniforms:
+      inkColor: {type: "vec3", value: [0.55, 1.0, 0.7], min: 0.0, max: 1.0, step: 0.01, externalColor: true}
+      bgColor: {type: "vec3", value: [0.01, 0.02, 0.015], min: 0.0, max: 1.0, step: 0.01}
+      rows: {type: "float", value: 30.0, min: 12.0, max: 60.0, step: 1.0}
+      contrast: {type: "float", value: 1.3, min: 0.2, max: 3.0, step: 0.05}
+      brightness: {type: "float", value: 0.0, min: -0.5, max: 0.5, step: 0.01}
+      edges: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      glow: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      invert: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}
+      boopColor: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 1.0}
+      zoom: {type: "float", value: 1.0, min: 0.5, max: 3.0, step: 0.05}
+  # ---------------------------------------------------------------- Cyn - Forever (Murder Drones), 2026-12-01 (v4)
+  cyn_forever:
+    type: base
+    name: "Cyn - Forever"
+    emoji: "🪐"
+    left_shader: "cyn_forever.glsl"
+    right_shader: "cyn_forever.glsl"
+    uniforms:
+      skyColor: {type: "vec3", value: [0.72, 0.3, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColor: true}       # Uzi's purple
+      skyColor2: {type: "vec3", value: [1.0, 0.66, 0.12], min: 0.0, max: 1.0, step: 0.01}                        # drones' gold
+      redColor: {type: "vec3", value: [0.85, 0.06, 0.1], min: 0.0, max: 1.0, step: 0.01}
+      eyeColor: {type: "vec3", value: [1.0, 0.66, 0.12], min: 0.0, max: 1.0, step: 0.01}
+      glitchColor1: {type: "vec3", value: [1.0, 0.66, 0.12], min: 0.0, max: 1.0, step: 0.01}
+      glitchColor2: {type: "vec3", value: [0.72, 0.3, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+      planetSize: {type: "float", value: 0.11, min: 0.04, max: 0.2, step: 0.005}
+      sceneTime: {type: "float", value: 14.0, min: 5.0, max: 60.0, step: 1.0}
+      glitchAmount: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      fixedScene: {type: "float", value: -1.0, min: -1.0, max: 1.0, step: 1.0}
+  # ---------------------------------------------------------------- ENA face, 2026-12-01
+  ena_face:
+    type: base
+    name: "ENA - Face"
+    emoji: "🎭"
+    left_shader: "ena_face.glsl"
+    right_shader: "ena_face.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      hairColor: {type: "vec3", value: [0.13, 0.11, 0.11], min: 0.0, max: 1.0, step: 0.01}
+      blueColor: {type: "vec3", value: [0.63, 0.76, 0.82], min: 0.0, max: 1.0, step: 0.01}
+      creamColor: {type: "vec3", value: [0.94, 0.91, 0.78], min: 0.0, max: 1.0, step: 0.01}
+      redColor: {type: "vec3", value: [0.87, 0.24, 0.21], min: 0.0, max: 1.0, step: 0.01}
+      lineColor: {type: "vec3", value: [0.06, 0.05, 0.05], min: 0.0, max: 1.0, step: 0.01}
+      faceSize: {type: "float", value: 0.46, min: 0.2, max: 0.8, step: 0.01}
+      faceY: {type: "float", value: -0.06, min: -0.6, max: 0.6, step: 0.01}
+      talkMode: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}
+      voiceGain: {type: "float", value: 4.0, min: 0.5, max: 20.0, step: 0.5}
+      frameRate: {type: "float", value: 8.0, min: 4.0, max: 24.0, step: 1.0}
+      turnTime: {type: "float", value: 5.0, min: 2.0, max: 20.0, step: 0.5}
+  # ---------------------------------------------------------------- pluie sur vitre (Heartfelt, BigWings, CC BY-NC-SA), 2026-12-06
+  heartfelt_rain:
+    type: base
+    name: "Pluie sur vitre"
+    emoji: "🌧️"
+    left_shader: "heartfelt_rain.glsl"
+    right_shader: "heartfelt_rain.glsl"
+    uniforms:
+      rainAmount: {type: "float", value: 0.7, min: 0.0, max: 1.0, step: 0.05}
+      rainVariation: {type: "float", value: 1.0, min: 0.0, max: 1.0, step: 0.05}
+      rainSpeed: {type: "float", value: 1.0, min: 0.0, max: 3.0, step: 0.05}
+      fogAmount: {type: "float", value: 0.6, min: 0.0, max: 1.0, step: 0.05}
+      lightColor: {type: "vec3", value: [0.35, 0.6, 1.0], min: 0.0, max: 1.0, step: 0.01, externalColor: true}
+      warmColor: {type: "vec3", value: [1.0, 0.62, 0.28], min: 0.0, max: 1.0, step: 0.01, externalColorAnalogous: true}
+      lightning: {type: "float", value: 0.6, min: 0.0, max: 2.0, step: 0.05}
+      boopStorm: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+  # ---------------------------------------------------------------- rave : nuée de points (d'après un Shadertoy), 2026-12-06
+  rave_nuee:
+    type: base
+    name: "Rave - Nuée"
+    emoji: "✨"
+    render_scale: 0.75
+    left_shader: "rave_nuee.glsl"
+    right_shader: "rave_nuee.glsl"
+    resources:
+      iChannel0: {type: audio}
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 4.0, step: 0.05}
+      waveSpeed: {type: "float", value: 1.0, min: 0.0, max: 4.0, step: 0.05}
+      rollSpeed: {type: "float", value: 1.0, min: 0.0, max: 4.0, step: 0.05}
+      audioReact: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      sensitivity: {type: "float", value: 1.0, min: 0.3, max: 3.0, step: 0.1}
+      tempoMode: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}
+      bpm: {type: "float", value: 128.0, min: 60.0, max: 200.0, step: 1.0}
+      colorEvery: {type: "float", value: 4.0, min: 1.0, max: 16.0, step: 1.0}
+      kickPunch: {type: "float", value: 1.0, min: 0.0, max: 2.0, step: 0.05}
+      strobe: {type: "float", value: 0.5, min: 0.0, max: 1.0, step: 0.05}
+  # ---------------------------------------------------------------- ville néon (d'après un Shadertoy), 2026-12-06
+  neon_city:
+    type: base
+    name: "Ville néon"
+    emoji: "🌆"
+    render_scale: 0.7
+    left_shader: "neon_city.glsl"
+    right_shader: "neon_city.glsl"
+    uniforms:
+      speed: {type: "float", value: 1.0, min: 0.0, max: 4.0, step: 0.05}
+      zoom: {type: "float", value: 3.5, min: 1.5, max: 6.0, step: 0.1}
+      windowColor: {type: "vec3", value: [0.0, 0.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColor: true}
+      windowColor2: {type: "vec3", value: [0.25, 0.75, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true, externalColorAnalogous: true}
+      signColor: {type: "vec3", value: [0.0, 0.0, 1.0], min: 0.0, max: 1.0, step: 0.01, rainbow: true}
+      fogColor: {type: "vec3", value: [0.25, 0.0, 0.3], min: 0.0, max: 1.0, step: 0.01}
+      fogDensity: {type: "float", value: 0.7, min: 0.0, max: 2.0, step: 0.05}
+      lightColor: {type: "vec3", value: [0.6, 0.3, 0.1], min: 0.0, max: 1.0, step: 0.01}
+      lightSpeed: {type: "float", value: 0.15, min: 0.0, max: 1.0, step: 0.01}
+      blackWhite: {type: "float", value: 0.0, min: 0.0, max: 1.0, step: 1.0}
 audio_capture:
   ref_level: 50.0     # Fixed reference level for normalizing raw FFT magnitudes
   noise_filter: false  # Enable/disable noise floor subtraction (removes steady-state hum/fan noise)
-  auto_gain: true     # Enable/disable auto-gain (false = fixed gain using min_gain value)
-  min_gain: 1.0       # Minimum auto-gain multiplier (floor, also used as fixed gain when auto_gain is off)
+  auto_gain: false    # TEMP: disabled to inspect raw (unfiltered) FFT data - was true
+  min_gain: 10.0      # TEMP: simple fixed uniform gain while auto_gain is off (raw signal is too quiet to see at 1.0) - was 1.0
   max_gain: 5.0      # Maximum auto-gain multiplier (caps amplification in quiet moments)
   peak_attack: 0.2      # How fast gain reacts to loud sounds (0=ignore, 1=instant)
   peak_release: 0.3     # How fast gain recovers after loud sounds (0=never, 1=instant)
+  max_freq_hz: 6000.0   # Top of the FFT frequency range - match mic's real bandwidth, not Nyquist, or the top of the texture is wasted on dead spectrum
+  band_edges_hz: [150.0, 800.0]  # Splits the spectrum into 3 bands (bass/mid/high-of-what-we-have), each auto-gained independently so a loud bass line doesn't crush everything else
+  noise_gate: 0.02      # Minimum (post ref_level) band peak before its auto-gain boosts it - below this it's treated as "no real signal" instead of being amplified into noise
+  max_peak_jump: 0.5    # Max per-frame rise in a band's tracked peak - limits how much one outlier spike (clip/glitch) can collapse gain for frames afterward
+  smooth_factor: 0.4    # Frame-to-frame smoothing (0=instant/jumpy, 1=frozen) - was 0.0 for raw inspection, 0.3 originally
 
 # Transition settings for smooth shader changes
 transitions:
@@ -708,3 +1327,108 @@ transitions:
   blur:
     enabled: false  # Enable blur effect during transitions
     strength: 8.0  # Blur intensity (0.0 = no blur, 8.0 = moderate, 16.0 = strong)
+
+# ---------------------------------------------------------------- transition graph (2026-11-30)
+# Which transition plays when going from one animation to another (see Shader-Propositions/LISEZMOI.md).
+# Inside a loop: an organic transition (the shader seems to melt into the next). Leaving a loop / going to
+# another loop / animations without a loop: 'between'. 'special' = same transition in and out.
+# 'pairs' = exact "from>to" overrides. A transition explicitly requested in a command still wins.
+transition_graph:
+  enabled: true
+  # loops = families of shaders cycled through together; inside a loop, the loop's transition
+  loops:
+    hexagone:        # the base hexagon screens: the hexagon itself glides from one to the next
+      transition: G06_hex_continuum
+      duration: 1.6
+      members: [hexagone, rainbow_hex, proto_core, hex_morph, hex_pulse, hex_hud, hex_circuit, hex_shield, hex_aperture, hex_link, galaxy_of_dreams, crystal_field, cube_3d, rave_vinyl, hex_kaleidoscope, hex_boot, hex_origami, nfc_hex_hive, nfc_proto_scanner]
+    hex_musique:     # hexagon + music
+      transition: G04_warp
+      duration: 1.1
+      members: [dnb_tunnel, dnb_envol, hex_corridor, cube_orbital, rave_drop, rave_echo, rave_melt]
+    musique:         # audio reactive / psychedelic
+      transition: G07_shockwave
+      duration: 1.0
+      members: [audio_circle, audio_circle_bars, heartbeat, rave_trip, monster, rave_lasers, plasma_globe]
+    liquicity:
+      transition: G02_bloom
+      duration: 1.6
+      members: [liquicity_yearmix, liquicity_nebula_flight, liquicity_deep_galaxy, dvd_logo]
+    noir:            # NFC, crime noir
+      transition: G08_blinds
+      duration: 1.8
+      members: [noir_rain_window, noir_office, noir_streetlamp, noir_fingerprint, noir_evidence_board, noir_skyline, noir_nfc_suspects, nfc_trading_cards]
+    jeux:
+      transition: G09_pixel
+      duration: 1.2
+      members: [aperture, balatro, mario, stars, aurora_waves]
+  # from one loop to another ("from>to")
+  loop_pairs:
+    "hexagone>hex_musique": {transition: G06_hex_continuum, duration: 1.4}
+    "hex_musique>hexagone": {transition: G06_hex_continuum, duration: 1.4}
+    "hex_musique>musique": {transition: G07_shockwave, duration: 1.0}
+    "musique>hex_musique": {transition: G07_shockwave, duration: 1.0}
+  # anything else (other loops, shaders outside any loop: retrowave, rgb_ring, infinite_mirror, hypnosis, ...)
+  between: {transition: G03_hex_flip, duration: 1.3}
+  # these impose their transition, coming in and going out
+  special:
+    absolute_solver: {transition: G05_corrupt, duration: 1.0}
+    blank: {transition: crossfade, duration: 0.8}
+  # exact pairs win over everything
+  pairs:
+    "dnb_tunnel>rave_trip": {transition: G04_warp, duration: 1.2}
+    "rave_trip>dnb_tunnel": {transition: G04_warp, duration: 1.2}
+  # where each shader draws its main hexagon: [x, y, circumradius, rotation] (centre 0,0, screen radius 0.5,
+  # rotation 0 = pointy top, 0.5236 = flat top). Used by G06 so the hexagon morphs from one to the next.
+  anchor_default: [0, 0, 0.15, 0]
+  anchors:
+    hexagone:         [0, 0, 0.17, 0.3]
+    rainbow_hex:      [0, 0, 0.18, 0]
+    proto_core:       [0, 0, 0.17, 0.5236]
+    hex_morph:        [0, 0, 0.18, 0]
+    hex_pulse:        [0, 0, 0.05, 0]
+    hex_hud:          [0, 0, 0.06, 0]
+    hex_circuit:      [0, 0, 0.12, 0]
+    hex_shield:       [0, 0, 0.42, 0]
+    hex_aperture:     [0, 0, 0.15, 0.26]
+    hex_link:         [0, 0, 0.105, 0.5236]
+    galaxy_of_dreams: [0, 0, 0.20, 0.25]
+    crystal_field:    [0, 0, 0.20, 0]
+    cube_3d:          [0, 0, 0.24, 0.2]
+    rave_vinyl:       [0, 0, 0.15, 0]
+    dnb_tunnel:       [0, 0, 0.10, 0.5236]
+    hex_corridor:     [0, 0, 0.04, 0]
+    cube_orbital:     [0, 0.02, 0.18, 0]
+    rave_drop:        [0, 0, 0.105, 0.5236]
+    rave_echo:        [0, 0, 0.15, 0.5236]
+    rave_melt:        [0, 0, 0.06, 0]
+    hex_boot:         [0, 0, 0.17, 0]
+    hex_origami:      [0, 0, 0.36, 0.5236]
+    nfc_proto_scanner: [0, 0.11, 0.17, 0]
+    nfc_hex_hive:     [0, 0, 0.075, 0]
+
+# LED strips follow the music on these animations (engine/renderer/led_music.py, ESP32 music mode)
+# ON HOLD (2026-11-30): the current USB mic flattens loud music; to be resumed after a hardware update
+# (I2S mic, or the digital audio stream). See Shader-Propositions/leds/LISEZMOI.md.
+led_scenes:
+  enabled: false
+  music_loops: [musique, hex_musique]
+  music_shaders: [retrowave, rgb_ring, echo_signal, infinite_mirror]
+
+# Scenes: the head and the LED strips follow what happens in the shader, for presets that name a scene
+# ("scene": "<name>" in the preset). engine/renderer/scene_director.py, ESP32 scene mode.
+scenes:
+  absolute_solver:
+    esp: {colorA: [184, 77, 255], colorB: [255, 168, 31]}   # Uzi purple / Cyn yellow-orange
+    teensy:
+      host_colors: [5, 2]        # head: PURPLE (Uzi), ORANGE (Cyn)
+      missme_bright: 0           # head brightness during "MISS ME?" (instant and total; restored after)
+      glitch_effect: 4           # GLITCHX on the head during glitch bursts
+      glitch_threshold: 0.3
+  nfc_scanner:                 # NFC Proto Scanner: the head shows a heart while a protogen is found
+    teensy:
+      event_faces: {1: 10}       # event 1 (locked + dossier shown) -> HEART; the preset face otherwise
+
+# start-up: the visor boot sequence (Hex Boot) plays first, then the default preset (2026-11-30)
+launcher:
+  boot_preset: "Hex Boot"
+  boot_hold: 7.5

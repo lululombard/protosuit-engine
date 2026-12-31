@@ -35,6 +35,7 @@ class DisplayConfig:
     right_x: int = 720
     y: int = 0
     vsync: bool = True
+    mirror_mode: str = "auto"  # renderer: auto = render once when both displays are identical, off = always twice
 
 
 @dataclass
@@ -114,5 +115,14 @@ class ESP32Config:
 
     serial_port: str = "/dev/ttyUSB0"
     baud_rate: int = 921600
+
+
+@dataclass
+class TeensyConfig:
+    """Teensy USB bridge configuration"""
+
+    serial_port: str = "/dev/ttyACM0"
+    baud_rate: int = 115200
+    usb_vid_pid: str = "16c0:0483"
 
 

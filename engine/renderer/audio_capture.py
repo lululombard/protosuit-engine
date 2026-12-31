@@ -24,7 +24,8 @@ class AudioCapture:
     PROCESS_HZ = 60  # Match render frame rate
     RETRY_INTERVAL = 10.0  # Seconds between device retry attempts
 
-    def __init__(self, ref_level=50.0, noise_filter=True, auto_gain=True, min_gain=1.0, max_gain=5.0, peak_attack=0.4, peak_release=0.15):
+    def __init__(self, ref_level=50.0, noise_filter=True, auto_gain=True, min_gain=1.0, max_gain=5.0, peak_attack=0.4, peak_release=0.15,
+                 max_freq_hz=6000.0, band_edges_hz=(150.0, 800.0), noise_gate=0.02, max_peak_jump=0.5, smooth_factor=0.3):
         self._lock = threading.Lock()
         self._fft_data = np.zeros(self.TEXTURE_WIDTH, dtype=np.float32)
         self._waveform_data = np.full(self.TEXTURE_WIDTH, 0.5, dtype=np.float32)
@@ -32,6 +33,12 @@ class AudioCapture:
         self._thread = None
         self._available = False
         self._stream = None
+        # Watchdog: some USB audio glitches stop delivering callbacks
+        # without PortAudio/sounddevice ever raising a Python exception, so
+        # _available stays True forever with stale data unless something
+        # else notices the callback stopped firing.
+        self._last_callback_time = 0.0
+        self.CALLBACK_TIMEOUT = 2.0  # seconds of silence before forcing a reconnect
 
         # Gain settings (from config)
         self._ref_level = ref_level    # Fixed reference for raw FFT normalization
@@ -49,33 +56,58 @@ class AudioCapture:
 
         # Smoothing for FFT magnitudes
         self._smoothed_fft = np.zeros(self.TEXTURE_WIDTH, dtype=np.float32)
-        self._smooth_factor = 0.3  # 0=instant, 1=frozen
+        self._smooth_factor = smooth_factor  # 0=instant, 1=frozen
 
         # Noise floor estimation: slow-moving average of FFT magnitudes
         # Subtracted from each frame so steady-state noise (fans, hum) is removed
         self._noise_floor = None  # Initialized on first frame
         self._noise_adapt_rate = 0.01  # How fast noise floor adapts (slow = stable)
 
-        # Auto-gain: smoothed peak tracker for adaptive normalization
-        self._peak_smooth = 0.0
+        # Auto-gain: smoothed peak tracker for adaptive normalization, one
+        # per frequency band (see band_edges_hz below) rather than a single
+        # global gain - otherwise a loud bass line saturates the gain and
+        # crushes everything else (mids, transients) to near-invisible,
+        # since one scalar can only calibrate to whatever's loudest overall.
         self._peak_attack = peak_attack   # Rise quickly to follow transients
         self._peak_release = peak_release # Decay after loud sounds (higher = faster recovery)
+        # Bands with no real signal (just noise floor) shouldn't get boosted
+        # toward full brightness just because they're "quiet" - only bands
+        # that clear this floor count as having real content.
+        self._noise_gate = noise_gate
+        # Caps how far a single frame's peak can drag the tracker per step,
+        # so one outlier spike (clip, USB glitch) can't send gain collapsing
+        # toward the floor for many frames afterward while real audio
+        # continues normally.
+        self._max_peak_jump = max_peak_jump
 
         # Windowing function (Hann window reduces spectral leakage)
         self._window = np.hanning(self.FFT_SIZE).astype(np.float32)
 
         # Log frequency mapping: remap 512 linear FFT bins to log scale
         # Maps output texels to logarithmically-spaced source bins
-        # so bass is compressed and mids/treble get more space
+        # so bass is compressed and mids/treble get more space.
+        # max_freq_hz should match the mic's actual usable bandwidth, not
+        # blindly use Nyquist - a cheap mic with a hard rolloff (e.g. ~5kHz)
+        # otherwise wastes a big chunk of the texture on dead spectrum.
         min_freq = 20.0  # Hz
-        max_freq = self.SAMPLE_RATE / 2.0  # Nyquist
         hz_per_bin = self.SAMPLE_RATE / self.FFT_SIZE
         log_freqs = np.logspace(
-            np.log10(min_freq), np.log10(max_freq), self.TEXTURE_WIDTH
+            np.log10(min_freq), np.log10(max_freq_hz), self.TEXTURE_WIDTH
         )
         self._log_bin_indices = np.clip(
             (log_freqs / hz_per_bin).astype(int), 0, self.TEXTURE_WIDTH - 1
         )
+
+        # Band slices (texel index ranges) for independent per-band auto-gain,
+        # derived from band_edges_hz against the same log frequency mapping.
+        edges_idx = [0] + [
+            int(np.searchsorted(log_freqs, edge_hz)) for edge_hz in band_edges_hz
+        ] + [self.TEXTURE_WIDTH]
+        self._band_slices = [
+            slice(edges_idx[i], max(edges_idx[i + 1], edges_idx[i] + 1))
+            for i in range(len(edges_idx) - 1)
+        ]
+        self._peak_smooth = np.zeros(len(self._band_slices), dtype=np.float32)
 
     def start(self) -> bool:
         """Start audio capture. Returns True if mic was found."""
@@ -118,6 +150,12 @@ class AudioCapture:
 
     def _audio_callback(self, indata, frames, time_info, status):
         """PortAudio callback - copy samples to ring buffer."""
+        self._last_callback_time = time.monotonic()
+        if status:
+            # Overflow/underflow flags - not fatal, but worth knowing about
+            # since a run of these often precedes a silent stream death
+            print(f"[AudioCapture] Callback status: {status}")
+
         samples = indata[:, 0].astype(np.float32)  # Mono, first channel
         n = len(samples)
 
@@ -183,6 +221,7 @@ class AudioCapture:
         )
         self._stream.start()
         self._available = True
+        self._last_callback_time = time.monotonic()
         print("[AudioCapture] Stream started")
 
     def _close_stream(self):
@@ -240,6 +279,15 @@ class AudioCapture:
                 time.sleep(0.1)
                 continue
 
+            # Watchdog: if the stream thinks it's available but the callback
+            # hasn't fired in a while, it died silently (no exception) -
+            # force a close so the retry path above picks it back up.
+            silence = time.monotonic() - self._last_callback_time
+            if silence > self.CALLBACK_TIMEOUT:
+                print(f"[AudioCapture] No callback for {silence:.1f}s - stream died silently, reconnecting")
+                self._close_stream()
+                continue
+
             try:
                 # Read current buffer snapshot
                 with self._buffer_lock:
@@ -274,24 +322,36 @@ class AudioCapture:
                 magnitudes /= self._ref_level
 
                 if self._auto_gain:
-                    # Track smoothed peak for auto-gain (fast attack, slow release)
-                    peak = float(magnitudes.max())
-                    if peak > self._peak_smooth:
-                        self._peak_smooth += (peak - self._peak_smooth) * self._peak_attack
-                    else:
-                        self._peak_smooth += (peak - self._peak_smooth) * self._peak_release
+                    # Independent gain per band (see __init__) so a loud
+                    # band doesn't crush the others via one shared gain.
+                    for b, band_slice in enumerate(self._band_slices):
+                        band = magnitudes[band_slice]
+                        peak = float(band.max()) if band.size else 0.0
+                        if not np.isfinite(peak):
+                            peak = 0.0
+                        # Cap how far one frame's spike can drag the tracker,
+                        # so an outlier (clip/glitch) can't collapse gain for
+                        # many frames afterward while real audio continues.
+                        peak = min(peak, self._peak_smooth[b] + self._max_peak_jump)
 
-                    # Auto-gain: boost quiet signals, clamp between min and max
-                    if self._peak_smooth > 1e-6:
-                        auto_gain = np.clip(1.0 / self._peak_smooth, self._min_gain, self._max_gain)
-                    else:
-                        auto_gain = self._min_gain
+                        if peak > self._peak_smooth[b]:
+                            self._peak_smooth[b] += (peak - self._peak_smooth[b]) * self._peak_attack
+                        else:
+                            self._peak_smooth[b] += (peak - self._peak_smooth[b]) * self._peak_release
+
+                        # Noise gate: only boost toward full-scale if this
+                        # band actually has signal above the floor - an
+                        # empty/noise-only band otherwise gets amplified
+                        # into flickering junk with no relation to the music.
+                        if self._peak_smooth[b] > self._noise_gate:
+                            band_gain = np.clip(1.0 / self._peak_smooth[b], self._min_gain, self._max_gain)
+                        else:
+                            band_gain = self._min_gain
+                        magnitudes[band_slice] = band * band_gain
                 else:
-                    auto_gain = self._min_gain
+                    magnitudes *= self._min_gain
 
-                magnitudes = np.clip(magnitudes * auto_gain, 0.0, 1.0).astype(
-                    np.float32
-                )
+                magnitudes = np.clip(magnitudes, 0.0, 1.0).astype(np.float32)
 
                 # Exponential smoothing
                 self._smoothed_fft = (

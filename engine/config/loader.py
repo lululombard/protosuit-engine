@@ -158,6 +158,11 @@ class ConfigLoader:
         config_dict = self.config.get("esp32", {})
         return self._parse_typed_config(config_dict, ESP32Config)
 
+    def get_teensy_config(self) -> TeensyConfig:
+        """Get Teensy USB bridge configuration"""
+        config_dict = self.config.get("teensy", {})
+        return self._parse_typed_config(config_dict, TeensyConfig)
+
     def validate(self) -> bool:
         """
         Perform basic validation on config
