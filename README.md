@@ -144,6 +144,7 @@ protosuit-engine/
 ├── scripts/                 # Utility scripts
 ├── tests/                   # Integration tests
 ├── tools/
+│   ├── atelier/             # Compare shader drafts side by side, in French (see tools/atelier/LISEZMOI.md)
 │   ├── choregraphies/       # Light show editor, in French (see tools/choregraphies/LISEZMOI.md)
 │   └── shader-maker/        # Make fin animations in your browser (see tools/shader-maker/README.md)
 ├── config.yaml              # Main configuration file
