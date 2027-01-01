@@ -1,0 +1,26 @@
+{
+  "titre": "01 · L'emblème vivant",
+  "question": "Même hexagone, mêmes couleurs : seul le mouvement change. Laquelle a l'air vivante ? Regardez-les au moins 30 secondes, et essayez le boop.",
+  "variantes": [
+    {
+      "id": "A", "nom": "Machine", "sous_titre": "l'hexagone actuel", "fichier": "A_machine.glsl",
+      "description": "Le shader 01_hexagone tel qu'il est sur le proto : une rotation lente et constante, rien d'autre. Il ne réagit pas au boop."
+    },
+    {
+      "id": "B", "nom": "Animé", "sous_titre": "un phrasé", "fichier": "B_anime.glsl",
+      "description": "Il se repose et respire, puis prend son élan et tourne d'un coup, dépasse un peu et se pose, avec un écho. Une phrase d'environ 12 s, un peu différente à chaque fois. Le boop le fait sursauter."
+    },
+    {
+      "id": "C", "nom": "Personnage", "sous_titre": "des comportements", "fichier": "C_personnage.glsl",
+      "description": "Il cligne, regarde autour de lui (on découvre alors le cube caché dans l'hexagone), se sépare en trois losanges puis se ré-emboîte, s'étire. Le boop le surprend : il sursaute, cherche du regard qui l'a touché, puis cligne deux fois."
+    }
+  ],
+  "reglages": [
+    {"u": "size", "nom": "Taille", "type": "float", "min": 0.05, "max": 0.4, "pas": 0.01, "valeur": 0.15},
+    {"u": "speed", "nom": "Rythme de vie", "type": "float", "min": 0.2, "max": 3, "pas": 0.05, "valeur": 1, "aide": "B et C : à quelle fréquence il fait quelque chose."},
+    {"u": "intensity", "nom": "Énergie", "type": "float", "min": 0, "max": 2, "pas": 0.05, "valeur": 1, "aide": "B et C : l'ampleur des gestes (élan, dépassement, écarts)."},
+    {"u": "rotSpeed", "nom": "Rotation (A)", "type": "float", "min": -1, "max": 1, "pas": 0.01, "valeur": 0.04, "aide": "A seulement : sa rotation, réglée comme sur le proto."},
+    {"u": "hexColor", "nom": "Couleur", "type": "vec3", "valeur": [1, 1, 1]},
+    {"u": "bgColor", "nom": "Fond", "type": "vec3", "valeur": [0, 0, 0]}
+  ]
+}

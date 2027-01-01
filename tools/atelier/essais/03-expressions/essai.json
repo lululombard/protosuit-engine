@@ -1,0 +1,225 @@
+{
+ "titre": "03 · Le blason parle comme le visage",
+ "question": "Intention : l'emblème ne s'invente pas une identité, il reprend le langage du visage (l'œil en gemme, sa brillance, ses expressions, ses couleurs) et montre ce que ressent le personnage. Chaque case est à côté de la case du visage d'où elle vient. Est-ce que vous voyez le lien ? Est-ce une direction ?",
+ "variantes": [
+  {
+   "id": "ENCHAINEMENT",
+   "nom": "Enchaînement",
+   "sous_titre": "toutes, l'une après l'autre",
+   "fichier": "blason.glsl",
+   "description": "Les huit expressions à la suite, toutes les 2,6 s : regardez surtout le passage de l'une à l'autre. Les couleurs restent bleues ici ; sur le proto, elles suivraient la tête.",
+   "valeurs": {
+    "expression": 0,
+    "cycle": 1
+   }
+  },
+  {
+   "id": "DEFAULT",
+   "nom": "Neutre",
+   "sous_titre": "DEFAULT",
+   "fichier": "blason.glsl",
+   "description": "La gemme entière, comme l'œil au repos. Le point blanc accroche la lumière de temps en temps.",
+   "valeurs": {
+    "expression": 0,
+    "cycle": 0
+   },
+   "image": "visages/DEFAULT.png"
+  },
+  {
+   "id": "SMUG",
+   "nom": "Malice",
+   "sous_titre": "SMUG",
+   "fichier": "blason.glsl",
+   "description": "Paupière plate en haut, pommette qui remonte en biais en bas : l'œil qui plisse du visage.",
+   "valeurs": {
+    "expression": 5,
+    "cycle": 0
+   },
+   "image": "visages/SMUG.png"
+  },
+  {
+   "id": "ANGRY",
+   "nom": "Colère",
+   "sous_titre": "ANGRY",
+   "fichier": "blason.glsl",
+   "description": "Coupée en biais vers le bas, comme le sourcil froncé. Rouge et orange, comme la tête.",
+   "valeurs": {
+    "expression": 1,
+    "cycle": 0,
+    "colorB": [
+     0.85,
+     0.12,
+     0.1
+    ],
+    "colorC": [
+     1.0,
+     0.42,
+     0.25
+    ]
+   },
+   "image": "visages/ANGRY.png"
+  },
+  {
+   "id": "FROWN",
+   "nom": "Contrarié",
+   "sous_titre": "FROWN",
+   "fichier": "blason.glsl",
+   "description": "Paupière lourde, presque à mi-hauteur.",
+   "valeurs": {
+    "expression": 4,
+    "cycle": 0
+   },
+   "image": "visages/FROWN.png"
+  },
+  {
+   "id": "SAD",
+   "nom": "Triste",
+   "sous_titre": "SAD",
+   "fichier": "blason.glsl",
+   "description": "Biais inverse, la gemme s'affaisse un peu. Indigo, comme la tête.",
+   "valeurs": {
+    "expression": 2,
+    "cycle": 0,
+    "colorB": [
+     0.3,
+     0.22,
+     0.85
+    ],
+    "colorC": [
+     0.55,
+     0.62,
+     1.0
+    ]
+   },
+   "image": "visages/SAD.png"
+  },
+  {
+   "id": "DOUBT",
+   "nom": "Doute",
+   "sous_titre": "DOUBT",
+   "fichier": "blason.glsl",
+   "description": "Réduite à une fente, comme l'œil en trait du visage.",
+   "valeurs": {
+    "expression": 3,
+    "cycle": 0
+   },
+   "image": "visages/DOUBT.png"
+  },
+  {
+   "id": "HEART",
+   "nom": "Cœur",
+   "sous_titre": "HEART",
+   "fichier": "blason.glsl",
+   "description": "La gemme devient le cœur du visage, en rose, avec sa brillance.",
+   "valeurs": {
+    "expression": 6,
+    "cycle": 0,
+    "colorB": [
+     0.95,
+     0.35,
+     0.6
+    ],
+    "colorC": [
+     1.0,
+     0.47,
+     0.72
+    ]
+   },
+   "image": "visages/HEART.png"
+  },
+  {
+   "id": "CROSS",
+   "nom": "Croix",
+   "sous_titre": "CROSS",
+   "fichier": "blason.glsl",
+   "description": "La croix du visage (Absolute Solver).",
+   "valeurs": {
+    "expression": 7,
+    "cycle": 0
+   },
+   "image": "visages/CROSS.png"
+  }
+ ],
+ "reglages": [
+  {
+   "u": "size",
+   "nom": "Taille",
+   "type": "float",
+   "min": 0.1,
+   "max": 0.42,
+   "pas": 0.01,
+   "valeur": 0.3
+  },
+  {
+   "u": "ledPitch",
+   "nom": "Grain LED",
+   "type": "float",
+   "min": 0,
+   "max": 0.045,
+   "pas": 0.001,
+   "valeur": 0.022,
+   "aide": "Les LED rondes de la visière. 0 = lisse, pour comparer."
+  },
+  {
+   "u": "speed",
+   "nom": "Rythme",
+   "type": "float",
+   "min": 0.3,
+   "max": 2.5,
+   "pas": 0.05,
+   "valeur": 1
+  },
+  {
+   "u": "intensity",
+   "nom": "Énergie",
+   "type": "float",
+   "min": 0,
+   "max": 2,
+   "pas": 0.05,
+   "valeur": 1.2,
+   "aide": "Le claquement au changement d'expression, la respiration."
+  },
+  {
+   "u": "hexColor",
+   "nom": "Brillance",
+   "type": "vec3",
+   "valeur": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "u": "colorB",
+   "nom": "Facettes du bas",
+   "type": "vec3",
+   "valeur": [
+    0.0,
+    0.4,
+    1.0
+   ],
+   "aide": "Colère, tristesse et cœur gardent les couleurs de la tête."
+  },
+  {
+   "u": "colorC",
+   "nom": "Facettes du haut",
+   "type": "vec3",
+   "valeur": [
+    0.45,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "u": "bgColor",
+   "nom": "Fond",
+   "type": "vec3",
+   "valeur": [
+    0.055,
+    0.086,
+    0.19
+   ],
+   "aide": "Le bleu nuit des planches du visage."
+  }
+ ]
+}

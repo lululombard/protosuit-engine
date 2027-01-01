@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelier des shaders</title>
+<link rel="stylesheet" href="/atelier.css">
+</head>
+<body>
+<header>
+  <div class="titre">
+    <select id="choixEssai" title="Essai"></select>
+    <p id="question"></p>
+  </div>
+  <div class="vue">
+    <label title="Approximation d'une dalle TFT bas de gamme : le noir devient gris, les couleurs ternissent"><input type="checkbox" id="tft"> Rendu TFT</label>
+    <label title="Les écrans en tout petit, comme vus à quelques mètres"><input type="checkbox" id="loin"> Vu de loin</label>
+  </div>
+</header>
+
+<main id="variantes"></main>
+
+<section id="transport">
+  <button id="lecture" title="Lecture / pause (Espace)">⏸</button>
+  <button id="debut" title="Revenir à 0 (R)">⏮</button>
+  <input type="range" id="temps" min="0" max="60" step="0.01" value="0">
+  <span id="horloge">0,0 s</span>
+  <select id="cadence" title="Vitesse de lecture">
+    <option value="0.25">× 0,25</option><option value="0.5">× 0,5</option>
+    <option value="1" selected>× 1</option><option value="2">× 2</option>
+  </select>
+  <button id="boop" title="Un clic : un boop de 2 s. Tenir : le boop dure tant qu'on tient (touche B)">Boop</button>
+</section>
+
+<section id="bas">
+  <div id="reglages">
+    <h2>Réglages <button id="remiseReglages" class="petit">valeurs de départ</button></h2>
+    <div id="listeReglages"></div>
+  </div>
+  <div id="avisGlobal">
+    <h2>Mon avis</h2>
+    <textarea id="commentaire" placeholder="Ce que vous ressentez, même en vrac : ce qui marche, ce qui manque, ce qui gêne…"></textarea>
+    <button id="enregistre">Enregistrer mes avis</button>
+    <span id="etatAvis"></span>
+  </div>
+</section>
+
+<footer>Espace : lecture/pause · B : boop (tenir) · R : début · ← → : ±1 s · clic sur un écran : agrandir, Échap : revenir</footer>
+
+<script src="/atelier.js"></script>
+</body>
+</html>

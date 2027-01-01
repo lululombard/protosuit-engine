@@ -39,3 +39,7 @@ tools/choregraphies/apercu/.proto-synchro.json
 
 # éditeur, mode rave (2026-12-19) : les versions gardées à chaque enregistrement d'une scène
 assets/rave/historique/
+
+# atelier des shaders : les avis donnés dans la page, chacun garde les siens
+tools/atelier/essais/*/avis.json
+tools/atelier/essais/*/historique/

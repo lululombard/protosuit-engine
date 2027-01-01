@@ -1,0 +1,70 @@
+:root { --fond: #0e1014; --carte: #171a21; --trait: #2a2f3a; --texte: #dfe3ea; --doux: #8b93a3; --accent: #3fa9ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 14px/1.45 system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 14px 20px; border-bottom: 1px solid var(--trait); }
+.titre select { font-size: 18px; font-weight: 600; background: none; color: var(--texte); border: 0; padding: 0; }
+.titre select option { background: var(--carte); }
+#question { margin: 4px 0 0; color: var(--doux); max-width: 900px; }
+.vue { display: flex; gap: 16px; white-space: nowrap; padding-top: 4px; }
+label { cursor: pointer; }
+
+main { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; padding: 18px 20px; }
+.carte { background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; padding: 14px; width: 420px; display: flex; flex-direction: column; gap: 10px; }
+.carte h3 { margin: 0; font-size: 16px; }
+.carte h3 small { color: var(--doux); font-weight: 400; }
+.carte .desc { margin: 0; color: var(--doux); min-height: 6em; }
+.ecran { position: relative; width: 390px; height: 390px; margin: 0 auto; border-radius: 50%; background: #000;
+         box-shadow: 0 0 0 6px #050608, 0 0 0 7px #333; cursor: zoom-in; overflow: hidden; }
+.ecran canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.ecran .erreur { position: absolute; inset: 0; padding: 60px 40px; overflow: auto; font: 11px/1.3 monospace; color: #ff8080; background: #1a0000e0; white-space: pre-wrap; border-radius: 50%; }
+.ecran .ips { position: absolute; bottom: 14%; left: 0; right: 0; text-align: center; font: 11px monospace; color: #fff6; pointer-events: none; }
+body.tft .ecran canvas { filter: contrast(0.86) brightness(1.06) saturate(0.8); }
+body.loin .ecran { width: 110px; height: 110px; box-shadow: 0 0 0 2px #050608, 0 0 0 3px #333; }
+body.loin .ecran canvas { filter: blur(0.4px); }
+body.loin.tft .ecran canvas { filter: blur(0.4px) contrast(0.86) brightness(1.06) saturate(0.8); }
+body.loin .ecran .ips { display: none; }
+
+.verdict { display: flex; gap: 6px; }
+.verdict button { flex: 1; }
+.verdict button.choisi { background: var(--accent); color: #000; border-color: var(--accent); }
+.carte textarea { min-height: 54px; }
+
+main.focus .carte { display: none; }
+main.focus .carte.agrandie { display: flex; width: min(96vw, 800px); }
+main.focus .carte.agrandie .ecran { width: min(90vw, 720px); height: min(90vw, 720px); cursor: zoom-out; }
+body.loin main.focus .carte.agrandie .ecran { width: 110px; height: 110px; }
+
+#transport { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-top: 1px solid var(--trait); border-bottom: 1px solid var(--trait); position: sticky; bottom: 0; background: var(--fond); z-index: 2; }
+#temps { flex: 1; }
+#horloge { font-variant-numeric: tabular-nums; width: 70px; text-align: right; }
+#boop { padding: 6px 22px; font-weight: 600; }
+#boop.actif { background: #ff5fa2; color: #000; border-color: #ff5fa2; }
+
+#bas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 14px 20px; }
+#bas h2 { font-size: 15px; margin: 0 0 10px; }
+.reglage { display: grid; grid-template-columns: 150px 1fr 60px; align-items: center; gap: 10px; margin-bottom: 6px; }
+.reglage .aide { grid-column: 1 / -1; color: var(--doux); font-size: 12px; margin: -4px 0 4px 160px; }
+.reglage output { color: var(--doux); font-variant-numeric: tabular-nums; }
+#commentaire { width: 100%; min-height: 110px; }
+#etatAvis { color: var(--doux); margin-left: 10px; }
+
+button, select, textarea, input[type=number] { background: var(--carte); color: var(--texte); border: 1px solid var(--trait); border-radius: 6px; padding: 5px 10px; font: inherit; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.petit { font-size: 12px; padding: 2px 8px; margin-left: 8px; font-weight: 400; }
+textarea { width: 100%; resize: vertical; }
+footer { color: var(--doux); font-size: 12px; padding: 6px 20px 16px; }
+
+/* planche (plus de 4 variantes) : cartes compactes, image de référence à côté de l'écran */
+.ecrans { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.ref { width: 150px; border-radius: 6px; image-rendering: pixelated; }
+main.planche .carte { width: 330px; padding: 10px; gap: 6px; }
+main.planche .carte .desc { min-height: 0; font-size: 12px; }
+main.planche .ecran { width: 160px; height: 160px; box-shadow: 0 0 0 3px #050608, 0 0 0 4px #333; }
+main.planche .ecran .ips { display: none; }
+main.planche .carte textarea { min-height: 36px; }
+main.planche.focus .carte.agrandie .ref { width: 300px; }
+/* une variante avec image de référence : carte plus large, l'écran garde sa taille (jamais écrasé) */
+.ecran { flex-shrink: 0; }
+main:not(.planche) .carte:has(.ref) { width: 720px; }
+main:not(.planche) .ref { width: 280px; }

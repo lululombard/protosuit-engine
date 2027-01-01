@@ -1,0 +1,27 @@
+{
+  "titre": "02 · L'image autour de l'emblème",
+  "question": "Le mouvement est celui de B (essai 01), avec vos réglages. Ce qui change cette fois, c'est l'image : la matière graphique autour et dans l'emblème. Laquelle a une empreinte ? Laquelle donne envie d'aller plus loin ?",
+  "variantes": [
+    {
+      "id": "A", "nom": "Bulles", "sous_titre": "trame de points", "fichier": "A_bulles.glsl",
+      "description": "Une trame de points (Muse Dash, Spider-Verse) : la taille des points fait les dégradés. Une ligne coupe l'écran en côté nuit et côté jour, et tourne d'un cran à chaque claquement. Autour de l'emblème, le halo est fait de points ; chaque claquement envoie une onde."
+    },
+    {
+      "id": "B", "nom": "Course", "sous_titre": "habillage Wipeout", "fichier": "B_course.glsl",
+      "description": "Du graphisme de course : des arcs qui avancent d'un cran à chaque claquement, des graduations qui se remplissent comme une jauge, un bandeau à chevrons avec un chrono, un compteur de claquements en haut. Que des aplats."
+    },
+    {
+      "id": "C", "nom": "Pavage", "sous_titre": "l'hexagone partout", "fichier": "C_pavage.glsl",
+      "description": "L'emblème est fait de 19 petits hexagones. À chaque claquement, une vague le traverse, puis des tuiles surgissent autour, couronne après couronne, et se rétractent. Certaines sont des cubes vus par un sommet."
+    }
+  ],
+  "reglages": [
+    {"u": "size", "nom": "Taille", "type": "float", "min": 0.08, "max": 0.3, "pas": 0.01, "valeur": 0.2},
+    {"u": "speed", "nom": "Rythme de vie", "type": "float", "min": 0.2, "max": 3, "pas": 0.05, "valeur": 1.45, "aide": "À quelle fréquence l'emblème claque."},
+    {"u": "intensity", "nom": "Énergie", "type": "float", "min": 0, "max": 2, "pas": 0.05, "valeur": 1.5, "aide": "L'ampleur des gestes et des réactions autour."},
+    {"u": "hexColor", "nom": "Emblème", "type": "vec3", "valeur": [1, 1, 1]},
+    {"u": "colorB", "nom": "Couleur principale", "type": "vec3", "valeur": [0.0, 0.42, 1.0], "aide": "Bleu électrique de la tête."},
+    {"u": "colorC", "nom": "Couleur secondaire", "type": "vec3", "valeur": [0.55, 0.82, 1.0], "aide": "Bleu clair de la tête."},
+    {"u": "bgColor", "nom": "Fond", "type": "vec3", "valeur": [0.02, 0.035, 0.09], "aide": "Bleu nuit plutôt que noir : sur une dalle TFT, le noir devient gris."}
+  ]
+}

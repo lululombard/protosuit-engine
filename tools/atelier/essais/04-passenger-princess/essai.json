@@ -1,0 +1,20 @@
+{
+  "titre": "04 · Étalonnage Passenger Princess",
+  "question": "Étalonnage : est-ce que j'arrive à retrouver le style de Passenger Princess (la fiche du pilote Moxie) sur l'écran rond ? Ce n'est pas encore un shader pour le proto : jugez la ressemblance de style, et dites ce qui cloche par rapport à la référence.",
+  "textures": {"uTexte": "texte.png"},
+  "variantes": [
+    {
+      "id": "A", "nom": "Fiche pilote", "sous_titre": "d'après Moxie", "fichier": "A_fiche.glsl",
+      "description": "Papier crème, encre noire, un seul corail. Un prisme hexagonal en ombrage deux tons, cerné d'encre, avec les points rouges et le triangle des véhicules. Le bandeau en biais au lettrage gras qui défile, le sol carrelé qui file vers vous, et votre phrase en accroche. Il tourne d'un coup comme à l'essai 01 B ; au boop, il saute et le bandeau crie BOOP!"
+    }
+  ],
+  "reglages": [
+    {"u": "size", "nom": "Taille de l'objet", "type": "float", "min": 0.08, "max": 0.26, "pas": 0.01, "valeur": 0.21},
+    {"u": "speed", "nom": "Rythme", "type": "float", "min": 0.2, "max": 3, "pas": 0.05, "valeur": 1.45, "aide": "Le défilement du sol et du bandeau, la fréquence des claquements."},
+    {"u": "intensity", "nom": "Énergie", "type": "float", "min": 0, "max": 2, "pas": 0.05, "valeur": 1.5},
+    {"u": "bgColor", "nom": "Papier", "type": "vec3", "valeur": [0.945, 0.925, 0.885]},
+    {"u": "colorB", "nom": "Couleur vive", "type": "vec3", "valeur": [0.86, 0.35, 0.29], "aide": "Le corail de la référence. Sur le proto, ce serait la couleur de la tête."},
+    {"u": "hexColor", "nom": "Face éclairée", "type": "vec3", "valeur": [0.985, 0.975, 0.95]},
+    {"u": "colorC", "nom": "Face à l'ombre", "type": "vec3", "valeur": [0.56, 0.58, 0.55]}
+  ]
+}
