@@ -197,6 +197,25 @@ function peakOf(values) {
     return peak;
 }
 
+// Some seconds of a song as loud as they are sold: a kick on every beat, a bass note
+// between two kicks, a chord and hats, pushed into the limit. It is all worked out here.
+function loudSong(seconds) {
+    const out = new Float32Array(Math.round(seconds * RATE));
+    const next = lcg(4242);
+    const notes = [55, 65.4, 49, 73.4];
+    for (let i = 0; i < out.length; i++) {
+        const t = i / RATE;
+        const beat = (t * 2) % 1;
+        const note = notes[Math.floor(t / 2) % notes.length];
+        let v = 1.6 * Math.exp(-beat * 5) * Math.sin(2 * Math.PI * 52 * (t * 2 - beat + beat / 2));
+        v += (beat < 0.5 ? 0 : 0.8 * Math.exp(-(beat - 0.5) * 5)) * (Math.sin(2 * Math.PI * note * t) + 0.5 * Math.sin(4 * Math.PI * note * t));
+        v += 0.15 * (Math.sin(2 * Math.PI * 262 * t) + Math.sin(2 * Math.PI * 330 * t) + Math.sin(2 * Math.PI * 392 * t));
+        v += 0.25 * Math.exp(-((t * 4) % 1) * 8) * next();
+        out[i] = v < -1 ? -1 : (v > 1 ? 1 : v);
+    }
+    return out;
+}
+
 // ---------- frames for the whole chain
 
 // Ten blocks of what a microphone meets: a low tone, a middle one, a high one and hiss.
@@ -2257,6 +2276,116 @@ async function main() {
         await slow;
         same(src.state.file, 'quick.wav', 'and the first one, ready later, does not push it out');
         near(src.state.seconds, 10000 / RATE, 1e-12, 'its length is the one shown');
+        src.dispose();
+    });
+
+    await group('how loud the bars are', function () {
+        const flat = new Float32Array(W).fill(0.5);
+        alike(audio.bars(flat, 6000), [0.5, 0.5, 0.5], 'the same all over the row: the same in every bar');
+        alike(audio.bars(new Float32Array(W), 6000), [0, 0, 0], 'an empty row: nothing');
+
+        // on a row that climbs in a straight line the bar is the height of its middle
+        const climb = new Float32Array(W).map(function (v, i) { return i / (W - 1); });
+        [6000, 16000].forEach(function (top) {
+            const place = function (hz) { return Math.log(hz / 20) / Math.log(top / 20); };
+            const got = audio.bars(climb, top);
+            near(got[0], (place(45) + place(150)) / 2, 1e-6, 'low is 45 to 150 Hz, top ' + top);
+            near(got[1], (place(150) + place(800)) / 2, 1e-6, 'mid is 150 to 800 Hz, top ' + top);
+            near(got[2], (place(800) + 1) / 2, 1e-6, 'high is 800 Hz and up, top ' + top);
+        });
+
+        // the layers must split the sound in the same places, or the bars show something else
+        require('../js/kit.js');
+        same(SM.kit.signals.bass.code, 'float bass = loud(45.0, 150.0) * audioReact;', 'low is what the kit calls bass');
+        same(SM.kit.signals.mids.code, 'float mids = loud(150.0, 800.0) * audioReact;', 'mid is its mids');
+        same(SM.kit.signals.highs.code, 'float highs = loud(800.0, AUDIO_TOP_HZ) * audioReact;', 'high is its highs');
+    });
+
+    await group('the gain for a sound file', async function () {
+        const settingsBefore = withValues(SUIT_NOW, { auto_gain: true, min_gain: 1.0 });
+        const song = loudSong(20);
+        same(peakOf(song), 1, 'the song goes all the way up, like anything you buy');
+
+        // what the bars do when the song plays through the chain
+        function play(samples, settings) {
+            const spectrum = new audio.Spectrum(settings);
+            const block = new Float32Array(N);
+            const low = [];
+            const all = [];
+            for (let f = 60; f < samples.length / RATE * 60; f++) {
+                audio.loopBlock(samples, (Math.floor(f / 60 * RATE / N) - 1) * N, block);
+                const bars = audio.bars(spectrum.process(block), settings.max_freq_hz);
+                low.push(bars[0]);
+                all.push(Math.max(bars[0], bars[1], bars[2]));
+            }
+            low.sort(function (a, b) { return a - b; });
+            return {
+                full: all.filter(function (v) { return v > 0.97; }).length / all.length,
+                quiet: low[Math.floor(low.length * 0.1)],
+                loud: low[Math.floor(low.length * 0.9)]
+            };
+        }
+        const tuned = function (samples, settings) { return withValues(settings, { min_gain: audio.gainFor(samples, settings) }); };
+
+        const stuck = play(song, SUIT_NOW);
+        check(stuck.full > 0.5, 'with the gain for the microphone a bar sits at full most of the time (' + stuck.full.toFixed(2) + ')');
+        [['the fixed gain', SUIT_NOW], ['automatic gain', settingsBefore]].forEach(function (pair) {
+            const free = play(song, tuned(song, pair[1]));
+            check(free.full < 0.1, pair[0] + ': with its own gain hardly ever (' + free.full.toFixed(2) + ')');
+            check(free.loud > 0.7, pair[0] + ': the strong beats still get near the top (' + free.loud.toFixed(2) + ')');
+            check(free.loud - free.quiet > 0.3, pair[0] + ': and the low bar moves (' + free.quiet.toFixed(2) + ' to ' + free.loud.toFixed(2) + ')');
+        });
+
+        // it follows how loud the file is, and never goes above config.yaml
+        const gain = audio.gainFor(song, SUIT_NOW);
+        check(gain > 0 && gain < 10, 'a loud song gets less than the 10 of config.yaml (' + gain.toFixed(2) + ')');
+        const times = function (k) { return song.map(function (v) { return v * k; }); };
+        near(audio.gainFor(times(0.5), SUIT_NOW) / gain, 2, 1e-4, 'half as loud: twice the gain');
+        near(audio.gainFor(song, withValues(SUIT_NOW, { ref_level: 100 })) / gain, 2, 1e-4, 'twice the ref_level: twice the gain');
+        same(audio.gainFor(song, withValues(SUIT_NOW, { min_gain: gain / 2 })), gain / 2, 'a gain that is low enough already stays');
+        same(audio.gainFor(times(0.001), SUIT_NOW), 10, 'a quiet file is not turned up');
+        [new Float32Array(RATE), new Float32Array(100), new Float32Array(0), null].forEach(function (nothing) {
+            same(audio.gainFor(nothing, SUIT_NOW), 10, 'silence, or next to no samples: the gain of config.yaml');
+        });
+        same(audio.gainFor(new Float32Array(RATE).fill(NaN), SUIT_NOW), 10, 'samples that are no numbers: the same');
+
+        // the loudest part counts, however short it is next to the rest
+        const late = new Float32Array(100 * RATE);
+        for (let i = 0; i < late.length; i++) { late[i] = song[i % song.length] * (i < 80 * RATE ? 0.05 : 1); }
+        near(audio.gainFor(late, SUIT_NOW) / gain, 1, 0.1, 'quiet for 80 seconds, then loud: the gain for the loud part');
+
+        // An hour of music with a beat as long as two looks. Looks at even steps would only
+        // ever see two places of the beat.
+        const hour = 3600 * RATE;
+        const beat = Math.round(hour / 24 / 128 * 2);
+        const step = new Float32Array(beat);
+        for (let i = 0; i < beat; i++) { step[i] = Math.sin(2 * Math.PI * 86 * i / RATE) * Math.exp(-3 * i / beat); }
+        const gains = [0, 0.25, 0.5, 0.75].map(function (shift) {
+            return audio.gainFor({
+                length: hour,
+                subarray: function (from) { return loopPart(step, from + Math.round(shift * beat)); }
+            }, SUIT_NOW);
+        });
+        const spread = Math.max.apply(null, gains) / Math.min.apply(null, gains);
+        check(spread < 1.25, 'where the beat falls does not change the gain (' + gains.map(function (g) { return g.toFixed(2); }).join(', ') + ')');
+
+        // the source knows what plays, and only a file gets its own gain
+        const decoder = fakeDecoder({ decode: plainDecode });
+        const src = audio.createSource({ AudioContext: null, OfflineAudioContext: decoder.OfflineAudioContext, mediaDevices: null, document: null });
+        const mine = withValues(SUIT_NOW, {});
+        alike(src.settingsFor(mine), SUIT_NOW, 'off: config.yaml as it is');
+        await src.loadFile(fakeFile('song.wav', song));
+        alike(src.settingsFor(mine), SUIT_NOW, 'a file that is loaded but does not play changes nothing');
+        await src.setMode('file');
+        alike(src.settingsFor(mine), withValues(SUIT_NOW, { min_gain: gain }), 'the file plays: its own gain, the rest as it is');
+        alike(mine, SUIT_NOW, 'what was passed in is left alone');
+        alike(src.settingsFor(undefined), withValues(CODE_DEFAULTS, { min_gain: audio.gainFor(song, CODE_DEFAULTS) }), 'no settings: those of the engine code');
+        await src.loadFile(fakeFile('soft.wav', times(0.5)));
+        near(src.settingsFor(mine).min_gain / gain, 2, 1e-4, 'another file: another gain');
+        await src.setMode('music');
+        alike(src.settingsFor(mine), SUIT_NOW, 'the test music: config.yaml as it is');
+        await src.setMode('mic');
+        alike(src.settingsFor(mine), SUIT_NOW, 'the microphone: the same');
         src.dispose();
     });
 

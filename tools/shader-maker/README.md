@@ -29,6 +29,7 @@ The (i) at the top right has the rest, including the words you can use in your o
 ## Understanding the page
 
 - The two circles are the fins. Everything the suit sends to a shader is faked: time, boops, sound, tempo, the suit colour, the visor face, the sensors
+- A sound file is a lot louder than what the microphone hears, so the page turns the gain down for it. On the suit you do that yourself, with Audio Gain in the web UI
 - The layer at the top of the list is drawn in front
 - The code of the selected layer is under the picture. The sliders are the named numbers at the top of that code, so moving one or typing in the other is the same thing
 - If you rewrite a layer by hand, the tool stops touching it. It keeps its sliders, and there's a button to go back

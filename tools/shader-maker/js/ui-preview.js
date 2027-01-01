@@ -216,20 +216,15 @@
     }
 
     // ---- sound
-    // The same sum as loud() of kit.js, so a meter shows what a layer that
-    // follows the sound gets.
-    function loudness(lowHz, highHz) {
-        if (!spectrum || inputs.sound === 'off') { return 0; }
-        var tex = spectrum.texture;
-        var span = Math.log(store.state.engine.audioTopHz / 20);
-        var a = Math.log(lowHz / 20) / span, b = Math.log(highHz / 20) / span;
-        var sum = 0;
-        for (var i = 0; i < 6; i++) {
-            var at = util.clamp(util.lerp(a, b, (i + 0.5) / 6), 0, 1) * 511;
-            var k = Math.floor(at);
-            sum += util.lerp(tex[k], tex[Math.min(k + 1, 511)], at - k);
-        }
-        return sum / 6;
+    // the low, mid and high sounds, as a layer that follows them gets them
+    function bars() {
+        if (!spectrum || inputs.sound === 'off') { return [0, 0, 0]; }
+        return SM.audio.bars(spectrum.texture, store.state.engine.audioTopHz);
+    }
+
+    // The settings of config.yaml, with a gain that suits what plays now.
+    function tuneSpectrum() {
+        spectrum.setSettings(source.settingsFor(store.state.engine.audio));
     }
 
     function audioFrame(clock) {
@@ -266,6 +261,7 @@
             ui.toast(e.message, 'error');
         }).then(function () {
             switching = false;
+            tuneSpectrum();
             preview.syncTransport();
         });
     }
@@ -492,9 +488,10 @@
         statusEls.mirror.title = SM.t(why, { setting: info && info.mirror ? info.mirror.setting || '' : '' });
         var look = st.inspect();
         statusEls.boop.set(look.boop || 0);
-        statusEls.low.set(loudness(45, 150));
-        statusEls.mid.set(loudness(150, 800));
-        statusEls.high.set(loudness(800, store.state.engine.audioTopHz));
+        var loud = bars();
+        statusEls.low.set(loud[0]);
+        statusEls.mid.set(loud[1]);
+        statusEls.high.set(loud[2]);
         var beats = look.beats;
         statusEls.beat.textContent = typeof beats === 'number' && isFinite(beats) ? beats.toFixed(1) : '0.0';
     }
@@ -760,7 +757,7 @@
         store.on('selection', drawHandles);
         store.on('open', function () { if (!store.state.doc) { drawHandles(); showBanners(); } });
         store.on('engine', function (engine) {
-            if (engine.audio) { spectrum.setSettings(engine.audio); }
+            if (engine.audio) { tuneSpectrum(); }
             st.setMirrorMode(engine.mirrorMode);
             st.setGlideSeconds(engine.glideSeconds);
         });

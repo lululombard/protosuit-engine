@@ -448,6 +448,57 @@
         return out;
     };
 
+    // ---- how loud it is
+
+    // How loud the sounds from lowHz to highHz are in a spectrum row that ends at topHz.
+    // The same sum as loud() of kit.js, so this is what a layer that follows the sound gets.
+    audio.loudness = function (row, lowHz, highHz, topHz) {
+        var span = Math.log(topHz / LOW_HZ), a = Math.log(lowHz / LOW_HZ) / span, b = Math.log(highHz / LOW_HZ) / span;
+        var sum = 0, i, at, k;
+        for (i = 0; i < 6; i++) {
+            at = SM.util.clamp(SM.util.lerp(a, b, (i + 0.5) / 6), 0, 1) * (WIDTH - 1);
+            k = Math.floor(at);
+            sum += SM.util.lerp(row[k], row[Math.min(k + 1, WIDTH - 1)], at - k);
+        }
+        return sum / 6;
+    };
+
+    // the low, mid and high sounds, split where the signals of kit.js split them
+    audio.bars = function (row, topHz) {
+        return [audio.loudness(row, 45, 150, topHz), audio.loudness(row, 150, 800, topHz), audio.loudness(row, 800, topHz, topHz)];
+    };
+
+    // The gain that suits a sound file. The one in config.yaml is for a microphone, and a
+    // file is a lot louder than what that hears: with the same gain the bars sit at full and
+    // nothing moves anymore. In a loud place you turn down Audio Gain on the page of the suit,
+    // and this finds where to. The loudest of the three bars then gets to the top on the
+    // strong beats of the loudest part, and has room to move the rest of the time.
+    // It only ever turns down, so a quiet file stays quiet.
+    var PART_SECONDS = 10, MAX_PARTS = 24;     // a long file is cut into 24 longer parts
+    var PART_LOOKS = 128;                      // blocks looked at in each part
+    var AT_THE_TOP = 0.25;                     // how much of the loudest part may reach the top
+    var UNEVEN = 0.6180339887;                 // uneven steps, so the looks never fall in with the beat
+
+    audio.gainFor = function (samples, settings) {
+        var s = audio.settingsFromConfig(settings), bins = audio.texelBins(s);
+        var blocks = samples ? Math.floor(samples.length / FFT_SIZE) : 0;
+        var parts = SM.util.clamp(Math.round(blocks * audio.BLOCK_SECONDS / PART_SECONDS), 1, MAX_PARTS);
+        var mag = new Float32Array(FFT_SIZE / 2 + 1), row = new Float32Array(WIDTH), sizes = new Float64Array(PART_LOOKS);
+        var loudest = 0, p, k, i, at;
+        if (!blocks) { return s.min_gain; }
+        for (p = 0; p < parts; p++) {
+            for (k = 0; k < PART_LOOKS; k++) {
+                at = Math.floor((p + (k + k * UNEVEN % 1) / PART_LOOKS) / parts * blocks) * FFT_SIZE;
+                fftMagInto(samples.subarray(at, at + FFT_SIZE), mag);
+                for (i = 0; i < WIDTH; i++) { row[i] = mag[bins[i]] / s.ref_level; }
+                sizes[k] = Math.max.apply(null, audio.bars(row, s.max_freq_hz));
+            }
+            sizes.sort();
+            loudest = Math.max(loudest, sizes[Math.floor(PART_LOOKS * (1 - AT_THE_TOP))]);
+        }
+        return isFinite(loudest) && loudest * s.min_gain > 1 ? 1 / loudest : s.min_gain;
+    };
+
     // ---- the test music
     // Four bars of a simple club loop, every sample worked out here. A drum machine in
     // miniature: each sound is drawn once into its own little buffer and then stamped where
@@ -1122,6 +1173,14 @@
         source.setLevel = function (v) {
             state.level = isNumber(v) ? SM.util.clamp(v, 0, 1) : DEFAULT_LEVEL;
             changed();
+        };
+
+        // The sound settings of the suit for what plays now. Only a file needs its own gain.
+        // The microphone is what the one in config.yaml is for, and the test music goes with it.
+        source.settingsFor = function (settings) {
+            var s = audio.settingsFromConfig(settings);
+            if (state.mode === 'file' && fileSamples) { s.min_gain = audio.gainFor(fileSamples, s); }
+            return s;
         };
 
         // Makes the song start again at this clock value, or at the next one that comes by.
